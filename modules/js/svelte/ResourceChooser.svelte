@@ -1,47 +1,56 @@
 <script lang="ts" module>
-  export interface Values {
-    materials: number;
-    food: number;
-    silver: number;
-  }
+  import { SvelteMap } from "svelte/reactivity";
+  import { type AnarchyPlayer } from "../context.svelte";
+
+  // this technically allows some dumb and wrong things
+  // like attackCards that I'm too lazy to fix
+  export type Resource = keyof AnarchyPlayer;
+  export type Values = Map<Resource, number>;
 </script>
 
 <script lang="ts">
   import { slide } from "svelte/transition";
+  import Icon from "./Icon.svelte";
 
-  const {
-    values,
-    count,
-    confirm,
-  }: { values: Values; count: number; confirm: () => Promise<void> } = $props();
-  const maxed = $derived(
-    Object.values(values).reduce((sum, val) => sum + val, 0) >= count,
-  );
-  const resourceTypes: (keyof Values)[] = ["food", "materials", "silver"];
+  interface Props {
+    resourceTypes: Resource[];
+    isMaxed: (values: Values) => boolean;
+    confirm: (values: Values) => Promise<void>;
+  }
+  const { resourceTypes, isMaxed, confirm }: Props = $props();
+  const values: Values = new SvelteMap<Resource, number>();
+  const maxed = $derived(isMaxed(values));
 </script>
 
 <div transition:slide class="chooser">
   {#each resourceTypes as resource (resource)}
+    {const value = $derived(values.get(resource) || 0)}
     <div class="resource {resource}">
       <button
         class="button"
-        disabled={values[resource] < 1}
-        onclick={() => values[resource]--}
+        disabled={value < 1}
+        onclick={() => values.set(resource, value - 1)}
       >
         -
       </button>
-      {resource}: {values[resource]}
+      <Icon name={resource} />: {value}
       <button
         class="button"
         disabled={maxed}
-        onclick={() => values[resource]++}
+        onclick={() => values.set(resource, value + 1)}
       >
         +
       </button>
     </div>
   {/each}
   <div class="confirm">
-    <button class="button" disabled={!maxed} onclick={confirm}>Confirm</button>
+    <button
+      class={["button", { clickable: maxed }]}
+      disabled={!maxed}
+      onclick={() => confirm(values)}
+    >
+      Confirm
+    </button>
   </div>
 </div>
 
@@ -55,5 +64,8 @@
     display: flex;
     flex-direction: column;
     justify-content: center;
+  }
+  .clickable {
+    cursor: pointer;
   }
 </style>

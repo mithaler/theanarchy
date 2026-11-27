@@ -1,6 +1,7 @@
 <script lang="ts">
   import { ctx, getBga } from "../../context.svelte";
   import Checkbox, { getState, type ChoiceFunc } from "../Checkbox.svelte";
+  import type { Values } from "../ResourceChooser.svelte";
   import {
     addCancelButton,
     ids,
@@ -21,8 +22,23 @@
       if (checkedBoxes.includes(otherId)) {
         const count = choiceCounts[setIdx];
         // we just completed a set, so we need resource choices from the player
-        multiResourceChoice(count, (choices) =>
-          doCheck(`${num},${choices.join(",")}`),
+        multiResourceChoice(
+          ["materials", "food", "silver"],
+          (values: Values) =>
+            Object.values(values).reduce((sum, curr) => sum + curr, 0) >= count,
+          (values: Values) => {
+            const choices: string[] = [];
+            Object.entries(values).forEach(([resource, nbr]) => {
+              for (let i = 0; i < nbr; i++) {
+                choices.push(resource);
+              }
+            });
+            return doCheck(`${num},${choices.join(",")}`);
+          },
+          {
+            descriptionmyturn: _("${you} must choose ${count} resources"),
+            args: { count },
+          },
         );
       } else {
         // we didn't just complete a set; just write the number

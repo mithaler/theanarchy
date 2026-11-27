@@ -134,11 +134,11 @@ class CastleAttack extends BoxType {
     private function reward(int $round, int $boxId, array $cost): Reward {
         // TODO: plunder tiles!
         return match ($round) {
-            1 => Reward::boxes($this->name, $boxId, ["LOYALTY" => [null, null]], $cost),
-            2 => Reward::boxes($this->name, $boxId, ["LOYALTY" => [null, null, null]], $cost),
-            3 => Reward::boxes($this->name, $boxId, ["LOYALTY" => [null, null, null], "MIGHT" => [null]], $cost),
-            4 => Reward::boxes($this->name, $boxId, ["LOYALTY" => [null, null, null, null], "MIGHT" => [null]], $cost),
-            5 => Reward::boxes($this->name, $boxId, ["LOYALTY" => [null, null, null, null], "MIGHT" => [null, null]], $cost),
+            1 => Reward::boxes($this->name, $boxId, ["BRAVERY" => [null, null]], $cost),
+            2 => Reward::boxes($this->name, $boxId, ["BRAVERY" => [null, null, null]], $cost),
+            3 => Reward::boxes($this->name, $boxId, ["BRAVERY" => [null, null, null], "MIGHT" => [null]], $cost),
+            4 => Reward::boxes($this->name, $boxId, ["BRAVERY" => [null, null, null, null], "MIGHT" => [null]], $cost),
+            5 => Reward::boxes($this->name, $boxId, ["BRAVERY" => [null, null, null, null], "MIGHT" => [null, null]], $cost),
         };
     }
 

@@ -76,6 +76,7 @@ export interface AnarchyData extends Gamedatas<AnarchyPlayer> {
     mode: "classic" | "siege";
     difficulty: "easy" | "medium" | "hard";
     cards: Record<number, ScenarioCard>;
+    castleAttackStrCost: number;
   };
 }
 

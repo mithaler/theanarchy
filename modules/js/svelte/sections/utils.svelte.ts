@@ -7,7 +7,10 @@ import {
   type AnarchyPlayer,
 } from "../../context.svelte";
 import type { ChoiceFunc } from "../Checkbox.svelte";
-import ResourceChooser, { type Values } from "../ResourceChooser.svelte";
+import ResourceChooser, {
+  type Resource,
+  type Values,
+} from "../ResourceChooser.svelte";
 import { CheckBoxes } from "../../states.svelte";
 
 export interface SectionProps {
@@ -87,44 +90,40 @@ export function basicChoice(
 
 // TODO: Refactor this as a component on the page
 export async function multiResourceChoice(
-  count: number,
-  callback: (choices: string[]) => Promise<void>,
+  resourceTypes: Resource[],
+  isMaxed: (values: Values) => boolean,
+  finish: (values: Values) => Promise<void>,
+  stateDesc: object,
 ) {
   const bga = getBga();
-  setCheckBoxesClientState("multiResourceChoice", {
-    descriptionMyTurn: _("${you} must choose ${count} resources"),
-    args: { count },
-  });
-
-  const values: Values = $state({ materials: 0, food: 0, silver: 0 });
-  const confirm = $derived(async () => {
-    const choices: string[] = [];
-    Object.entries(values).forEach(([resource, nbr]) => {
-      for (let i = 0; i < nbr; i++) {
-        choices.push(resource);
-      }
-    });
-    await callback(choices);
-    restoreCheckBoxesPrivateState(bga);
-  });
+  setCheckBoxesClientState("multiResourceChoice", stateDesc);
 
   const statusBar = document.getElementById("maintitlebar_content")!;
   statusBar.insertAdjacentHTML(
     "beforeend",
     '<div id="resource-chooser"></div>',
   );
-  const chooser = mount(ResourceChooser, {
-    target: document.getElementById("resource-chooser")!,
-    // svelte-ignore state_referenced_locally
-    props: { values, count, confirm },
-  });
 
-  addCancelButton(bga, () => {
-    unmount(chooser, { outro: true }).then(() => {
-      document.getElementById("resource-chooser")?.remove();
-      restoreCheckBoxesPrivateState(bga);
-    });
+  let chooser = {};
+  async function restoreState() {
+    await unmount(chooser, { outro: true });
+    document.getElementById("resource-chooser")?.remove();
+    restoreCheckBoxesPrivateState(bga);
+  }
+
+  // wrap with state restoration
+  const confirm = async (values: Values) => {
+    try {
+      await finish(values);
+    } finally {
+      await restoreState();
+    }
+  };
+  chooser = mount(ResourceChooser, {
+    target: document.getElementById("resource-chooser")!,
+    props: { resourceTypes, isMaxed, confirm },
   });
+  addCancelButton(bga, restoreState);
 }
 
 export function ids(length: number): number[] {
