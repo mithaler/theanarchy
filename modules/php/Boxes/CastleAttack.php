@@ -6,14 +6,66 @@ namespace BGA\Games\theanarchy\Boxes;
 require_once(__DIR__ . "/../Constants.php");
 require_once(__DIR__ . "/BoxType.php");
 
+use Bga\GameFramework\UserException;
 use BGA\Games\theanarchy\Game;
 use BGA\Games\theanarchy\Resource;
 use BGA\Games\theanarchy\Boxes\BoxType;
 use BGA\Games\theanarchy\ScenarioCard;
 use BGA\Games\theanarchy\SiegeRequirement;
 
+class WorkerChoice {
+    public function __construct(
+        public int $soldiers = 0,
+        public int $knights = 0,
+    ) {}
+
+    function totalStr(): int {
+        return $this->soldiers + ($this->knights * 2);
+    }
+
+    function toCost(): array {
+        $out = [];
+        for ($i = 0; $i < $this->soldiers; $i++) {
+            $out[] = Resource::SOLDIERS;
+        }
+        for ($i = 0; $i < $this->knights; $i++) {
+            $out[] = Resource::KNIGHTS;
+        }
+        return $out;
+    }
+}
+
 class CastleAttack extends BoxType {
     public string $name = "CASTLE ATTACK";
+
+    public static function playerStrCost(array $scenario, int $playerId, int $round): int {
+        $position = Game::getUniqueValueFromDB(
+            "SELECT MAX(box_id)
+            FROM checked_box
+            WHERE player_id = $playerId AND section = 'CASTLE ATTACK'"
+        );
+        if ($position === null) {
+            $position = 0;
+        }
+        return self::strCost($scenario, $position, $round);
+    }
+
+    /**
+     * Returns the player's strength cost to take the castle for the current round.
+     * This includes both the required strength for the current round (on the front
+     * of the card), and on the _backs_ of cards between the player's current
+     * position and the target.
+     * @param ScenarioCard[] $scenario
+     * @param int $playerPos
+     * @param int $round
+     */
+    private static function strCost(array $scenario, int $playerPos, int $round): int {
+        $targetStr = $scenario[$round]->requiredStrength;
+        for ($i = $playerPos + 1; $i < $round; $i++) {
+            $targetStr += $scenario[$i]->strOnBack;
+        }
+        return $targetStr;
+    }
 
     /**
      * @param ScenarioCard[] $scenario
@@ -23,22 +75,19 @@ class CastleAttack extends BoxType {
      * @param int $playerId
      */
     private function hasStrength(array $scenario, int $playerPos, Game $game, int $round, int $playerId) {
-        $soldiers = $game->resources(Resource::SOLDIERS)->get($playerId);
-        $knights = $game->resources(Resource::KNIGHTS)->get($playerId);
-        $str = $soldiers + ($knights * 2);
-
-        $targetStr = $scenario[$round]->requiredStrength;
-        for ($i = $playerPos + 1; $i < $round; $i++) {
-            $targetStr += $scenario[$i]->strOnBack;
-        }
-        return $str >= $targetStr;
+        $workers = new WorkerChoice(
+            $game->resources(Resource::SOLDIERS)->get($playerId),
+            $game->resources(Resource::KNIGHTS)->get($playerId),
+        );
+        return $workers->totalStr() >= $this->strCost($scenario, $playerPos, $round);
     }
 
     /**
      * Returns whether the player meets the non-worker requirements for taking this castle.
+     * @param Game $game
      * @param ScenarioCard $card
      * @param Box[] $currBoxes
-     * @param int $food
+     * @param int $playerId
      */
     private function meetsReqs(Game $game, ScenarioCard $card, array $currBoxes, int $playerId): bool {
         $food = $game->resources(Resource::FOOD)->get($playerId);
@@ -82,8 +131,46 @@ class CastleAttack extends BoxType {
         return [];
     }
 
+    private function reward(int $round, int $boxId, array $cost): Reward {
+        // TODO: plunder tiles!
+        return match ($round) {
+            1 => Reward::boxes($this->name, $boxId, ["LOYALTY" => [null, null]], $cost),
+            2 => Reward::boxes($this->name, $boxId, ["LOYALTY" => [null, null, null]], $cost),
+            3 => Reward::boxes($this->name, $boxId, ["LOYALTY" => [null, null, null], "MIGHT" => [null]], $cost),
+            4 => Reward::boxes($this->name, $boxId, ["LOYALTY" => [null, null, null, null], "MIGHT" => [null]], $cost),
+            5 => Reward::boxes($this->name, $boxId, ["LOYALTY" => [null, null, null, null], "MIGHT" => [null, null]], $cost),
+        };
+    }
+
     public function check(Game $game, int $playerId, ?int $boxId = null, bool $pay = true, ?string $choice = null): ?Reward {
-        throw new \Exception('Not implemented');
+        // in the form of: "{soldiers: 2, knights: 1}"
+        $workers = new WorkerChoice(...json_decode($choice, true, flags: JSON_THROW_ON_ERROR));
+        $totalStr = $workers->totalStr();
+
+        $round = $game->round->get();
+        $playerPos = $this->highestCheckedBox($playerId, $game->allCheckedBoxes($playerId, $this->name));
+        $scenario = ScenarioCard::setForGame($game->mode(), $game->difficulty());
+        $card = $scenario[$round];
+
+        // non-worker reqs will have been validated by CheckBoxes calling validBoxes before this, but:
+        // did the player provide enough str?
+        $strCost = $this->strCost($scenario, $playerPos, $round);
+        if ($totalStr < $strCost) {
+            throw new UserException(
+                sprintf("Not enough strength (you need %s, provided %s)", $strCost, $totalStr)
+            );
+        }
+
+        $cost = $workers->toCost();
+        if (in_array(SiegeRequirement::FOOD, $card->siegeRequirements)) {
+            $cost[] = Resource::FOOD;
+        } else if (in_array(SiegeRequirement::TWO_FOOD, $card->siegeRequirements)) {
+            $cost[] = Resource::FOOD;
+            $cost[] = Resource::FOOD;
+        }
+        $reward = $this->reward($round, $boxId, $cost);
+
+        return $this->checkAndPay($game, $playerId, $boxId, true, $cost, $reward);
     }
 
 }

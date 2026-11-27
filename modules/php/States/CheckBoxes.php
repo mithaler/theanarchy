@@ -62,7 +62,7 @@ class CheckBoxes extends GameState {
         // spaces prevent alphanum validation; don't ever put this directly in SQL!
         #[StringParam(name: "section")] string $section,
         #[IntParam(name: "boxId")] int $boxId,
-        #[StringParam(name: "choice", alphanum_dash: true)] ?string $choice,
+        #[StringParam(name: "choice")] ?string $choice,
     ) {
         if (!\array_key_exists($section, SECTIONS)) {
             throw new UserException("Section $section does not exist");

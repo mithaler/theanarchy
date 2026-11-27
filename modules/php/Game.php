@@ -36,6 +36,7 @@ use Bga\Games\theanarchy\Resource;
 use Bga\Games\theanarchy\PlayerDomainCard;
 use Bga\Games\theanarchy\PlayerAttackCard;
 use Bga\Games\theanarchy\Boxes\Box;
+use BGA\Games\theanarchy\Boxes\CastleAttack;
 use Bga\Games\theanarchy\Boxes\Reward;
 
 class Game extends \Bga\GameFramework\Table {
@@ -170,9 +171,13 @@ class Game extends \Bga\GameFramework\Table {
 
         $mode = $this->mode();
         $difficulty = $this->difficulty();
+        $scenario = ScenarioCard::setForGame($mode, $difficulty, true);
         $result['scenario']['mode'] = $mode;
         $result['scenario']['difficulty'] = $difficulty;
-        $result['scenario']['cards'] = ScenarioCard::setForGame($mode, $difficulty, true);
+        $result['scenario']['cards'] = $scenario;
+        $result['scenario']['castleAttackStrCost'] = CastleAttack::playerStrCost(
+            array_values($scenario), $currentPlayerId, $this->round->get()
+        );
 
         return $result;
     }
@@ -426,6 +431,7 @@ class Game extends \Bga\GameFramework\Table {
      * Returns all checked boxes.
      * If playerId is not null, filters down to boxes checked by that player.
      * @param ?int $playerId An optional player ID to filter on.
+     * @param ?string $section An optional section to filter on.
      * @return Box[] A list of boxes.
      */
     public function allCheckedBoxes(?int $playerId = null, ?string $section = null): array {
