@@ -11,6 +11,7 @@
 <script lang="ts">
   import { slide } from "svelte/transition";
   import Icon from "./Icon.svelte";
+  import BgaButton from "./BgaButton.svelte";
 
   interface Props {
     resourceTypes: Resource[];
@@ -22,45 +23,67 @@
   const maxed = $derived(isMaxed(values));
 </script>
 
-<div transition:slide class="chooser">
-  {#each resourceTypes as resource (resource)}
-    {const value = $derived(values.get(resource) || 0)}
-    <div class="resource {resource}">
-      <button
-        class="button"
-        disabled={value < 1}
-        onclick={() => values.set(resource, value - 1)}
-      >
-        -
-      </button>
-      <Icon name={resource} />: {value}
-      <button
-        class="button"
-        disabled={maxed}
-        onclick={() => values.set(resource, value + 1)}
-      >
-        +
-      </button>
-    </div>
-  {/each}
+<div transition:slide class="flex-row">
+  <div class="flex-column">
+    {#each resourceTypes as resource (resource)}
+      {const value = $derived(values.get(resource) || 0)}
+      <div class="flex-row {resource}">
+        <BgaButton
+          color="blue"
+          disabled={value < 1}
+          onclick={() => values.set(resource, value - 1)}
+        >
+          <svg
+            width="1em"
+            height="1em"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+            stroke-linecap="round"
+            style="vertical-align: -0.125em;"
+          >
+            <line x1="5" y1="12" x2="19" y2="12" />
+          </svg>
+        </BgaButton>
+        <Icon name={resource} />: {value}
+        <BgaButton
+          color="blue"
+          disabled={maxed}
+          onclick={() => values.set(resource, value + 1)}
+        >
+          <svg
+            width="1em"
+            height="1em"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+            stroke-linecap="round"
+            style="vertical-align: -0.125em;"
+          >
+            <line x1="12" y1="5" x2="12" y2="19" />
+            <line x1="5" y1="12" x2="19" y2="12" />
+          </svg>
+        </BgaButton>
+      </div>
+    {/each}
+  </div>
   <div class="confirm">
-    <button
-      class={["button", { clickable: maxed }]}
-      disabled={!maxed}
-      onclick={() => confirm(values)}
-    >
-      Confirm
-    </button>
+    <BgaButton color="blue" disabled={!maxed} onclick={() => confirm(values)}>
+      {_("Confirm")}
+    </BgaButton>
   </div>
 </div>
 
 <style lang="scss">
-  .chooser {
+  .flex-row {
     display: flex;
     flex-direction: row;
     justify-content: center;
+    align-items: center;
   }
-  .confirm {
+  .flex-column {
     display: flex;
     flex-direction: column;
     justify-content: center;
