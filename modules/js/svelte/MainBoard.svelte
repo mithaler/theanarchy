@@ -116,5 +116,6 @@
 
   .clickable {
     cursor: pointer;
+    box-shadow: 0px 0px 6px 5px rgba(255, 46, 46, 0.9);
   }
 </style>
