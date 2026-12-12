@@ -12,6 +12,7 @@
   import Michaelmas from "./sections/Michaelmas.svelte";
   import Lammas from "./sections/Lammas.svelte";
   import type { PlayerBoardProps } from "./PlayerArea.svelte";
+  import Spies from "./sections/Spies.svelte";
 
   const { player, isMe }: PlayerBoardProps = $props();
 </script>
@@ -30,6 +31,7 @@
     <SimpleBuilding {...sectionProps(isMe, player, section)} section={section as "KEEP" | "MINT"} />
   {/each}
 
+  <Spies {...sectionProps(isMe, player, "SPIES")} />
   <Tactics {...sectionProps(isMe, player, "TACTICS")} />
   <Ramparts {...sectionProps(isMe, player, "RAMPARTS")} />
 
