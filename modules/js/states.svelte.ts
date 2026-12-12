@@ -1,6 +1,5 @@
 import {
   ctx,
-  getBga,
   performAction,
   type AnarchyBga,
   type Attack,
