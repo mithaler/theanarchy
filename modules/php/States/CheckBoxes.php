@@ -55,6 +55,14 @@ class CheckBoxes extends GameState {
         ];
     }
 
+    function notifNewAvailable(int $currentPlayerId) {
+        $newAllCheckedBoxes = $this->game->allCheckedBoxes($currentPlayerId);
+        $this->game->notifyNewAvailable(
+            $currentPlayerId,
+            $this->game->getAvailableBoxes($currentPlayerId, $newAllCheckedBoxes),
+        );
+    }
+
     #[PossibleAction]
     function actCheckBox(
         int $currentPlayerId,
@@ -76,13 +84,7 @@ class CheckBoxes extends GameState {
         // notify rewards
         $reward = SECTIONS[$section]->check($this->game, $currentPlayerId, $boxId, true, $choice);
         $reward->grant($this->game, $currentPlayerId);
-
-        // notify new available boxes
-        $newAllCheckedBoxes = $this->game->allCheckedBoxes($currentPlayerId);
-        $this->game->notifyNewAvailable(
-            $currentPlayerId,
-            $this->game->getAvailableBoxes($currentPlayerId, $newAllCheckedBoxes),
-        );
+        $this->notifNewAvailable($currentPlayerId);
     }
 
     #[PossibleAction]
@@ -100,6 +102,7 @@ class CheckBoxes extends GameState {
             clienttranslate('${player_name} undoes his last box'),
             [...$this->game->playerNotifArgs($currentPlayerId), 'canUndo' => $newLastReward->undoable],
         );
+        $this->notifNewAvailable($currentPlayerId);
     }
 
     #[PossibleAction]
