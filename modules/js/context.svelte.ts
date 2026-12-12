@@ -72,6 +72,7 @@ export interface ScenarioCard {
 
 export interface AnarchyData extends Gamedatas<AnarchyPlayer> {
   round: number;
+  plunder: Record<number, number>; // round -> id
   scenario: {
     mode: "classic" | "siege";
     difficulty: "easy" | "medium" | "hard";

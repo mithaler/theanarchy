@@ -4,6 +4,7 @@
     getAvailableBoxes,
     type AnarchyContext,
   } from "../context.svelte";
+  import PlunderTile from "./cards/PlunderTile.svelte";
   import ScenarioCard from "./cards/ScenarioCard.svelte";
   import type { Values } from "./ResourceChooser.svelte";
   import { multiResourceChoice } from "./sections/utils.svelte";
@@ -37,7 +38,14 @@
 </script>
 
 <div class="main-board">
-  <div class="scenario-cards">
+  <div class="plunder-tiles row">
+    <PlunderTile size="big" num={ctx.data!.plunder[1]} />
+    <PlunderTile size="big" num={ctx.data!.plunder[2]} />
+    <PlunderTile size="small" num={ctx.data!.plunder[3]} />
+    <PlunderTile size="small" num={ctx.data!.plunder[4]} />
+    <PlunderTile size="small" num={ctx.data!.plunder[5]} />
+  </div>
+  <div class="scenario-cards row">
     {#each Object.keys(scenario.cards) as scenarioId, idx (scenarioId)}
       {const clickable = $derived(available.includes(idx + 1))}
       <button
@@ -66,9 +74,19 @@
     background-image: url("img/main_board.webp");
   }
 
-  .scenario-cards {
+  .row {
     display: flex;
     flex-direction: row;
+  }
+
+  .plunder-tiles {
+    position: absolute;
+    left: 105.5px;
+    top: 11.5px;
+    gap: 48.2px;
+  }
+
+  .scenario-cards {
     gap: 10.4px;
     position: relative;
     left: 71.4px;
