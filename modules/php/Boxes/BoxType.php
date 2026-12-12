@@ -93,7 +93,7 @@ class Reward {
                 $this->resources[$idx] = $value;
             } else {
                 // it's an enum variant
-                $this->resources[$value->value] = 1;
+                $this->resources[$value->value] = ($this->resources[$value->value] ?? 0) + 1;
             }
         }
 
@@ -106,7 +106,7 @@ class Reward {
                 $this->cost[$idx] = $value;
             } else {
                 // it's an enum variant
-                $this->cost[$value->value] = 1;
+                $this->cost[$value->value] = ($this->cost[$value->value] ?? 0) + 1;
             }
         }
 
@@ -235,11 +235,16 @@ class Reward {
         return $rewardId;
     }
 
-    private static function fromDb(array $data, array $allResources, array $allBoxes): Reward {
+    private static function fromDb(array $data, array $allResources, array $allBoxes): ?Reward {
         $rewardId = (int) $data['id'];
-        $box = $allBoxes[$rewardId];
+        $box = $allBoxes[$rewardId] ?? null;
+        if ($box === null) {
+            return null;
+        }
         $resourceSet = $allResources[$rewardId] ?? [];
 
+        // fun edge case: the same resource can appear as both a gain and a cost!
+        // if that happens they have to sum.
         $resources = [];
         $costs = [];
         if (\count($resourceSet) > 0) {
@@ -249,11 +254,16 @@ class Reward {
                     explode(',', $resourceSet['resources']),
                     explode(',', $resourceSet['counts'])
                 ),
-                fn ($out, $item) => [...$out, $item[0] => $item[1]],
+                function ($out, $item) {
+                    $out[$item[0]] = ($out[$item[0]] ?? 0) + (int) $item[1];
+                    return $out;
+                },
                 [],
             );
             foreach ($resRows as $res => $count) {
-                if ($count > 0) {
+                if ($count === 0) {
+                    continue; // a resource/cost entirely cancelled each other out
+                } else if ($count > 0) {
                     $resources[$res] = $count;
                 } else {
                     $costs[$res] = -$count;
@@ -333,6 +343,9 @@ class Reward {
 
         // first one is top-level
         $top = self::fromDb($rewardTree[0], $resources, $boxes);
+        if ($top === null) {
+            return null;
+        }
 
         // repeatedly search the list and materialize them
         $idsToFind = [$top->id];
@@ -342,6 +355,9 @@ class Reward {
             $idsToFind = [];
             foreach ($subrewardRows as $subRow) {
                 $subreward = self::fromDb($subRow, $resources, $boxes);
+                if ($subreward === null) {
+                    continue;
+                }
                 self::insertIntoTree($top, $subreward, (int) $subRow['parent_reward_id']);
                 $idsToFind[] = $subreward->id;
             }

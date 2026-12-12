@@ -113,11 +113,8 @@ export async function multiResourceChoice(
 
   // wrap with state restoration
   const confirm = async (values: Values) => {
-    try {
-      await finish(values);
-    } finally {
-      await restoreState();
-    }
+    await restoreState();
+    await finish(values);
   };
   chooser = mount(ResourceChooser, {
     target: document.getElementById("resource-chooser")!,

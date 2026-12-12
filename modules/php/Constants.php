@@ -439,6 +439,34 @@ const SCENARIO_CARDS = [
     20 => new ScenarioCard(null, null, null, 5, 4, 4, 5, 6),
 ];
 
+class PlunderTile {
+    public function __construct(
+        public readonly bool $big,
+        public readonly array $resources,
+    ) {}
+
+    public static function byRoundId(int $round, int $id): PlunderTile {
+        $ary = $round <= 2 ? BIG_PLUNDER_TILES : SMALL_PLUNDER_TILES;
+        return $ary[$id];
+    }
+}
+
+const BIG_PLUNDER_TILES = [
+    1 => new PlunderTile(true, [Resource::MATERIALS->value => 2, Resource::FOOD->value => 1]),
+    2 => new PlunderTile(true, [Resource::SILVER->value => 1, Resource::MATERIALS->value => 1, Resource::FOOD->value => 1]),
+    3 => new PlunderTile(true, [Resource::SILVER->value => 2, Resource::FOOD->value => 1]),
+    4 => new PlunderTile(true, [Resource::MATERIALS->value => 2, Resource::SILVER->value => 1]),
+    5 => new PlunderTile(true, [Resource::SILVER->value => 2, Resource::MATERIALS->value => 1]),
+];
+
+const SMALL_PLUNDER_TILES = [
+    1 => new PlunderTile(false, [Resource::MATERIALS->value => 1]),
+    2 => new PlunderTile(false, [Resource::MATERIALS->value => 1, Resource::FOOD->value => 1]),
+    3 => new PlunderTile(false, [Resource::SILVER->value => 2]),
+    4 => new PlunderTile(false, [Resource::SILVER->value => 1, Resource::FOOD->value => 1]),
+    5 => new PlunderTile(false, [Resource::SILVER->value => 1, Resource::MATERIALS->value => 1]),
+];
+
 /**
  * A castle defender -- a soldier, craftsman, knight or tactics use.
  * "Exhausted" means either a previously beered soldier/craftsman, or a knight that has taken one damage.

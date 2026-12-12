@@ -47,13 +47,20 @@ class CheckBoxes extends GameState {
         $availboxes = [$playerId => $this->game->getAvailableBoxes($playerId, $boxes)];
         $walls = [$playerId => availableWalls($this->game, $playerId)];
         $lastReward = Reward::latestFromPlayer($playerId);
-        $this->game->dump('lr', $lastReward);
 
         return [
             'availableBoxes' => $availboxes,
             'availableWalls' => $walls,
             'canUndo' => $lastReward ? $lastReward->undoable : false
         ];
+    }
+
+    function notifNewAvailable(int $currentPlayerId) {
+        $newAllCheckedBoxes = $this->game->allCheckedBoxes($currentPlayerId);
+        $this->game->notifyNewAvailable(
+            $currentPlayerId,
+            $this->game->getAvailableBoxes($currentPlayerId, $newAllCheckedBoxes),
+        );
     }
 
     #[PossibleAction]
@@ -77,13 +84,7 @@ class CheckBoxes extends GameState {
         // notify rewards
         $reward = SECTIONS[$section]->check($this->game, $currentPlayerId, $boxId, true, $choice);
         $reward->grant($this->game, $currentPlayerId);
-
-        // notify new available boxes
-        $newAllCheckedBoxes = $this->game->allCheckedBoxes($currentPlayerId);
-        $this->game->notifyNewAvailable(
-            $currentPlayerId,
-            $this->game->getAvailableBoxes($currentPlayerId, $newAllCheckedBoxes),
-        );
+        $this->notifNewAvailable($currentPlayerId);
     }
 
     #[PossibleAction]
@@ -101,6 +102,7 @@ class CheckBoxes extends GameState {
             clienttranslate('${player_name} undoes his last box'),
             [...$this->game->playerNotifArgs($currentPlayerId), 'canUndo' => $newLastReward->undoable],
         );
+        $this->notifNewAvailable($currentPlayerId);
     }
 
     #[PossibleAction]
