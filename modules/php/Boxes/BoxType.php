@@ -235,9 +235,12 @@ class Reward {
         return $rewardId;
     }
 
-    private static function fromDb(array $data, array $allResources, array $allBoxes): Reward {
+    private static function fromDb(array $data, array $allResources, array $allBoxes): ?Reward {
         $rewardId = (int) $data['id'];
-        $box = $allBoxes[$rewardId];
+        $box = $allBoxes[$rewardId] ?? null;
+        if ($box === null) {
+            return null;
+        }
         $resourceSet = $allResources[$rewardId] ?? [];
 
         $resources = [];
@@ -333,6 +336,9 @@ class Reward {
 
         // first one is top-level
         $top = self::fromDb($rewardTree[0], $resources, $boxes);
+        if ($top === null) {
+            return null;
+        }
 
         // repeatedly search the list and materialize them
         $idsToFind = [$top->id];
@@ -342,6 +348,9 @@ class Reward {
             $idsToFind = [];
             foreach ($subrewardRows as $subRow) {
                 $subreward = self::fromDb($subRow, $resources, $boxes);
+                if ($subreward === null) {
+                    continue;
+                }
                 self::insertIntoTree($top, $subreward, (int) $subRow['parent_reward_id']);
                 $idsToFind[] = $subreward->id;
             }

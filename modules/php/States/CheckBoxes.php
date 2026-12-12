@@ -47,7 +47,6 @@ class CheckBoxes extends GameState {
         $availboxes = [$playerId => $this->game->getAvailableBoxes($playerId, $boxes)];
         $walls = [$playerId => availableWalls($this->game, $playerId)];
         $lastReward = Reward::latestFromPlayer($playerId);
-        $this->game->dump('lr', $lastReward);
 
         return [
             'availableBoxes' => $availboxes,
