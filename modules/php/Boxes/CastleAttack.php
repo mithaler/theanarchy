@@ -3,8 +3,8 @@ declare(strict_types=1);
 
 namespace BGA\Games\theanarchy\Boxes;
 
-require_once(__DIR__ . "/../Constants.php");
-require_once(__DIR__ . "/BoxType.php");
+require_once __DIR__ . "/../Constants.php";
+require_once __DIR__ . "/BoxType.php";
 
 use Bga\GameFramework\UserException;
 use BGA\Games\theanarchy\Game;
@@ -15,13 +15,10 @@ use BGA\Games\theanarchy\ScenarioCard;
 use BGA\Games\theanarchy\SiegeRequirement;
 
 class WorkerChoice {
-    public function __construct(
-        public int $soldiers = 0,
-        public int $knights = 0,
-    ) {}
+    public function __construct(public int $soldiers = 0, public int $knights = 0) {}
 
     function totalStr(): int {
-        return $this->soldiers + ($this->knights * 2);
+        return $this->soldiers + $this->knights * 2;
     }
 
     function toCost(): array {
@@ -43,7 +40,7 @@ class CastleAttack extends BoxType {
         $position = Game::getUniqueValueFromDB(
             "SELECT MAX(box_id)
             FROM checked_box
-            WHERE player_id = $playerId AND section = 'CASTLE ATTACK'"
+            WHERE player_id = $playerId AND section = 'CASTLE ATTACK'",
         );
         if ($position === null) {
             $position = 0;
@@ -92,24 +89,56 @@ class CastleAttack extends BoxType {
      */
     private function meetsReqs(Game $game, ScenarioCard $card, array $currBoxes, int $playerId): bool {
         $food = $game->resources(Resource::FOOD)->get($playerId);
-        return array_all($card->siegeRequirements, fn ($req) => match ($req) {
+        return array_all(
+            $card->siegeRequirements,
+            fn($req) => match ($req) {
                 SiegeRequirement::FOOD => $food >= 1,
                 SiegeRequirement::TWO_FOOD => $food >= 2,
-                SiegeRequirement::LADDER => self::idFilled($playerId, "SIEGECRAFT_construction", 1, $currBoxes),
-                SiegeRequirement::BALLISTA => self::idFilled($playerId, "SIEGECRAFT_construction", 2, $currBoxes),
-                SiegeRequirement::TREBUCHET => self::idFilled($playerId, "SIEGECRAFT_construction", 4, $currBoxes),
-                SiegeRequirement::BATTERING_RAM => self::idFilled($playerId, "SIEGECRAFT_construction", 5, $currBoxes),
-                SiegeRequirement::TOWER => self::idFilled($playerId, "SIEGECRAFT_construction", 7, $currBoxes),
-                SiegeRequirement::CRANE => self::idFilled($playerId, "SIEGECRAFT_construction", 8, $currBoxes),
+                SiegeRequirement::LADDER => self::idFilled(
+                    $playerId,
+                    "SIEGECRAFT_construction",
+                    1,
+                    $currBoxes,
+                ),
+                SiegeRequirement::BALLISTA => self::idFilled(
+                    $playerId,
+                    "SIEGECRAFT_construction",
+                    2,
+                    $currBoxes,
+                ),
+                SiegeRequirement::TREBUCHET => self::idFilled(
+                    $playerId,
+                    "SIEGECRAFT_construction",
+                    4,
+                    $currBoxes,
+                ),
+                SiegeRequirement::BATTERING_RAM => self::idFilled(
+                    $playerId,
+                    "SIEGECRAFT_construction",
+                    5,
+                    $currBoxes,
+                ),
+                SiegeRequirement::TOWER => self::idFilled(
+                    $playerId,
+                    "SIEGECRAFT_construction",
+                    7,
+                    $currBoxes,
+                ),
+                SiegeRequirement::CRANE => self::idFilled(
+                    $playerId,
+                    "SIEGECRAFT_construction",
+                    8,
+                    $currBoxes,
+                ),
                 SiegeRequirement::BLACK_HORSE => self::idFilled($playerId, "STABLES", 4, $currBoxes),
                 SiegeRequirement::WHITE_HORSE => self::idFilled($playerId, "STABLES", 8, $currBoxes),
-            }
+            },
         );
     }
 
     public function validBoxes(Game $game, int $playerId, array $currBoxes): array {
         // skip this entirely in siege mode
-        if ($game->mode() === 'siege') {
+        if ($game->mode() === "siege") {
             return [];
         }
 
@@ -137,9 +166,27 @@ class CastleAttack extends BoxType {
         $reward = match ($round) {
             1 => Reward::boxes($this->name, $boxId, ["BRAVERY" => [null, null]], $cost),
             2 => Reward::boxes($this->name, $boxId, ["BRAVERY" => [null, null, null]], $cost),
-            3 => Reward::boxes($this->name, $boxId, ["BRAVERY" => [null, null, null], "MIGHT" => [null]], $cost),
-            4 => Reward::boxes($this->name, $boxId, ["BRAVERY" => [null, null, null, null], "MIGHT" => [null]], $cost),
-            5 => Reward::boxes($this->name, $boxId, ["BRAVERY" => [null, null, null, null], "MIGHT" => [null, null]], $cost),
+            3 => Reward::boxes(
+                $this->name,
+                $boxId,
+                ["BRAVERY" => [null, null, null], "MIGHT" => [null]],
+                $cost,
+            ),
+            4 => Reward::boxes(
+                $this->name,
+                $boxId,
+                ["BRAVERY" => [null, null, null, null], "MIGHT" => [null]],
+                $cost,
+            ),
+            5 => Reward::boxes(
+                $this->name,
+                $boxId,
+                [
+                    "BRAVERY" => [null, null, null, null],
+                    "MIGHT" => [null, null],
+                ],
+                $cost,
+            ),
         };
 
         // add plunder
@@ -149,7 +196,13 @@ class CastleAttack extends BoxType {
         return $reward;
     }
 
-    public function check(Game $game, int $playerId, ?int $boxId = null, bool $pay = true, ?string $choice = null): ?Reward {
+    public function check(
+        Game $game,
+        int $playerId,
+        ?int $boxId = null,
+        bool $pay = true,
+        ?string $choice = null,
+    ): ?Reward {
         // in the form of: "{soldiers: 2, knights: 1}"
         $workers = new WorkerChoice(...json_decode($choice, true, flags: JSON_THROW_ON_ERROR));
         $totalStr = $workers->totalStr();
@@ -164,14 +217,14 @@ class CastleAttack extends BoxType {
         $strCost = $this->strCost($scenario, $playerPos, $round);
         if ($totalStr < $strCost) {
             throw new UserException(
-                sprintf("Not enough strength (you need %s, provided %s)", $strCost, $totalStr)
+                sprintf("Not enough strength (you need %s, provided %s)", $strCost, $totalStr),
             );
         }
 
         $cost = $workers->toCost();
         if (\in_array(SiegeRequirement::FOOD, $card->siegeRequirements)) {
             $cost[] = Resource::FOOD;
-        } else if (\in_array(SiegeRequirement::TWO_FOOD, $card->siegeRequirements)) {
+        } elseif (\in_array(SiegeRequirement::TWO_FOOD, $card->siegeRequirements)) {
             $cost[] = Resource::FOOD;
             $cost[] = Resource::FOOD;
         }
@@ -179,5 +232,4 @@ class CastleAttack extends BoxType {
 
         return $this->checkAndPay($game, $playerId, $boxId, true, $cost, $reward);
     }
-
 }

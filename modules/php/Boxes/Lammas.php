@@ -61,18 +61,23 @@ class Lammas extends BoxType {
      * @return void
      */
     private function validFlagPlacements(Game $game, int $playerId, array $currBoxes, array $cards): array {
-        $availColors = array_map(fn ($card) => $card->card->lammas, $cards);
+        $availColors = array_map(fn($card) => $card->card->lammas, $cards);
         return array_values(
             array_filter(
                 range(7, 27),
-                fn ($id) => array_key_exists($id, self::COLORS) && in_array(self::COLORS[$id], $availColors)
-            )
+                fn($id) => array_key_exists($id, self::COLORS) && in_array(self::COLORS[$id], $availColors),
+            ),
         );
     }
 
     public function validBoxes(Game $game, int $playerId, array $currBoxes): array {
         if ($game->gamestate->getCurrentStateId($playerId) == StateConstants::LAMMAS) {
-            return $this->validFlagPlacements($game, $playerId, $currBoxes, $game->playerHandCards($playerId));
+            return $this->validFlagPlacements(
+                $game,
+                $playerId,
+                $currBoxes,
+                $game->playerHandCards($playerId),
+            );
         }
 
         $curr = $this->highestCheckedBox($playerId, $currBoxes, 6);
@@ -89,11 +94,17 @@ class Lammas extends BoxType {
     private function rewardBoxIds(int $boxId) {
         return array_filter(
             [$boxId - 1, $boxId + 1],
-            fn ($rewardBoxId) => array_key_exists($rewardBoxId, self::REWARDS),
+            fn($rewardBoxId) => array_key_exists($rewardBoxId, self::REWARDS),
         );
     }
 
-    public function check(Game $game, int $playerId, ?int $boxId = null, bool $pay = true, ?string $choice = null): ?Reward {
+    public function check(
+        Game $game,
+        int $playerId,
+        ?int $boxId = null,
+        bool $pay = true,
+        ?string $choice = null,
+    ): ?Reward {
         $checkedBoxes = $game->allCheckedBoxes($playerId, LAMMAS_NAME);
 
         // activation
@@ -103,10 +114,12 @@ class Lammas extends BoxType {
             // discard any unplayable cards
             foreach ($cards as $idx => $card) {
                 // are there 4 checked boxes matching its color?
-                $checkedColorCount = count(array_filter(
-                    $checkedBoxes,
-                    fn ($box) => $box->boxId >= 7 && self::COLORS[$box->boxId] == $card->card->lammas
-                ));
+                $checkedColorCount = count(
+                    array_filter(
+                        $checkedBoxes,
+                        fn($box) => $box->boxId >= 7 && self::COLORS[$box->boxId] == $card->card->lammas,
+                    ),
+                );
                 if ($checkedColorCount >= 4) {
                     $game->discardCard($playerId, $card->id);
                     unset($cards[$idx]);
@@ -120,8 +133,8 @@ class Lammas extends BoxType {
             $reward = Reward::none(NAME, $boxId, undoable: false);
             return $this->checkAndPay($game, $playerId, $boxId, true, [Resource::SERFS], $reward);
 
-        // filling in a flag
-        } else if (array_key_exists($boxId, self::COLORS)) {
+            // filling in a flag
+        } elseif (array_key_exists($boxId, self::COLORS)) {
             // is it filled already, and do we have the card?
             if ($this->idFilled($playerId, LAMMAS_NAME, $boxId, $checkedBoxes)) {
                 throw new UserException("Box already filled");
@@ -129,7 +142,7 @@ class Lammas extends BoxType {
 
             // find and discard a hand card matching the color we're trying to check
             $handCards = $game->playerHandCards($playerId);
-            $toPlay = array_find($handCards, fn ($card) => $card->card->lammas === self::COLORS[$boxId]);
+            $toPlay = array_find($handCards, fn($card) => $card->card->lammas === self::COLORS[$boxId]);
             if ($toPlay === null) {
                 throw new UserException("Invalid color choice");
             }
@@ -144,7 +157,10 @@ class Lammas extends BoxType {
             foreach ($rewardBoxIds as $idx => $rewardBoxId) {
                 $checked = true;
                 foreach ([$rewardBoxId - 1, $rewardBoxId + 1] as $rewardFlagId) {
-                    if ($boxId !== $rewardFlagId && !$this->idFilled($playerId, LAMMAS_NAME, $rewardFlagId, $checkedBoxes)) {
+                    if (
+                        $boxId !== $rewardFlagId &&
+                        !$this->idFilled($playerId, LAMMAS_NAME, $rewardFlagId, $checkedBoxes)
+                    ) {
                         $checked = false;
                         break;
                     }
@@ -155,24 +171,30 @@ class Lammas extends BoxType {
             }
 
             $game->dump("rb", $rewardBoxIds);
-            $reward = count($rewardBoxIds) > 0 ?
-                Reward::boxes(LAMMAS_NAME, $boxId, [LAMMAS_NAME => $rewardBoxIds], undoable: false) :
-                Reward::none(LAMMAS_NAME, $boxId, undoable: false);
+            $reward =
+                count($rewardBoxIds) > 0
+                    ? Reward::boxes(LAMMAS_NAME, $boxId, [LAMMAS_NAME => $rewardBoxIds], undoable: false)
+                    : Reward::none(LAMMAS_NAME, $boxId, undoable: false);
             $out = $this->checkAndPay($game, $playerId, $boxId, false, [], $reward);
 
             if ($game->gamestate->getCurrentStateId($playerId) === StateConstants::LAMMAS) {
                 // we haven't switched states, so notify new available
                 $checked = $game->allCheckedBoxes($playerId, "LAMMAS");
-                $game->notifyNewAvailable($playerId, ["LAMMAS" =>
-                    $this->validFlagPlacements($game, $playerId, $checked, $game->playerHandCards($playerId))
+                $game->notifyNewAvailable($playerId, [
+                    "LAMMAS" => $this->validFlagPlacements(
+                        $game,
+                        $playerId,
+                        $checked,
+                        $game->playerHandCards($playerId),
+                    ),
                 ]);
             }
             return $out;
 
-        // reward for filling in a box between flags
-        } else if (array_key_exists($boxId, self::REWARDS) && !$pay) {
+            // reward for filling in a box between flags
+        } elseif (array_key_exists($boxId, self::REWARDS) && !$pay) {
             return Reward::boxes(LAMMAS_NAME, $boxId, [self::REWARDS[$boxId]]);
             //return $this->checkAndPay($game, $playerId, $boxId, false, [], $reward);
         }
     }
-};
+}

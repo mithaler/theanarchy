@@ -24,15 +24,23 @@ class Keep extends SimpleBuilding {
             if ($this->canBuild($game, $playerId) && $governance >= 1) {
                 return [1];
             }
-        } else if ($last == 4) {
-            if ($this->canBuild($game, $playerId) && $governance >= 4 && $this->hasSmallCrane($playerId, $currBoxes)) {
+        } elseif ($last == 4) {
+            if (
+                $this->canBuild($game, $playerId) &&
+                $governance >= 4 &&
+                $this->hasSmallCrane($playerId, $currBoxes)
+            ) {
                 return [5];
             }
-        } else if ($last == 8) {
-            if ($this->canBuild($game, $playerId) && $governance >= 7 && $this->hasLargeCrane($playerId, $currBoxes)) {
+        } elseif ($last == 8) {
+            if (
+                $this->canBuild($game, $playerId) &&
+                $governance >= 7 &&
+                $this->hasLargeCrane($playerId, $currBoxes)
+            ) {
                 return [9];
             }
-        } else if ($last < 12 && $this->canPay($game, $playerId, [Resource::PATRONS])) {
+        } elseif ($last < 12 && $this->canPay($game, $playerId, [Resource::PATRONS])) {
             return [$last + 1];
         }
         return [];
@@ -52,7 +60,13 @@ class Keep extends SimpleBuilding {
         return Reward::boxes($this->name, 4, [$choice, "INFLUENCE"], $cost);
     }
 
-    public function check(Game $game, int $playerId, ?int $boxId = null, bool $pay = true, ?string $choice = null): Reward {
+    public function check(
+        Game $game,
+        int $playerId,
+        ?int $boxId = null,
+        bool $pay = true,
+        ?string $choice = null,
+    ): Reward {
         $cost = \in_array($boxId, [1, 5, 9])
             ? [Resource::CRAFTSMEN, Resource::MATERIALS]
             : [Resource::PATRONS];
@@ -63,7 +77,12 @@ class Keep extends SimpleBuilding {
             3, 7, 11 => $this->materialReward($boxId, $choice, $cost),
             4 => $this->fourReward($choice, $cost),
             8 => Reward::boxes($this->name, $boxId, ["WORSHIP", "ENTERTAINMENT", "INFLUENCE"], $cost),
-            12 => Reward::boxes($this->name, $boxId, ["WARCRAFT", "WORSHIP", "ENTERTAINMENT", "INFLUENCE"], $cost),
+            12 => Reward::boxes(
+                $this->name,
+                $boxId,
+                ["WARCRAFT", "WORSHIP", "ENTERTAINMENT", "INFLUENCE"],
+                $cost,
+            ),
         };
         return $this->checkAndPay($game, $playerId, $boxId, $pay, $cost, $reward);
     }
@@ -80,24 +99,32 @@ class Mint extends SimpleBuilding {
             if ($this->canBuild($game, $playerId) && $governance >= 2) {
                 return [1];
             }
-        } else if ($last == 3) {
+        } elseif ($last == 3) {
             if ($this->canBuild($game, $playerId) && $governance >= 5) {
                 return [4];
             }
-        } else if ($last == 6) {
-            if ($this->canBuild($game, $playerId) && $governance >= 8 && $this->hasSmallCrane($playerId, $currBoxes)) {
+        } elseif ($last == 6) {
+            if (
+                $this->canBuild($game, $playerId) &&
+                $governance >= 8 &&
+                $this->hasSmallCrane($playerId, $currBoxes)
+            ) {
                 return [7];
             }
-        } else if ($last < 9 && $this->canPay($game, $playerId, [Resource::SERFS])) {
+        } elseif ($last < 9 && $this->canPay($game, $playerId, [Resource::SERFS])) {
             return [$last + 1];
         }
         return [];
     }
 
-    public function check(Game $game, int $playerId, ?int $boxId = null, bool $pay = true, ?string $choice = null): Reward {
-        $cost = \in_array($boxId, [1, 4, 7])
-            ? [Resource::CRAFTSMEN, Resource::MATERIALS]
-            : [Resource::SERFS];
+    public function check(
+        Game $game,
+        int $playerId,
+        ?int $boxId = null,
+        bool $pay = true,
+        ?string $choice = null,
+    ): Reward {
+        $cost = \in_array($boxId, [1, 4, 7]) ? [Resource::CRAFTSMEN, Resource::MATERIALS] : [Resource::SERFS];
 
         $reward = match ($boxId) {
             1, 2, 4, 5, 7, 8 => Reward::none($this->name, $boxId, $cost),
@@ -118,20 +145,27 @@ class Stables extends SimpleBuilding {
             if ($this->canBuild($game, $playerId) && $warcraft >= 3) {
                 return [1];
             }
-        } else if ($last == 4) {
+        } elseif ($last == 4) {
             if ($this->canBuild($game, $playerId) && $warcraft >= 6) {
                 return [5];
             }
-        } else if ($last < 8 && (
-            $this->canPay($game, $playerId, [Resource::SERFS]) ||
-            $this->canPay($game, $playerId, [Resource::SOLDIERS]))
+        } elseif (
+            $last < 8 &&
+            ($this->canPay($game, $playerId, [Resource::SERFS]) ||
+                $this->canPay($game, $playerId, [Resource::SOLDIERS]))
         ) {
             return [$last + 1];
         }
         return [];
     }
 
-    public function check(Game $game, int $playerId, ?int $boxId = null, bool $pay = true, ?string $choice = null): Reward {
+    public function check(
+        Game $game,
+        int $playerId,
+        ?int $boxId = null,
+        bool $pay = true,
+        ?string $choice = null,
+    ): Reward {
         $building = \in_array($boxId, [1, 5]);
         if (!$building && $choice != Resource::SERFS->value && $choice != Resource::SOLDIERS->value) {
             throw new UserException("Cost choice for Stables must be either serfs or soldiers, got $choice");

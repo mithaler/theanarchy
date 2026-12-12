@@ -19,19 +19,21 @@ class Brewhouse extends GameState {
             description: clienttranslate('${actplayer} must fill in beer ingredients'),
             descriptionMyTurn: clienttranslate('${you} must fill in beer ingredients'),
             transitions: [
-                'checkboxes' => StateConstants::CHECK_BOXES,
-            ]
+                "checkboxes" => StateConstants::CHECK_BOXES,
+            ],
         );
     }
 
     public function getArgs(int $currentPlayerId) {
-        return ["availableBoxes" => [
-            "BREWHOUSE" => SECTIONS["BREWHOUSE"]->validBoxes(
-                $this->game,
-                $currentPlayerId,
-                $this->game->allCheckedBoxes($currentPlayerId),
-            )
-        ]];
+        return [
+            "availableBoxes" => [
+                "BREWHOUSE" => SECTIONS["BREWHOUSE"]->validBoxes(
+                    $this->game,
+                    $currentPlayerId,
+                    $this->game->allCheckedBoxes($currentPlayerId),
+                ),
+            ],
+        ];
     }
 
     #[PossibleAction]

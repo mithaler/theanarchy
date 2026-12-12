@@ -2,8 +2,8 @@
 
 namespace BGA\Games\theanarchy\States;
 
-require_once(__DIR__ . "/../Boxes/Sections.php");
-require_once(__DIR__ . "/../Constants.php");
+require_once __DIR__ . "/../Boxes/Sections.php";
+require_once __DIR__ . "/../Constants.php";
 
 use Bga\GameFramework\StateType;
 use Bga\GameFramework\Actions\CheckAction;
@@ -23,13 +23,13 @@ class CheckBoxesLoop extends GameState {
             $game,
             id: StateConstants::CHECK_BOXES_LOOP,
             type: StateType::MULTIPLE_ACTIVE_PLAYER,
-            description: clienttranslate('Players may check boxes'),
+            description: clienttranslate("Players may check boxes"),
             descriptionMyTurn: clienttranslate('${you} may check boxes'),
             updateGameProgression: true,
             initialPrivate: StateConstants::CHECK_BOXES,
             transitions: [
-                'beginDefense' => StateConstants::BEGIN_DEFENSE,
-            ]
+                "beginDefense" => StateConstants::BEGIN_DEFENSE,
+            ],
         );
     }
 

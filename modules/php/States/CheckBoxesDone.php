@@ -2,7 +2,7 @@
 
 namespace BGA\Games\theanarchy\States;
 
-require_once(__DIR__ . "/../Constants.php");
+require_once __DIR__ . "/../Constants.php";
 
 use Bga\GameFramework\StateType;
 use Bga\GameFramework\States\GameState;
@@ -20,8 +20,8 @@ class CheckBoxesDone extends GameState {
             $game,
             id: StateConstants::CHECK_BOXES_DONE,
             type: StateType::PRIVATE,
-            description: clienttranslate('Waiting for other players to check boxes'),
-            descriptionMyTurn: clienttranslate('Other players may check boxes'),
+            description: clienttranslate("Waiting for other players to check boxes"),
+            descriptionMyTurn: clienttranslate("Other players may check boxes"),
             updateGameProgression: true,
             initialPrivate: StateConstants::CHECK_BOXES,
         );
@@ -31,12 +31,12 @@ class CheckBoxesDone extends GameState {
         // the frontend does not need to see this state because it immediately gets unset
         // ...and if there's an immediate transition, it would otherwise get confused by
         // the reverse notif order
-        return ['_no_notify' => true];
+        return ["_no_notify" => true];
     }
 
     public function onEnteringState(int $currentPlayerId) {
         $this->gamestate->unsetPrivateState($currentPlayerId);
-        $this->gamestate->setPlayerNonMultiactive($currentPlayerId, 'beginDefense');
+        $this->gamestate->setPlayerNonMultiactive($currentPlayerId, "beginDefense");
     }
 
     function zombie() {}

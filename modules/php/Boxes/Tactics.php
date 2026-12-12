@@ -7,7 +7,6 @@ use BGA\Games\theanarchy\Boxes\BoxType;
 use BGA\Games\theanarchy\Boxes\Reward;
 
 class Tactics extends BoxType {
-
     public string $name = "TACTICS";
 
     public function validBoxes(Game $game, int $playerId, array $currBoxes): array {
@@ -27,7 +26,13 @@ class Tactics extends BoxType {
         return [];
     }
 
-    public function check(Game $game, int $playerId, int|null $boxId = null, bool $pay = true, string|null $choice = null): Reward {
+    public function check(
+        Game $game,
+        int $playerId,
+        int|null $boxId = null,
+        bool $pay = true,
+        string|null $choice = null,
+    ): Reward {
         // $choice is dash-separated: which resource the player paid, and which tactic the player wants
         $choices = explode("-", $choice);
         if (count($choices) != 2) {
@@ -41,7 +46,9 @@ class Tactics extends BoxType {
         if (!$this->canPay($game, $playerId, $cost)) {
             throw new UserException("You can't afford that");
         }
-        if ($this->highestCheckedBox($playerId, $game->allCheckedBoxes($playerId), section: $choices[1]) != 0) {
+        if (
+            $this->highestCheckedBox($playerId, $game->allCheckedBoxes($playerId), section: $choices[1]) != 0
+        ) {
             throw new UserException("You already have that tactic");
         }
 
@@ -63,11 +70,17 @@ abstract class AvailableTactic extends BoxType {
         return [];
     }
 
-    public function check(Game $game, int $playerId, ?int $boxId = null, bool $pay = true, ?string $choice = null): Reward {
+    public function check(
+        Game $game,
+        int $playerId,
+        ?int $boxId = null,
+        bool $pay = true,
+        ?string $choice = null,
+    ): Reward {
         if (!$pay && $boxId == null) {
             $boxId = 1;
             $reward = new Reward($this->name, 1, [Resource::SOLDIERS], [$this->name => [2]]);
-        } else if ($boxId > 1 && $boxId < 16) {
+        } elseif ($boxId > 1 && $boxId < 16) {
             $reward = Reward::none($this->name, $boxId);
         } else {
             throw new UserException("Invalid tactics request");
@@ -96,7 +109,6 @@ class Bolts extends AvailableTactic {
     public string $name = "BOLTS";
 }
 
-
 /** A tactic use that has already been spent. */
 abstract class SpentTactic extends BoxType {
     abstract public string $availableTacticName { get; }
@@ -106,7 +118,13 @@ abstract class SpentTactic extends BoxType {
         return [];
     }
 
-    public function check(Game $game, int $playerId, ?int $boxId = null, bool $pay = true, ?string $choice = null): Reward {
+    public function check(
+        Game $game,
+        int $playerId,
+        ?int $boxId = null,
+        bool $pay = true,
+        ?string $choice = null,
+    ): Reward {
         $currBoxes = $game->allCheckedBoxes($playerId);
         $boxId = $this->highestCheckedBox($playerId, $currBoxes) + 1;
         if ($this->highestCheckedBox($playerId, $currBoxes, section: $this->availableTacticName) < $boxId) {

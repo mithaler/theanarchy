@@ -20,8 +20,8 @@ class Michaelmas extends GameState {
             description: clienttranslate('${actplayer} must fill in Michaelmas numbers'),
             descriptionMyTurn: clienttranslate('${you} must fill in Michaelmas numbers'),
             transitions: [
-                'checkboxes' => StateConstants::CHECK_BOXES,
-            ]
+                "checkboxes" => StateConstants::CHECK_BOXES,
+            ],
         );
     }
 

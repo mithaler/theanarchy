@@ -20,8 +20,8 @@ class KnightsTraining extends GameState {
             description: clienttranslate('${actplayer} must select a Knight\'s Training reward'),
             descriptionMyTurn: clienttranslate('${you} must select a Knight\'s Training reward'),
             transitions: [
-                'checkboxes' => StateConstants::CHECK_BOXES,
-            ]
+                "checkboxes" => StateConstants::CHECK_BOXES,
+            ],
         );
     }
 
@@ -38,7 +38,7 @@ class KnightsTraining extends GameState {
         // use a reward for this, even though we don't know (or care) what box ID it came from?
         if ($choice == "soldiers") {
             $reward = Reward::resources("KNIGHTS TRAINING", 0, [Resource::SOLDIERS], false);
-        } else if ($choice == "KNIGHTS") {
+        } elseif ($choice == "KNIGHTS") {
             $reward = Reward::boxes("KNIGHTS TRAINING", 0, ["KNIGHTS"], false);
         }
 

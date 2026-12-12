@@ -15,7 +15,7 @@ class BeginDefense extends GameState {
             $game,
             id: StateConstants::BEGIN_DEFENSE,
             type: StateType::GAME,
-            transitions: ['receiveAttacks' => StateConstants::RECEIVE_ATTACKS],
+            transitions: ["receiveAttacks" => StateConstants::RECEIVE_ATTACKS],
         );
     }
 
@@ -35,12 +35,10 @@ class BeginDefense extends GameState {
                 $discontent = -$pay;
                 $this->game->notify->all(
                     "foodDiscontent",
-                    clienttranslate('${player_name} is unable to pay ${round} Food and suffers ${discontent} Discontent'),
-                    [
-                        ...$playerNotifArgs,
-                        'round' => $round,
-                        'discontent' => $discontent,
-                    ],
+                    clienttranslate(
+                        '${player_name} is unable to pay ${round} Food and suffers ${discontent} Discontent',
+                    ),
+                    [...$playerNotifArgs, "round" => $round, "discontent" => $discontent],
                 );
                 for ($i = 0; $i < $discontent; $i++) {
                     $disc = SECTIONS["DISCONTENT"]->check($this->game, $playerId, pay: false);
@@ -50,18 +48,24 @@ class BeginDefense extends GameState {
                 $this->game->notify->all(
                     "foodDiscontent",
                     clienttranslate('${player_name} pays ${round} Food'),
-                    [
-                        ...$playerNotifArgs,
-                        'round' => $round,
-                    ],
+                    [...$playerNotifArgs, "round" => $round],
                 );
             }
 
             // discard remaining (the frontend warns about enrolling defenders first)
-            foreach ([
-                Resource::SERFS, Resource::CRAFTSMEN, Resource::PATRONS, Resource::SOLDIERS,
-                Resource::KNIGHTS, Resource::SILVER, Resource::FOOD, Resource::MATERIALS,
-            ] as $res) {
+            foreach (
+                [
+                    Resource::SERFS,
+                    Resource::CRAFTSMEN,
+                    Resource::PATRONS,
+                    Resource::SOLDIERS,
+                    Resource::KNIGHTS,
+                    Resource::SILVER,
+                    Resource::FOOD,
+                    Resource::MATERIALS,
+                ]
+                as $res
+            ) {
                 $this->game->resources($res)->set($playerId, 0);
             }
             $this->game->notify->all(
@@ -74,6 +78,6 @@ class BeginDefense extends GameState {
         }
 
         // proceed to getting attacked
-        $this->gamestate->nextState('receiveAttacks');
+        $this->gamestate->nextState("receiveAttacks");
     }
 }

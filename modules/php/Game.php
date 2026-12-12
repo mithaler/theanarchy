@@ -18,9 +18,9 @@ declare(strict_types=1);
 
 namespace Bga\Games\theanarchy;
 
-require_once(__DIR__ . "/Constants.php");
-require_once(__DIR__ . "/Boxes/BoxType.php");
-require_once(__DIR__ . "/Boxes/Sections.php");
+require_once __DIR__ . "/Constants.php";
+require_once __DIR__ . "/Boxes/BoxType.php";
+require_once __DIR__ . "/Boxes/Sections.php";
 
 use Bga\GameFramework\Components\Counters\PlayerCounter;
 use Bga\GameFramework\Components\Counters\TableCounter;
@@ -71,7 +71,9 @@ class Game extends \Bga\GameFramework\Table {
 
         $this->playerResources = [];
         foreach (Resource::cases() as $resource) {
-            $this->playerResources[$resource->name] = $this->bga->counterFactory->createPlayerCounter($resource->value);
+            $this->playerResources[$resource->name] = $this->bga->counterFactory->createPlayerCounter(
+                $resource->value,
+            );
         }
         $this->pathCards = $this->deckFactory->createDeck("path_card");
         $this->domainCards = $this->deckFactory->createDeck("domain_card");
@@ -85,7 +87,7 @@ class Game extends \Bga\GameFramework\Table {
      * @return int
      */
     public function getGameProgression() {
-        return ($this->round->get()) - 1 * 20;
+        return $this->round->get() - 1 * 20;
     }
 
     public function resources(Resource|string $resource): PlayerCounter {
@@ -98,35 +100,35 @@ class Game extends \Bga\GameFramework\Table {
     /** The game mode: "classic" or "siege" (that is, with or without player castle attacks). */
     public function mode(): string {
         $option = $this->bga->tableOptions->get(101);
-        return $option === 0 ? 'classic' : 'siege';
+        return $option === 0 ? "classic" : "siege";
     }
 
     /** The game difficulty: "easy", "medium" or "hard". Affects scenario cards. */
     public function difficulty(): string {
         $option = $this->bga->tableOptions->get(102);
         return match ($option) {
-            0 => 'easy',
-            1 => 'medium',
-            2 => 'hard',
+            0 => "easy",
+            1 => "medium",
+            2 => "hard",
         };
     }
 
     public function upgradeTableDb($from_version) {
-//       if ($from_version <= 1404301345)
-//       {
-//            // ! important ! Use `DBPREFIX_<table_name>` for all tables
-//
-//            $sql = "ALTER TABLE `DBPREFIX_xxxxxxx` ....";
-//            $this->applyDbUpgradeToAllDB( $sql );
-//       }
-//
-//       if ($from_version <= 1405061421)
-//       {
-//            // ! important ! Use `DBPREFIX_<table_name>` for all tables
-//
-//            $sql = "CREATE TABLE `DBPREFIX_xxxxxxx` ....";
-//            $this->applyDbUpgradeToAllDB( $sql );
-//       }
+        //       if ($from_version <= 1404301345)
+        //       {
+        //            // ! important ! Use `DBPREFIX_<table_name>` for all tables
+        //
+        //            $sql = "ALTER TABLE `DBPREFIX_xxxxxxx` ....";
+        //            $this->applyDbUpgradeToAllDB( $sql );
+        //       }
+        //
+        //       if ($from_version <= 1405061421)
+        //       {
+        //            // ! important ! Use `DBPREFIX_<table_name>` for all tables
+        //
+        //            $sql = "CREATE TABLE `DBPREFIX_xxxxxxx` ....";
+        //            $this->applyDbUpgradeToAllDB( $sql );
+        //       }
     }
 
     protected function getAllDatas(int $currentPlayerId): array {
@@ -140,7 +142,7 @@ class Game extends \Bga\GameFramework\Table {
         }
 
         $result["players"] = $this->getCollectionFromDb(
-            "SELECT player_id AS id, player_score AS score FROM `player`"
+            "SELECT player_id AS id, player_score AS score FROM `player`",
         );
 
         foreach ($this->playerResources as $counter) {
@@ -154,34 +156,37 @@ class Game extends \Bga\GameFramework\Table {
         }
 
         // add players' attack cards
-        $pathCards = $this->pathCards->getCardsInLocation('hand');
+        $pathCards = $this->pathCards->getCardsInLocation("hand");
         $attackCards = $this->playerAttacks();
-        foreach ($result['players'] as $playerId => &$player) {
-            $player['attackCards'] = $this->attackSetRepr(
-                array_filter($attackCards, fn ($c) => $c->playerId === $playerId), $playerId
+        foreach ($result["players"] as $playerId => &$player) {
+            $player["attackCards"] = $this->attackSetRepr(
+                array_filter($attackCards, fn($c) => $c->playerId === $playerId),
+                $playerId,
             );
-            $playerPathCards = array_filter($pathCards, fn ($c) => (int) $c['location_arg'] === $playerId);
-            $player['pathCards'] = array_values(array_map(fn ($c) => $c['type'], $playerPathCards));
-            $player['defenders'] = [];
+            $playerPathCards = array_filter($pathCards, fn($c) => (int) $c["location_arg"] === $playerId);
+            $player["pathCards"] = array_values(array_map(fn($c) => $c["type"], $playerPathCards));
+            $player["defenders"] = [];
         }
 
-        $defenders = self::getObjectListFromDB('SELECT * FROM castle_defender ORDER BY player_id, type');
+        $defenders = self::getObjectListFromDB("SELECT * FROM castle_defender ORDER BY player_id, type");
         foreach ($defenders as $defender) {
-            $playerId = (int) $defender['player_id'];
-            unset($defender['player_id']);
-            $defender['id'] = (int) $defender['id'];
-            $defender['exhausted'] = $defender['exhausted'] === '1' ? true : false;
-            $result['players'][$playerId]['defenders'][] = $defender;
+            $playerId = (int) $defender["player_id"];
+            unset($defender["player_id"]);
+            $defender["id"] = (int) $defender["id"];
+            $defender["exhausted"] = $defender["exhausted"] === "1" ? true : false;
+            $result["players"][$playerId]["defenders"][] = $defender;
         }
 
         $mode = $this->mode();
         $difficulty = $this->difficulty();
         $scenario = ScenarioCard::setForGame($mode, $difficulty, true);
-        $result['scenario']['mode'] = $mode;
-        $result['scenario']['difficulty'] = $difficulty;
-        $result['scenario']['cards'] = $scenario;
-        $result['scenario']['castleAttackStrCost'] = CastleAttack::playerStrCost(
-            array_values($scenario), $currentPlayerId, $this->round->get()
+        $result["scenario"]["mode"] = $mode;
+        $result["scenario"]["difficulty"] = $difficulty;
+        $result["scenario"]["cards"] = $scenario;
+        $result["scenario"]["castleAttackStrCost"] = CastleAttack::playerStrCost(
+            array_values($scenario),
+            $currentPlayerId,
+            $this->round->get(),
         );
 
         return $result;
@@ -210,9 +215,9 @@ class Game extends \Bga\GameFramework\Table {
                 'finalEscalade' AS type, state, 1 AS position
             FROM `final_escalade_card`
             WHERE card_location = 'hand' $playerArg
-            ORDER BY position DESC"
+            ORDER BY position DESC",
         );
-        return array_values(array_map(fn ($atk) => PlayerAttackCard::fromCardArray($atk), $attacks));
+        return array_values(array_map(fn($atk) => PlayerAttackCard::fromCardArray($atk), $attacks));
     }
 
     // Returns the next attack the player has to deal with (excluding previously
@@ -220,7 +225,7 @@ class Game extends \Bga\GameFramework\Table {
     public function nextPlayerAttack(int $playerId): ?PlayerAttackCard {
         $attacks = $this->playerAttacks($playerId);
         foreach ($attacks as $attack) {
-            if ($attack->state !== 'success' && $attack->state !== 'failed') {
+            if ($attack->state !== "success" && $attack->state !== "failed") {
                 return $attack;
             }
         }
@@ -242,13 +247,15 @@ class Game extends \Bga\GameFramework\Table {
         }
 
         $counter->inc($currentPlayerId, -1);
-        Game::DbQuery("INSERT INTO castle_defender (player_id, type, side) VALUES ($currentPlayerId, '$type', '$side')");
-        $this->notify->all('createDefender', '', [
+        Game::DbQuery(
+            "INSERT INTO castle_defender (player_id, type, side) VALUES ($currentPlayerId, '$type', '$side')",
+        );
+        $this->notify->all("createDefender", "", [
             ...$this->playerNotifArgs($currentPlayerId),
-            'id' => self::DbGetLastId(),
-            'type' => $type,
-            'side' => $side,
-            'exhausted' => false,
+            "id" => self::DbGetLastId(),
+            "type" => $type,
+            "side" => $side,
+            "exhausted" => false,
         ]);
     }
 
@@ -258,7 +265,7 @@ class Game extends \Bga\GameFramework\Table {
             $pathCards[] = ["type" => $pathCard, "type_arg" => 0, "nbr" => 1];
         }
         $this->pathCards->createCards($pathCards);
-        $this->pathCards->shuffle('deck');
+        $this->pathCards->shuffle("deck");
 
         foreach ($playerIds as $playerId) {
             $playerDeck = "{$playerId}_deck";
@@ -301,7 +308,7 @@ class Game extends \Bga\GameFramework\Table {
         // Set the colors of the players with HTML color code. The default below is red/green/blue/orange/brown. The
         // number of colors defined here must correspond to the maximum number of players allowed for the gams.
         $gameinfos = $this->getGameinfos();
-        $default_colors = $gameinfos['player_colors'];
+        $default_colors = $gameinfos["player_colors"];
 
         foreach ($players as $playerId => $player) {
             $query_values[] = vsprintf("(%s, '%s', '%s')", [
@@ -314,8 +321,8 @@ class Game extends \Bga\GameFramework\Table {
         static::DbQuery(
             \sprintf(
                 "INSERT INTO `player` (`player_id`, `player_color`, `player_name`) VALUES %s",
-                implode(",", $query_values)
-            )
+                implode(",", $query_values),
+            ),
         );
 
         $this->insertInitialProduction(array_keys($players));
@@ -346,15 +353,19 @@ class Game extends \Bga\GameFramework\Table {
     public function attackSetRepr(array $attacks, int $playerId): array {
         $out = [];
         foreach ($attacks as $atk) {
-            $out[$atk->position] = $this->attackRepr($atk, $playerId, $atk->state !== 'hidden');
+            $out[$atk->position] = $this->attackRepr($atk, $playerId, $atk->state !== "hidden");
         }
         return $out;
     }
 
     public function attackRepr(PlayerAttackCard $card, int $playerId, bool $visible = true) {
-        return $visible ?
-            ["id" => $card->id, "face" => "front", "attacks" => $this->attacksBySide($playerId, $card)] :
-            ["id" => $card->card->back, "face" => "back"];
+        return $visible
+            ? [
+                "id" => $card->id,
+                "face" => "front",
+                "attacks" => $this->attacksBySide($playerId, $card),
+            ]
+            : ["id" => $card->card->back, "face" => "back"];
     }
 
     /**
@@ -386,7 +397,7 @@ class Game extends \Bga\GameFramework\Table {
      * @return int Their total strength.
      */
     public static function totalStrength(array $defenders): int {
-        return array_sum(array_map(fn ($def) => $def->strength(), $defenders));
+        return array_sum(array_map(fn($def) => $def->strength(), $defenders));
     }
 
     public function currentScenarioCard(): ScenarioCard {
@@ -425,15 +436,25 @@ class Game extends \Bga\GameFramework\Table {
 
     /** Debug: give me a pile of stuff to check boxes with. */
     public function debug_giveMeResources() {
-        $resources = array_reduce(["serfs", "craftsmen", "patrons", "soldiers", "knights", "silver", "food", "materials"], function ($items, $resource) {
-            $items[$resource] = 10;
-            return $items;
-        }, []);
+        $resources = array_reduce(
+            ["serfs", "craftsmen", "patrons", "soldiers", "knights", "silver", "food", "materials"],
+            function ($items, $resource) {
+                $items[$resource] = 10;
+                return $items;
+            },
+            [],
+        );
 
-        Reward::resources("DEBUG", 0, $resources, undoable: false)->grant($this, (int) $this->getCurrentPlayerId());
+        Reward::resources("DEBUG", 0, $resources, undoable: false)->grant(
+            $this,
+            (int) $this->getCurrentPlayerId(),
+        );
         $currPlayerId = (int) $this->getCurrentPlayerId();
         $newAllCheckedBoxes = $this->allCheckedBoxes($currPlayerId);
-        $this->notifyNewAvailable($currPlayerId, $this->getAvailableBoxes($currPlayerId, $newAllCheckedBoxes));
+        $this->notifyNewAvailable(
+            $currPlayerId,
+            $this->getAvailableBoxes($currPlayerId, $newAllCheckedBoxes),
+        );
     }
 
     /**
@@ -442,7 +463,7 @@ class Game extends \Bga\GameFramework\Table {
      */
     public function allPlayerIds(): array {
         return array_map(
-            fn ($id) => (int) $id,
+            fn($id) => (int) $id,
             $this->getObjectListFromDB("SELECT player_id FROM player ORDER BY player_no ASC", true),
         );
     }
@@ -455,21 +476,21 @@ class Game extends \Bga\GameFramework\Table {
      * @return Box[] A list of boxes.
      */
     public function allCheckedBoxes(?int $playerId = null, ?string $section = null): array {
-         $query = "SELECT * FROM checked_box";
-         $conditions = [];
-         if ($playerId) {
-             $conditions[] = "player_id = $playerId";
-         }
-         if ($section) {
+        $query = "SELECT * FROM checked_box";
+        $conditions = [];
+        if ($playerId) {
+            $conditions[] = "player_id = $playerId";
+        }
+        if ($section) {
             $conditions[] = "section = '$section'";
-         }
-         if ($conditions) {
+        }
+        if ($conditions) {
             $query .= " WHERE " . implode(" AND ", $conditions);
-         }
-         $query .= " ORDER BY player_id, section, box_id ASC";
-         $boxes = $this->getObjectListFromDB($query);
-         return array_map(Box::fromDb(...), $boxes);
-     }
+        }
+        $query .= " ORDER BY player_id, section, box_id ASC";
+        $boxes = $this->getObjectListFromDB($query);
+        return array_map(Box::fromDb(...), $boxes);
+    }
 
     /**
      * Returns all boxes currently checkable by the player.
@@ -480,7 +501,7 @@ class Game extends \Bga\GameFramework\Table {
     public function getAvailableBoxes(int $playerId, array $allCheckedBoxes): array {
         return array_reduce(
             SECTIONS,
-            function($acc, $section) use ($allCheckedBoxes, $playerId) {
+            function ($acc, $section) use ($allCheckedBoxes, $playerId) {
                 $acc[$section->name] = $section->validBoxes($this, $playerId, $allCheckedBoxes);
                 return $acc;
             },
@@ -513,11 +534,15 @@ class Game extends \Bga\GameFramework\Table {
         $deckCount = $this->domainCards->countCardsInLocation($playerDeck);
         if ($deckCount < $count) {
             // if there are any cards in the deck, draw them first
-            $restCards = $deckCount > 0 ?
-                $this->domainCards->pickCardsForLocation(
-                    $deckCount, $playerDeck, $target, no_deck_reform: true
-                )
-                : [];
+            $restCards =
+                $deckCount > 0
+                    ? $this->domainCards->pickCardsForLocation(
+                        $deckCount,
+                        $playerDeck,
+                        $target,
+                        no_deck_reform: true,
+                    )
+                    : [];
 
             // reshuffle the deck
             $this->domainCards->moveAllCardsInLocation($playerDiscard, $playerDeck);
@@ -525,7 +550,10 @@ class Game extends \Bga\GameFramework\Table {
 
             // draw whatever we still need to
             $addlCards = $this->domainCards->pickCardsForLocation(
-                $count - $deckCount, $playerDeck, $target, no_deck_reform: true
+                $count - $deckCount,
+                $playerDeck,
+                $target,
+                no_deck_reform: true,
             );
 
             // combine draws from before + after reshuffle
@@ -539,19 +567,22 @@ class Game extends \Bga\GameFramework\Table {
             );
         } else {
             $cards = $this->domainCards->pickCardsForLocation(
-                $count, $playerDeck, $target, no_deck_reform: true
+                $count,
+                $playerDeck,
+                $target,
+                no_deck_reform: true,
             );
         }
 
         $this->notify->all("domainDraw", \clienttranslate('${player_name} draws ${cardCount} domain cards'), [
             ...$this->playerNotifArgs($playerId),
             "cardCount" => \count($cards),
-            "cardIds" => array_map(fn ($card) => (int) $card["type"], $cards),
+            "cardIds" => array_map(fn($card) => (int) $card["type"], $cards),
         ]);
 
         // convert to rich domain card objects with all the data
         $richCards = array_map(
-            fn ($card) => new PlayerDomainCard($card["id"], DOMAIN_CARDS[(int) $card["type"]]),
+            fn($card) => new PlayerDomainCard($card["id"], DOMAIN_CARDS[(int) $card["type"]]),
             $cards,
         );
         return $richCards;
@@ -559,8 +590,8 @@ class Game extends \Bga\GameFramework\Table {
 
     function playerNotifArgs(int $playerId) {
         return [
-            'player_id' => $playerId,
-            'player_name' => $this->getPlayerNameById($playerId),
+            "player_id" => $playerId,
+            "player_name" => $this->getPlayerNameById($playerId),
         ];
     }
 
@@ -580,13 +611,22 @@ class Game extends \Bga\GameFramework\Table {
         $this->domainCards->moveCard((int) $cardId, "{$playerId}_discard");
     }
 
-    public static function checkBox(int $playerId, string $section, int $boxId, ?string $writtenValue = null) {
+    public static function checkBox(
+        int $playerId,
+        string $section,
+        int $boxId,
+        ?string $writtenValue = null,
+    ) {
         if ($writtenValue) {
-            Game::DbQuery("INSERT INTO checked_box (player_id, section, box_id, written_value) VALUES ($playerId, '$section', $boxId, '$writtenValue')");
+            Game::DbQuery(
+                "INSERT INTO checked_box (player_id, section, box_id, written_value) VALUES ($playerId, '$section', $boxId, '$writtenValue')",
+            );
         } else {
-            Game::DbQuery("INSERT INTO checked_box (player_id, section, box_id) VALUES ($playerId, '$section', $boxId)");
+            Game::DbQuery(
+                "INSERT INTO checked_box (player_id, section, box_id) VALUES ($playerId, '$section', $boxId)",
+            );
         }
-     }
+    }
 
     /**
      * Returns the player's "static" defense value of the given defense on the given side.
@@ -616,12 +656,7 @@ class Game extends \Bga\GameFramework\Table {
             },
             default => [],
         };
-        return array_sum(
-            array_map(
-                fn ($res) => $this->resources($res)->get($playerId),
-                $resources,
-            )
-        );
+        return array_sum(array_map(fn($res) => $this->resources($res)->get($playerId), $resources));
     }
 
     /**

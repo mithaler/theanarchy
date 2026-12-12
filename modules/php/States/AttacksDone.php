@@ -17,7 +17,7 @@ class AttacksDone extends GameState {
             $game,
             id: StateConstants::ATTACKS_DONE,
             type: StateType::GAME,
-            transitions: ['newRound' => StateConstants::NEW_ROUND],
+            transitions: ["newRound" => StateConstants::NEW_ROUND],
         );
     }
 
@@ -30,7 +30,10 @@ class AttacksDone extends GameState {
         $determination = $this->determination($round);
         $players = $this->game->loadPlayersBasicInfos();
         foreach ($players as $playerId => $player) {
-            $playerNotifArgs = ['player_id' => $playerId, 'player_name' => $player['player_name']];
+            $playerNotifArgs = [
+                "player_id" => $playerId,
+                "player_name" => $player["player_name"],
+            ];
 
             // transform remaining defenders into serfs at 3:1 strength:serfs
             $defenders = $this->game->getCastleDefenders($playerId);
@@ -39,9 +42,9 @@ class AttacksDone extends GameState {
             if ($serfs > 0) {
                 $this->game->resources(Resource::SERFS)->inc($playerId, $serfs);
                 $this->game->notify->all(
-                    'defendersToSerfs',
+                    "defendersToSerfs",
                     clienttranslate('${player_name} gets ${serfs} serf(s) from remaining defenders'),
-                    [...$playerNotifArgs, 'serfs' => $serfs],
+                    [...$playerNotifArgs, "serfs" => $serfs],
                 );
             }
 
@@ -52,7 +55,7 @@ class AttacksDone extends GameState {
             // loyalty = determination - failed attack count
             // discontent = determination - loyalty
             $attacks = $this->game->playerAttacks($playerId);
-            $loyalty = $determination - count(array_filter($attacks, fn ($atk) => $atk->state === 'failed'));
+            $loyalty = $determination - count(array_filter($attacks, fn($atk) => $atk->state === "failed"));
             $discontent = $determination - $loyalty;
             for ($i = 0; $i < $loyalty; $i++) {
                 $reward = SECTIONS["LOYALTY"]->check($this->game, $playerId, null, false);
@@ -64,17 +67,18 @@ class AttacksDone extends GameState {
         }
 
         // remove all defenders
-        Game::DbQuery('DELETE FROM castle_defender');
+        Game::DbQuery("DELETE FROM castle_defender");
 
         // discard all attack/FE cards and reshuffle
-        $this->game->attackCards->moveAllCardsInLocationKeepOrder('hand', 'deck');
-        $this->game->finalEscaladeCards->moveAllCardsInLocationKeepOrder('hand', 'deck');
-        $this->game->attackCards->shuffle('deck');
-        $this->game->finalEscaladeCards->shuffle('deck');
+        $this->game->attackCards->moveAllCardsInLocationKeepOrder("hand", "deck");
+        $this->game->finalEscaladeCards->moveAllCardsInLocationKeepOrder("hand", "deck");
+        $this->game->attackCards->shuffle("deck");
+        $this->game->finalEscaladeCards->shuffle("deck");
 
         // tell the frontend to do clean up too
         $this->game->notify->all(
-            'roundCleanup', clienttranslate('All players discard all defenders and attack cards')
+            "roundCleanup",
+            clienttranslate("All players discard all defenders and attack cards"),
         );
     }
 
@@ -89,11 +93,11 @@ class AttacksDone extends GameState {
             // TODO: the game is over!
         } else {
             $newRound = $round + 1;
-            $this->game->round->inc(1, new NotificationMessage(
-                clienttranslate('Entering round ${round}'),
-                ['round' => $newRound],
-            ));
-            $this->gamestate->nextState('newRound');
+            $this->game->round->inc(
+                1,
+                new NotificationMessage(clienttranslate('Entering round ${round}'), ["round" => $newRound]),
+            );
+            $this->gamestate->nextState("newRound");
         }
     }
 }

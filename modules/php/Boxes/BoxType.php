@@ -7,7 +7,6 @@ use BGA\Games\theanarchy\Game;
 use BGA\Games\theanarchy\Resource;
 
 class Box {
-
     public function __construct(
         /** Must be "ALL UPPERCASE", as it appears on the sheet. */
         public string $section,
@@ -42,7 +41,6 @@ class Box {
 }
 
 class Reward {
-
     private ?int $id;
     private ?int $moveId;
     public string $fromSection;
@@ -132,15 +130,32 @@ class Reward {
         }
     }
 
-    public static function resources(string $fromSection, int $fromId, array $resources, ?array $cost = null, bool $undoable = true): Reward {
+    public static function resources(
+        string $fromSection,
+        int $fromId,
+        array $resources,
+        ?array $cost = null,
+        bool $undoable = true,
+    ): Reward {
         return new Reward($fromSection, $fromId, $resources, [], $cost, $undoable);
     }
 
-    public static function boxes(string $fromSection, int $fromId, array $boxes, ?array $cost = null, bool $undoable = true): Reward {
+    public static function boxes(
+        string $fromSection,
+        int $fromId,
+        array $boxes,
+        ?array $cost = null,
+        bool $undoable = true,
+    ): Reward {
         return new Reward($fromSection, $fromId, [], $boxes, $cost, $undoable);
     }
 
-    public static function none(string $fromSection, int $fromId, ?array $cost = null, bool $undoable = true): Reward {
+    public static function none(
+        string $fromSection,
+        int $fromId,
+        ?array $cost = null,
+        bool $undoable = true,
+    ): Reward {
         return new Reward($fromSection, $fromId, [], [], $cost, $undoable);
     }
 
@@ -193,42 +208,42 @@ class Reward {
      */
     private function writeToDb(Game $game, ?int $parentRewardId): int {
         // insert the Reward and get its ID
-        $game->DbQuery(\sprintf(
-            "INSERT INTO reward (player_id, undoable, parent_reward_id, move_id) VALUES (%s, %s, %s, %s)",
-            $game->getCurrentPlayerId(),
-            $this->undoable ? 1 : 0,
-            $parentRewardId ?? 'null',
-            $parentRewardId === null ? $game->bga->logs->getCurrentMoveId() : 'null',
-        ));
+        $game->DbQuery(
+            \sprintf(
+                "INSERT INTO reward (player_id, undoable, parent_reward_id, move_id) VALUES (%s, %s, %s, %s)",
+                $game->getCurrentPlayerId(),
+                $this->undoable ? 1 : 0,
+                $parentRewardId ?? "null",
+                $parentRewardId === null ? $game->bga->logs->getCurrentMoveId() : "null",
+            ),
+        );
         $rewardId = $game->DbGetLastId();
 
         // update the checked_box entry with this reward ID now that we have it
         $game->DbQuery(
             "UPDATE checked_box
             SET reward_id = $rewardId
-            WHERE box_id = $this->fromId AND section = '$this->fromSection'"
+            WHERE box_id = $this->fromId AND section = '$this->fromSection'",
         );
 
         // write out the resource rewards
         if (\count($this->resources) > 0) {
             $values = [];
             foreach ($this->resources as $resource => $count) {
-                $values[] = ("($rewardId, '$resource', $count)");
+                $values[] = "($rewardId, '$resource', $count)";
             }
             $game->DbQuery(
-                "INSERT INTO reward_resource (reward_id, resource, count) VALUES " .
-                implode(',', $values)
+                "INSERT INTO reward_resource (reward_id, resource, count) VALUES " . implode(",", $values),
             );
         }
         // ...and the costs
         if (\count($this->cost) > 0) {
             $values = [];
             foreach ($this->cost as $resource => $count) {
-                $values[] = ("($rewardId, '$resource', -$count)");
+                $values[] = "($rewardId, '$resource', -$count)";
             }
             $game->DbQuery(
-                "INSERT INTO reward_resource (reward_id, resource, count) VALUES " .
-                implode(',', $values)
+                "INSERT INTO reward_resource (reward_id, resource, count) VALUES " . implode(",", $values),
             );
         }
 
@@ -236,7 +251,7 @@ class Reward {
     }
 
     private static function fromDb(array $data, array $allResources, array $allBoxes): ?Reward {
-        $rewardId = (int) $data['id'];
+        $rewardId = (int) $data["id"];
         $box = $allBoxes[$rewardId] ?? null;
         if ($box === null) {
             return null;
@@ -251,8 +266,8 @@ class Reward {
             $resRows = array_reduce(
                 array_map(
                     null,
-                    explode(',', $resourceSet['resources']),
-                    explode(',', $resourceSet['counts'])
+                    explode(",", $resourceSet["resources"]),
+                    explode(",", $resourceSet["counts"]),
                 ),
                 function ($out, $item) {
                     $out[$item[0]] = ($out[$item[0]] ?? 0) + (int) $item[1];
@@ -263,7 +278,7 @@ class Reward {
             foreach ($resRows as $res => $count) {
                 if ($count === 0) {
                     continue; // a resource/cost entirely cancelled each other out
-                } else if ($count > 0) {
+                } elseif ($count > 0) {
                     $resources[$res] = $count;
                 } else {
                     $costs[$res] = -$count;
@@ -272,15 +287,15 @@ class Reward {
         }
 
         $out = new Reward(
-            $box['section'],
-            (int) $box['box_id'],
+            $box["section"],
+            (int) $box["box_id"],
             $resources,
-            [],  // subrewards, get filled in later
+            [], // subrewards, get filled in later
             $costs,
-            $data['undoable'] === '1' ? true : false
+            $data["undoable"] === "1" ? true : false,
         );
         $out->id = $rewardId;
-        $out->moveId = $data['move_id'] !== null ? (int) ($data['move_id']) : null;
+        $out->moveId = $data["move_id"] !== null ? (int) $data["move_id"] : null;
         return $out;
     }
 
@@ -317,14 +332,14 @@ class Reward {
                 INNER JOIN `reward_tree` rt ON rt.id = r.parent_reward_id
             )
             SELECT * FROM `reward_tree`
-            ORDER BY parent_reward_id ASC"
+            ORDER BY parent_reward_id ASC",
         );
         if (\count($rewardTree) === 0) {
             return null;
         }
 
         // gather all the ids and get their resources and boxes
-        $rewardIds = implode(',', array_map(fn ($r) => $r['id'], $rewardTree));
+        $rewardIds = implode(",", array_map(fn($r) => $r["id"], $rewardTree));
         $resources = Game::getCollectionFromDB(
             "SELECT
                 `reward_id`,
@@ -350,7 +365,10 @@ class Reward {
         // repeatedly search the list and materialize them
         $idsToFind = [$top->id];
         while (\count($idsToFind) > 0) {
-            $subrewardRows = array_filter($rewardTree, fn ($r) => \in_array((int) $r['parent_reward_id'], $idsToFind));
+            $subrewardRows = array_filter(
+                $rewardTree,
+                fn($r) => \in_array((int) $r["parent_reward_id"], $idsToFind),
+            );
 
             $idsToFind = [];
             foreach ($subrewardRows as $subRow) {
@@ -381,15 +399,19 @@ class Reward {
                     $resourceRewards[] = $resource;
                 }
             }
-            $game->notify->all("boxReward", \clienttranslate('${player_name} checks ${boxSection} and earns ${rewards}'), [
-                ...$game->playerNotifArgs($playerId),
-                "boxSection" => $this->fromSection,
-                "boxId" => $this->fromId,
-                // TODO make this pretty!
-                "rewards" => implode(" ", [...$resourceRewards, ...array_keys($this->boxes)]),
-                // we don't include resources here, the framework auto-notifies setPlayerCounter for that
-                "canUndo" => $topLevel ? $this->undoable : null,
-            ]);
+            $game->notify->all(
+                "boxReward",
+                \clienttranslate('${player_name} checks ${boxSection} and earns ${rewards}'),
+                [
+                    ...$game->playerNotifArgs($playerId),
+                    "boxSection" => $this->fromSection,
+                    "boxId" => $this->fromId,
+                    // TODO make this pretty!
+                    "rewards" => implode(" ", [...$resourceRewards, ...array_keys($this->boxes)]),
+                    // we don't include resources here, the framework auto-notifies setPlayerCounter for that
+                    "canUndo" => $topLevel ? $this->undoable : null,
+                ],
+            );
         }
     }
 
@@ -422,10 +444,10 @@ class Reward {
         Game::DbQuery("DELETE FROM reward_resource WHERE reward_id = $this->id");
         Game::DbQuery("DELETE FROM reward WHERE id = $this->id");
 
-        $game->notify->all('uncheckBox', '', [
+        $game->notify->all("uncheckBox", "", [
             ...$game->playerNotifArgs($playerId),
-            'boxSection' => $this->fromSection,
-            'boxId' => $this->fromId,
+            "boxSection" => $this->fromSection,
+            "boxId" => $this->fromId,
         ]);
     }
 }
@@ -497,7 +519,12 @@ abstract class BoxType {
      * @param ?int $ignoreAbove If passed, ignores boxes above this.
      * @param ?string $section If passed, returns the highest for the specified section; if not, this type's section.
      */
-    public function highestCheckedBox(int $playerId, array $currBoxes, ?int $ignoreAbove = null, ?string $section = null): int {
+    public function highestCheckedBox(
+        int $playerId,
+        array $currBoxes,
+        ?int $ignoreAbove = null,
+        ?string $section = null,
+    ): int {
         $section = $section == null ? $this->name : $section;
         return array_reduce(
             $currBoxes,
@@ -510,7 +537,7 @@ abstract class BoxType {
                 }
                 return $max;
             },
-            0
+            0,
         );
     }
 
@@ -525,11 +552,7 @@ abstract class BoxType {
     public static function idFilled(int $playerId, string $section, int $boxId, array &$currBoxes): bool {
         return array_find(
             $currBoxes,
-            fn (Box $box) => (
-                $box->playerId == $playerId &&
-                $box->section == $section &&
-                $box->boxId == $boxId
-            )
+            fn(Box $box) => $box->playerId == $playerId && $box->section == $section && $box->boxId == $boxId,
         ) != null;
     }
 
@@ -550,7 +573,7 @@ abstract class BoxType {
         bool $pay = true,
         array $cost,
         Reward &$reward,
-        ?string $writtenValue = null
+        ?string $writtenValue = null,
     ): Reward {
         Game::checkBox($playerId, $this->name, $boxId, $writtenValue);
         if ($pay) {

@@ -27,20 +27,20 @@ use Tournaments;
 use Tower;
 use Wall;
 
-require_once(__DIR__ . "/BasicRow.php");
-require_once(__DIR__ . "/CastleAttack.php");
-require_once(__DIR__ . "/FortificationRow.php");
-require_once(__DIR__ . "/UnclickableRow.php");
-require_once(__DIR__ . "/Discontent.php");
-require_once(__DIR__ . "/WealthWheel.php");
-require_once(__DIR__ . "/SimpleBuildings.php");
-require_once(__DIR__ . "/StValentinesFestival.php");
-require_once(__DIR__ . "/Tactics.php");
-require_once(__DIR__ . "/Chapel.php");
-require_once(__DIR__ . "/Tournaments.php");
-require_once(__DIR__ . "/Brewhouse.php");
-require_once(__DIR__ . "/Michaelmas.php");
-require_once(__DIR__ . "/Lammas.php");
+require_once __DIR__ . "/BasicRow.php";
+require_once __DIR__ . "/CastleAttack.php";
+require_once __DIR__ . "/FortificationRow.php";
+require_once __DIR__ . "/UnclickableRow.php";
+require_once __DIR__ . "/Discontent.php";
+require_once __DIR__ . "/WealthWheel.php";
+require_once __DIR__ . "/SimpleBuildings.php";
+require_once __DIR__ . "/StValentinesFestival.php";
+require_once __DIR__ . "/Tactics.php";
+require_once __DIR__ . "/Chapel.php";
+require_once __DIR__ . "/Tournaments.php";
+require_once __DIR__ . "/Brewhouse.php";
+require_once __DIR__ . "/Michaelmas.php";
+require_once __DIR__ . "/Lammas.php";
 
 /**
  * @param array<string, BoxType>

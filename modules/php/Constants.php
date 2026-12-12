@@ -106,38 +106,227 @@ class DomainCard {
 }
 
 const DOMAIN_CARDS = [
-    1  => new DomainCard(KnightsTraining::SCROLL, 4, 3, Tournament::RIGHT, Tournament::CENTER, BrewhouseSymbol::GRAIN, Lammas::YELLOW),
-    2  => new DomainCard(KnightsTraining::ARMS, 1, 2, Tournament::LEFT, Tournament::RIGHT, BrewhouseSymbol::WATER, Lammas::RED),
-    3  => new DomainCard(KnightsTraining::ARMS, 3, 6, Tournament::CENTER, Tournament::LEFT, BrewhouseSymbol::GRAIN, Lammas::GREEN),
-    4  => new DomainCard(KnightsTraining::SCROLL, 6, 7, Tournament::RIGHT, Tournament::LEFT, BrewhouseSymbol::WATER, Lammas::PURPLE),
-    5  => new DomainCard(KnightsTraining::SCROLL, 2, 7, Tournament::CENTER, Tournament::RIGHT, BrewhouseSymbol::WATER, Lammas::PURPLE),
-    6  => new DomainCard(KnightsTraining::BOW, 6, 5, Tournament::RIGHT, Tournament::CENTER, BrewhouseSymbol::HOP, Lammas::YELLOW),
-    7  => new DomainCard(KnightsTraining::HORSESHOE, 3, 4, Tournament::LEFT, Tournament::CENTER, BrewhouseSymbol::HOP, Lammas::PURPLE),
-    8  => new DomainCard(KnightsTraining::BOW, 4, 1, Tournament::RIGHT, Tournament::LEFT, BrewhouseSymbol::FOAM, Lammas::GREEN),
-    9  => new DomainCard(KnightsTraining::HORSESHOE, 3, 8, Tournament::CENTER, Tournament::LEFT, BrewhouseSymbol::FOAM, Lammas::RED),
-    10 => new DomainCard(KnightsTraining::SCROLL, 2, 3, Tournament::CENTER, Tournament::RIGHT, BrewhouseSymbol::GRAIN, Lammas::YELLOW),
-    11 => new DomainCard(KnightsTraining::BOW, 2, 5, Tournament::RIGHT, Tournament::CENTER, BrewhouseSymbol::HOP, Lammas::YELLOW),
-    12 => new DomainCard(KnightsTraining::BOW, 2, 1, Tournament::CENTER, Tournament::RIGHT, BrewhouseSymbol::FOAM, Lammas::GREEN),
-    13 => new DomainCard(KnightsTraining::SCROLL, 4, 7, Tournament::RIGHT, Tournament::LEFT, BrewhouseSymbol::WATER, Lammas::PURPLE),
-    14 => new DomainCard(KnightsTraining::HORSESHOE, 5, 4, Tournament::LEFT, Tournament::CENTER, BrewhouseSymbol::HOP, Lammas::PURPLE),
-    15 => new DomainCard(KnightsTraining::ARMS, 5, 6, Tournament::LEFT, Tournament::CENTER, BrewhouseSymbol::GRAIN, Lammas::GREEN),
-    16 => new DomainCard(KnightsTraining::HORSESHOE, 1, 4, Tournament::LEFT, Tournament::RIGHT, BrewhouseSymbol::HOP, Lammas::PURPLE),
-    17 => new DomainCard(KnightsTraining::ARMS, 5, 2, Tournament::LEFT, Tournament::RIGHT, BrewhouseSymbol::WATER, Lammas::RED),
-    18 => new DomainCard(KnightsTraining::HORSESHOE, 1, 8, Tournament::LEFT, Tournament::RIGHT, BrewhouseSymbol::FOAM, Lammas::RED),
-    19 => new DomainCard(KnightsTraining::SCROLL, 6, 3, Tournament::RIGHT, Tournament::CENTER, BrewhouseSymbol::GRAIN, Lammas::YELLOW),
-    20 => new DomainCard(KnightsTraining::BOW, 6, 1, Tournament::CENTER, Tournament::RIGHT, BrewhouseSymbol::FOAM, Lammas::GREEN),
-    21 => new DomainCard(KnightsTraining::HORSESHOE, 5, 8, Tournament::CENTER, Tournament::LEFT, BrewhouseSymbol::FOAM, Lammas::RED),
-    22 => new DomainCard(KnightsTraining::ARMS, 1, 6, Tournament::LEFT, Tournament::CENTER, BrewhouseSymbol::GRAIN, Lammas::RED),
-    23 => new DomainCard(KnightsTraining::ARMS, 3, 2, Tournament::CENTER, Tournament::LEFT, BrewhouseSymbol::WATER, Lammas::RED),
-    24 => new DomainCard(KnightsTraining::BOW, 4, 5, Tournament::RIGHT, Tournament::LEFT, BrewhouseSymbol::GRAIN, Lammas::YELLOW),
+    1 => new DomainCard(
+        KnightsTraining::SCROLL,
+        4,
+        3,
+        Tournament::RIGHT,
+        Tournament::CENTER,
+        BrewhouseSymbol::GRAIN,
+        Lammas::YELLOW,
+    ),
+    2 => new DomainCard(
+        KnightsTraining::ARMS,
+        1,
+        2,
+        Tournament::LEFT,
+        Tournament::RIGHT,
+        BrewhouseSymbol::WATER,
+        Lammas::RED,
+    ),
+    3 => new DomainCard(
+        KnightsTraining::ARMS,
+        3,
+        6,
+        Tournament::CENTER,
+        Tournament::LEFT,
+        BrewhouseSymbol::GRAIN,
+        Lammas::GREEN,
+    ),
+    4 => new DomainCard(
+        KnightsTraining::SCROLL,
+        6,
+        7,
+        Tournament::RIGHT,
+        Tournament::LEFT,
+        BrewhouseSymbol::WATER,
+        Lammas::PURPLE,
+    ),
+    5 => new DomainCard(
+        KnightsTraining::SCROLL,
+        2,
+        7,
+        Tournament::CENTER,
+        Tournament::RIGHT,
+        BrewhouseSymbol::WATER,
+        Lammas::PURPLE,
+    ),
+    6 => new DomainCard(
+        KnightsTraining::BOW,
+        6,
+        5,
+        Tournament::RIGHT,
+        Tournament::CENTER,
+        BrewhouseSymbol::HOP,
+        Lammas::YELLOW,
+    ),
+    7 => new DomainCard(
+        KnightsTraining::HORSESHOE,
+        3,
+        4,
+        Tournament::LEFT,
+        Tournament::CENTER,
+        BrewhouseSymbol::HOP,
+        Lammas::PURPLE,
+    ),
+    8 => new DomainCard(
+        KnightsTraining::BOW,
+        4,
+        1,
+        Tournament::RIGHT,
+        Tournament::LEFT,
+        BrewhouseSymbol::FOAM,
+        Lammas::GREEN,
+    ),
+    9 => new DomainCard(
+        KnightsTraining::HORSESHOE,
+        3,
+        8,
+        Tournament::CENTER,
+        Tournament::LEFT,
+        BrewhouseSymbol::FOAM,
+        Lammas::RED,
+    ),
+    10 => new DomainCard(
+        KnightsTraining::SCROLL,
+        2,
+        3,
+        Tournament::CENTER,
+        Tournament::RIGHT,
+        BrewhouseSymbol::GRAIN,
+        Lammas::YELLOW,
+    ),
+    11 => new DomainCard(
+        KnightsTraining::BOW,
+        2,
+        5,
+        Tournament::RIGHT,
+        Tournament::CENTER,
+        BrewhouseSymbol::HOP,
+        Lammas::YELLOW,
+    ),
+    12 => new DomainCard(
+        KnightsTraining::BOW,
+        2,
+        1,
+        Tournament::CENTER,
+        Tournament::RIGHT,
+        BrewhouseSymbol::FOAM,
+        Lammas::GREEN,
+    ),
+    13 => new DomainCard(
+        KnightsTraining::SCROLL,
+        4,
+        7,
+        Tournament::RIGHT,
+        Tournament::LEFT,
+        BrewhouseSymbol::WATER,
+        Lammas::PURPLE,
+    ),
+    14 => new DomainCard(
+        KnightsTraining::HORSESHOE,
+        5,
+        4,
+        Tournament::LEFT,
+        Tournament::CENTER,
+        BrewhouseSymbol::HOP,
+        Lammas::PURPLE,
+    ),
+    15 => new DomainCard(
+        KnightsTraining::ARMS,
+        5,
+        6,
+        Tournament::LEFT,
+        Tournament::CENTER,
+        BrewhouseSymbol::GRAIN,
+        Lammas::GREEN,
+    ),
+    16 => new DomainCard(
+        KnightsTraining::HORSESHOE,
+        1,
+        4,
+        Tournament::LEFT,
+        Tournament::RIGHT,
+        BrewhouseSymbol::HOP,
+        Lammas::PURPLE,
+    ),
+    17 => new DomainCard(
+        KnightsTraining::ARMS,
+        5,
+        2,
+        Tournament::LEFT,
+        Tournament::RIGHT,
+        BrewhouseSymbol::WATER,
+        Lammas::RED,
+    ),
+    18 => new DomainCard(
+        KnightsTraining::HORSESHOE,
+        1,
+        8,
+        Tournament::LEFT,
+        Tournament::RIGHT,
+        BrewhouseSymbol::FOAM,
+        Lammas::RED,
+    ),
+    19 => new DomainCard(
+        KnightsTraining::SCROLL,
+        6,
+        3,
+        Tournament::RIGHT,
+        Tournament::CENTER,
+        BrewhouseSymbol::GRAIN,
+        Lammas::YELLOW,
+    ),
+    20 => new DomainCard(
+        KnightsTraining::BOW,
+        6,
+        1,
+        Tournament::CENTER,
+        Tournament::RIGHT,
+        BrewhouseSymbol::FOAM,
+        Lammas::GREEN,
+    ),
+    21 => new DomainCard(
+        KnightsTraining::HORSESHOE,
+        5,
+        8,
+        Tournament::CENTER,
+        Tournament::LEFT,
+        BrewhouseSymbol::FOAM,
+        Lammas::RED,
+    ),
+    22 => new DomainCard(
+        KnightsTraining::ARMS,
+        1,
+        6,
+        Tournament::LEFT,
+        Tournament::CENTER,
+        BrewhouseSymbol::GRAIN,
+        Lammas::RED,
+    ),
+    23 => new DomainCard(
+        KnightsTraining::ARMS,
+        3,
+        2,
+        Tournament::CENTER,
+        Tournament::LEFT,
+        BrewhouseSymbol::WATER,
+        Lammas::RED,
+    ),
+    24 => new DomainCard(
+        KnightsTraining::BOW,
+        4,
+        5,
+        Tournament::RIGHT,
+        Tournament::LEFT,
+        BrewhouseSymbol::GRAIN,
+        Lammas::YELLOW,
+    ),
 ];
 
 /** A domain card held by a player, containing its ID (so it can be moved easily). */
 class PlayerDomainCard {
-    public function __construct(
-        public string $id,
-        public DomainCard $card,
-    ) {}
+    public function __construct(public string $id, public DomainCard $card) {}
 
     public static function fromCardArray(array $from): PlayerDomainCard {
         $id = $from["id"];
@@ -209,33 +398,151 @@ const ATTACK_CARDS = [
     16 => new AttackCard(Tactic::LOGS, ["A" => [AttackSide::TOP]], Defense::MOAT, 13),
     17 => new AttackCard(Tactic::LOGS, ["E" => [AttackSide::LEFT]], Defense::MOAT, 13, true),
     18 => new AttackCard(Tactic::LOGS, ["E" => [AttackSide::RIGHT]], Defense::MOAT, 13, true),
-    19 => new AttackCard(Tactic::BOLTS, ["C" => [AttackSide::TOP], "B" => [AttackSide::BOTTOM]], Defense::TOWERS, 19),
-    20 => new AttackCard(Tactic::BOLTS, ["B" => [AttackSide::TOP], "C" => [AttackSide::BOTTOM]], Defense::TOWERS, 19),
-    21 => new AttackCard(Tactic::BOLTS, ["B" => [AttackSide::LEFT], "C" => [AttackSide::RIGHT]], Defense::TOWERS, 19),
-    22 => new AttackCard(Tactic::BOLTS, ["B" => [AttackSide::RIGHT], "C" => [AttackSide::LEFT]], Defense::TOWERS, 19),
-    23 => new AttackCard(Tactic::BOLTS, ["B" => [AttackSide::RIGHT], "A" => [AttackSide::LEFT]], Defense::TOWERS, 19, true),
-    24 => new AttackCard(Tactic::BOLTS, ["B" => [AttackSide::TOP], "A" => [AttackSide::BOTTOM]], Defense::TOWERS, 19, true),
+    19 => new AttackCard(
+        Tactic::BOLTS,
+        ["C" => [AttackSide::TOP], "B" => [AttackSide::BOTTOM]],
+        Defense::TOWERS,
+        19,
+    ),
+    20 => new AttackCard(
+        Tactic::BOLTS,
+        ["B" => [AttackSide::TOP], "C" => [AttackSide::BOTTOM]],
+        Defense::TOWERS,
+        19,
+    ),
+    21 => new AttackCard(
+        Tactic::BOLTS,
+        ["B" => [AttackSide::LEFT], "C" => [AttackSide::RIGHT]],
+        Defense::TOWERS,
+        19,
+    ),
+    22 => new AttackCard(
+        Tactic::BOLTS,
+        ["B" => [AttackSide::RIGHT], "C" => [AttackSide::LEFT]],
+        Defense::TOWERS,
+        19,
+    ),
+    23 => new AttackCard(
+        Tactic::BOLTS,
+        ["B" => [AttackSide::RIGHT], "A" => [AttackSide::LEFT]],
+        Defense::TOWERS,
+        19,
+        true,
+    ),
+    24 => new AttackCard(
+        Tactic::BOLTS,
+        ["B" => [AttackSide::TOP], "A" => [AttackSide::BOTTOM]],
+        Defense::TOWERS,
+        19,
+        true,
+    ),
     25 => new AttackCard(Tactic::ROCKS, ["A" => [AttackSide::BOTTOM]], Defense::WALLS, 25),
     26 => new AttackCard(Tactic::ROCKS, ["A" => [AttackSide::LEFT]], Defense::WALLS, 25),
     27 => new AttackCard(Tactic::ROCKS, ["A" => [AttackSide::RIGHT]], Defense::WALLS, 25),
     28 => new AttackCard(Tactic::ROCKS, ["A" => [AttackSide::TOP]], Defense::WALLS, 25),
     29 => new AttackCard(Tactic::ROCKS, ["E" => [AttackSide::BOTTOM]], Defense::WALLS, 25, true),
     30 => new AttackCard(Tactic::ROCKS, ["E" => [AttackSide::TOP]], Defense::WALLS, 25, true),
-    31 => new AttackCard(null, ["C" => [AttackSide::LEFT, AttackSide::RIGHT], "B" => [AttackSide::BOTTOM]], Defense::WALLS, 31),
-    32 => new AttackCard(null, ["C" => [AttackSide::TOP, AttackSide::BOTTOM], "B" => [AttackSide::LEFT]], Defense::WALLS, 31),
-    33 => new AttackCard(null, ["C" => [AttackSide::TOP, AttackSide::BOTTOM], "B" => [AttackSide::RIGHT]], Defense::WALLS, 31),
-    34 => new AttackCard(null, ["C" => [AttackSide::RIGHT, AttackSide::LEFT], "B" => [AttackSide::TOP]], Defense::WALLS, 31),
-    35 => new AttackCard(null, ["B" => [AttackSide::TOP, AttackSide::BOTTOM], "D" => [AttackSide::LEFT]], Defense::WALLS, 31, true),
-    36 => new AttackCard(null, ["B" => [AttackSide::TOP, AttackSide::BOTTOM], "D" => [AttackSide::RIGHT]], Defense::WALLS, 31, true),
+    31 => new AttackCard(
+        null,
+        [
+            "C" => [AttackSide::LEFT, AttackSide::RIGHT],
+            "B" => [AttackSide::BOTTOM],
+        ],
+        Defense::WALLS,
+        31,
+    ),
+    32 => new AttackCard(
+        null,
+        [
+            "C" => [AttackSide::TOP, AttackSide::BOTTOM],
+            "B" => [AttackSide::LEFT],
+        ],
+        Defense::WALLS,
+        31,
+    ),
+    33 => new AttackCard(
+        null,
+        [
+            "C" => [AttackSide::TOP, AttackSide::BOTTOM],
+            "B" => [AttackSide::RIGHT],
+        ],
+        Defense::WALLS,
+        31,
+    ),
+    34 => new AttackCard(
+        null,
+        [
+            "C" => [AttackSide::RIGHT, AttackSide::LEFT],
+            "B" => [AttackSide::TOP],
+        ],
+        Defense::WALLS,
+        31,
+    ),
+    35 => new AttackCard(
+        null,
+        [
+            "B" => [AttackSide::TOP, AttackSide::BOTTOM],
+            "D" => [AttackSide::LEFT],
+        ],
+        Defense::WALLS,
+        31,
+        true,
+    ),
+    36 => new AttackCard(
+        null,
+        [
+            "B" => [AttackSide::TOP, AttackSide::BOTTOM],
+            "D" => [AttackSide::RIGHT],
+        ],
+        Defense::WALLS,
+        31,
+        true,
+    ),
 ];
 
 const FINAL_ESCALADE_CARDS = [
-    37 => new AttackCard(Tactic::ROCKS, ["A" => [AttackSide::LEFT, AttackSide::BOTTOM]], Defense::WALLS, 37, finalEscalade: true),
-    38 => new AttackCard(Tactic::ROCKS, ["A" => [AttackSide::RIGHT, AttackSide::BOTTOM]], Defense::WALLS, 37, finalEscalade: true),
-    39 => new AttackCard(Tactic::ROCKS, ["A" => [AttackSide::TOP, AttackSide::BOTTOM]], Defense::WALLS, 37, finalEscalade: true),
-    40 => new AttackCard(Tactic::ROCKS, ["A" => [AttackSide::TOP, AttackSide::RIGHT]], Defense::WALLS, 37, finalEscalade: true),
-    41 => new AttackCard(Tactic::ROCKS, ["A" => [AttackSide::TOP, AttackSide::LEFT]], Defense::WALLS, 37, finalEscalade: true),
-    42 => new AttackCard(Tactic::ROCKS, ["A" => [AttackSide::RIGHT, AttackSide::LEFT]], Defense::WALLS, 37, finalEscalade: true),
+    37 => new AttackCard(
+        Tactic::ROCKS,
+        ["A" => [AttackSide::LEFT, AttackSide::BOTTOM]],
+        Defense::WALLS,
+        37,
+        finalEscalade: true,
+    ),
+    38 => new AttackCard(
+        Tactic::ROCKS,
+        ["A" => [AttackSide::RIGHT, AttackSide::BOTTOM]],
+        Defense::WALLS,
+        37,
+        finalEscalade: true,
+    ),
+    39 => new AttackCard(
+        Tactic::ROCKS,
+        ["A" => [AttackSide::TOP, AttackSide::BOTTOM]],
+        Defense::WALLS,
+        37,
+        finalEscalade: true,
+    ),
+    40 => new AttackCard(
+        Tactic::ROCKS,
+        ["A" => [AttackSide::TOP, AttackSide::RIGHT]],
+        Defense::WALLS,
+        37,
+        finalEscalade: true,
+    ),
+    41 => new AttackCard(
+        Tactic::ROCKS,
+        ["A" => [AttackSide::TOP, AttackSide::LEFT]],
+        Defense::WALLS,
+        37,
+        finalEscalade: true,
+    ),
+    42 => new AttackCard(
+        Tactic::ROCKS,
+        ["A" => [AttackSide::RIGHT, AttackSide::LEFT]],
+        Defense::WALLS,
+        37,
+        finalEscalade: true,
+    ),
 ];
 
 class PlayerAttackCard implements JsonSerializable {
@@ -249,19 +556,19 @@ class PlayerAttackCard implements JsonSerializable {
     ) {}
 
     public static function fromCardArray(array $from): PlayerAttackCard {
-        $type = $from['card_type'];
-        $card = ((int) $type <= 36) ? ATTACK_CARDS[$type] : FINAL_ESCALADE_CARDS[$type];
+        $type = $from["card_type"];
+        $card = (int) $type <= 36 ? ATTACK_CARDS[$type] : FINAL_ESCALADE_CARDS[$type];
         return new PlayerAttackCard(
             $type,
             $from["state"],
             (int) $from["position"],
             (int) $from["card_location_arg"],
-            $card
+            $card,
         );
     }
 
     public function jsonSerialize(): mixed {
-        return ['id' => (int) $this->id];
+        return ["id" => (int) $this->id];
     }
 }
 
@@ -355,13 +662,13 @@ class ScenarioCard implements JsonSerializable {
     #[Override]
     public function jsonSerialize(): mixed {
         return [
-            'requiredStrength' => $this->requiredStrength,
-            'strOnBack' => $this->strOnBack,
-            'a' => $this->a,
-            'b' => $this->b,
-            'c' => $this->c,
-            'd' => $this->d,
-            'e' => $this->d,
+            "requiredStrength" => $this->requiredStrength,
+            "strOnBack" => $this->strOnBack,
+            "a" => $this->a,
+            "b" => $this->b,
+            "c" => $this->c,
+            "d" => $this->d,
+            "e" => $this->d,
         ];
     }
 
@@ -381,7 +688,7 @@ class ScenarioCard implements JsonSerializable {
 
         if ($difficulty === "medium") {
             $start += 5;
-        } else if ($difficulty === "hard") {
+        } elseif ($difficulty === "hard") {
             $start += 10;
         }
 
@@ -413,23 +720,104 @@ const SCENARIO_CARDS = [
     // classic easy
     1 => new ScenarioCard(4, 1, [SiegeRequirement::FOOD, SiegeRequirement::LADDER], 2, 1, 1, 2, 2),
     2 => new ScenarioCard(4, 1, [SiegeRequirement::FOOD, SiegeRequirement::BALLISTA], 2, 2, 1, 3, 3),
-    3 => new ScenarioCard(5, 1, [SiegeRequirement::FOOD, SiegeRequirement::BLACK_HORSE, SiegeRequirement::TREBUCHET], 3, 2, 2, 3, 4),
-    4 => new ScenarioCard(5, 1, [SiegeRequirement::TWO_FOOD, SiegeRequirement::BLACK_HORSE, SiegeRequirement::BATTERING_RAM], 3, 3, 2, 4, 4),
-    5 => new ScenarioCard(6, 1, [SiegeRequirement::TWO_FOOD, SiegeRequirement::WHITE_HORSE, SiegeRequirement::CRANE], 4, 3, 3, 4, 5),
+    3 => new ScenarioCard(
+        5,
+        1,
+        [SiegeRequirement::FOOD, SiegeRequirement::BLACK_HORSE, SiegeRequirement::TREBUCHET],
+        3,
+        2,
+        2,
+        3,
+        4,
+    ),
+    4 => new ScenarioCard(
+        5,
+        1,
+        [SiegeRequirement::TWO_FOOD, SiegeRequirement::BLACK_HORSE, SiegeRequirement::BATTERING_RAM],
+        3,
+        3,
+        2,
+        4,
+        4,
+    ),
+    5 => new ScenarioCard(
+        6,
+        1,
+        [SiegeRequirement::TWO_FOOD, SiegeRequirement::WHITE_HORSE, SiegeRequirement::CRANE],
+        4,
+        3,
+        3,
+        4,
+        5,
+    ),
 
     // classic medium
     6 => new ScenarioCard(4, 1, [SiegeRequirement::FOOD, SiegeRequirement::LADDER], 2, 1, 1, 2, 3),
     7 => new ScenarioCard(4, 1, [SiegeRequirement::FOOD, SiegeRequirement::BALLISTA], 3, 2, 2, 3, 3),
-    8 => new ScenarioCard(5, 1, [SiegeRequirement::FOOD, SiegeRequirement::BLACK_HORSE, SiegeRequirement::TREBUCHET], 3, 3, 2, 4, 4),
-    9 => new ScenarioCard(5, 1, [SiegeRequirement::TWO_FOOD, SiegeRequirement::BLACK_HORSE, SiegeRequirement::BATTERING_RAM], 4, 3, 3, 4, 4),
-    10 => new ScenarioCard(6, 1, [SiegeRequirement::TWO_FOOD, SiegeRequirement::WHITE_HORSE, SiegeRequirement::CRANE], 4, 4, 3, 5, 5),
+    8 => new ScenarioCard(
+        5,
+        1,
+        [SiegeRequirement::FOOD, SiegeRequirement::BLACK_HORSE, SiegeRequirement::TREBUCHET],
+        3,
+        3,
+        2,
+        4,
+        4,
+    ),
+    9 => new ScenarioCard(
+        5,
+        1,
+        [SiegeRequirement::TWO_FOOD, SiegeRequirement::BLACK_HORSE, SiegeRequirement::BATTERING_RAM],
+        4,
+        3,
+        3,
+        4,
+        4,
+    ),
+    10 => new ScenarioCard(
+        6,
+        1,
+        [SiegeRequirement::TWO_FOOD, SiegeRequirement::WHITE_HORSE, SiegeRequirement::CRANE],
+        4,
+        4,
+        3,
+        5,
+        5,
+    ),
 
     // classic hard
     11 => new ScenarioCard(4, 1, [SiegeRequirement::FOOD, SiegeRequirement::LADDER], 2, 2, 1, 3, 3),
     12 => new ScenarioCard(4, 1, [SiegeRequirement::FOOD, SiegeRequirement::BALLISTA], 3, 2, 2, 3, 4),
-    13 => new ScenarioCard(5, 1, [SiegeRequirement::FOOD, SiegeRequirement::BLACK_HORSE, SiegeRequirement::TREBUCHET], 4, 3, 3, 4, 4),
-    14 => new ScenarioCard(5, 1, [SiegeRequirement::TWO_FOOD, SiegeRequirement::BLACK_HORSE, SiegeRequirement::BATTERING_RAM], 4, 4, 3, 5, 5),
-    15 => new ScenarioCard(6, 1, [SiegeRequirement::TWO_FOOD, SiegeRequirement::WHITE_HORSE, SiegeRequirement::TOWER], 5, 4, 4, 5, 6),
+    13 => new ScenarioCard(
+        5,
+        1,
+        [SiegeRequirement::FOOD, SiegeRequirement::BLACK_HORSE, SiegeRequirement::TREBUCHET],
+        4,
+        3,
+        3,
+        4,
+        4,
+    ),
+    14 => new ScenarioCard(
+        5,
+        1,
+        [SiegeRequirement::TWO_FOOD, SiegeRequirement::BLACK_HORSE, SiegeRequirement::BATTERING_RAM],
+        4,
+        4,
+        3,
+        5,
+        5,
+    ),
+    15 => new ScenarioCard(
+        6,
+        1,
+        [SiegeRequirement::TWO_FOOD, SiegeRequirement::WHITE_HORSE, SiegeRequirement::TOWER],
+        5,
+        4,
+        4,
+        5,
+        6,
+    ),
 
     // siege easy
     16 => new ScenarioCard(null, null, null, 2, 2, 1, 3, 3),
@@ -440,10 +828,7 @@ const SCENARIO_CARDS = [
 ];
 
 class PlunderTile {
-    public function __construct(
-        public readonly bool $big,
-        public readonly array $resources,
-    ) {}
+    public function __construct(public readonly bool $big, public readonly array $resources) {}
 
     public static function byRoundId(int $round, int $id): PlunderTile {
         $ary = $round <= 2 ? BIG_PLUNDER_TILES : SMALL_PLUNDER_TILES;
@@ -452,19 +837,44 @@ class PlunderTile {
 }
 
 const BIG_PLUNDER_TILES = [
-    1 => new PlunderTile(true, [Resource::MATERIALS->value => 2, Resource::FOOD->value => 1]),
-    2 => new PlunderTile(true, [Resource::SILVER->value => 1, Resource::MATERIALS->value => 1, Resource::FOOD->value => 1]),
-    3 => new PlunderTile(true, [Resource::SILVER->value => 2, Resource::FOOD->value => 1]),
-    4 => new PlunderTile(true, [Resource::MATERIALS->value => 2, Resource::SILVER->value => 1]),
-    5 => new PlunderTile(true, [Resource::SILVER->value => 2, Resource::MATERIALS->value => 1]),
+    1 => new PlunderTile(true, [
+        Resource::MATERIALS->value => 2,
+        Resource::FOOD->value => 1,
+    ]),
+    2 => new PlunderTile(true, [
+        Resource::SILVER->value => 1,
+        Resource::MATERIALS->value => 1,
+        Resource::FOOD->value => 1,
+    ]),
+    3 => new PlunderTile(true, [
+        Resource::SILVER->value => 2,
+        Resource::FOOD->value => 1,
+    ]),
+    4 => new PlunderTile(true, [
+        Resource::MATERIALS->value => 2,
+        Resource::SILVER->value => 1,
+    ]),
+    5 => new PlunderTile(true, [
+        Resource::SILVER->value => 2,
+        Resource::MATERIALS->value => 1,
+    ]),
 ];
 
 const SMALL_PLUNDER_TILES = [
     1 => new PlunderTile(false, [Resource::MATERIALS->value => 1]),
-    2 => new PlunderTile(false, [Resource::MATERIALS->value => 1, Resource::FOOD->value => 1]),
+    2 => new PlunderTile(false, [
+        Resource::MATERIALS->value => 1,
+        Resource::FOOD->value => 1,
+    ]),
     3 => new PlunderTile(false, [Resource::SILVER->value => 2]),
-    4 => new PlunderTile(false, [Resource::SILVER->value => 1, Resource::FOOD->value => 1]),
-    5 => new PlunderTile(false, [Resource::SILVER->value => 1, Resource::MATERIALS->value => 1]),
+    4 => new PlunderTile(false, [
+        Resource::SILVER->value => 1,
+        Resource::FOOD->value => 1,
+    ]),
+    5 => new PlunderTile(false, [
+        Resource::SILVER->value => 1,
+        Resource::MATERIALS->value => 1,
+    ]),
 ];
 
 /**
@@ -500,6 +910,6 @@ class CastleDefender {
 
     /** Returns whether this defender can be beered. */
     public function beerable(): bool {
-        return (!$this->exhausted && in_array($this->type, ['soldiers', 'craftsmen']));
+        return !$this->exhausted && in_array($this->type, ["soldiers", "craftsmen"]);
     }
 }

@@ -22,8 +22,8 @@ class AllocateDefenders extends GameState {
             description: clienttranslate('${actplayer} must choose which defenders will take damage'),
             descriptionMyTurn: clienttranslate('${you} must choose which defenders will take damage'),
             transitions: [
-                'attacksDone' => StateConstants::ATTACKS_DONE,
-                'muster' => StateConstants::MUSTER,
+                "attacksDone" => StateConstants::ATTACKS_DONE,
+                "muster" => StateConstants::MUSTER,
             ],
         );
     }
@@ -38,19 +38,24 @@ class AllocateDefenders extends GameState {
         $defenders = $this->game->getCastleDefenders($currentPlayerId);
         $needsChoice = $this->needsChoice($currentPlayerId, $attackSides, $defenders);
         return [
-            'attack' => $this->game->attackRepr($attack, $currentPlayerId),
-            'needsChoice' => $needsChoice,
+            "attack" => $this->game->attackRepr($attack, $currentPlayerId),
+            "needsChoice" => $needsChoice,
         ];
     }
 
-    private function notifyAttack(int $playerId, bool $success, array $exhaustedDefenderIds, array $deadDefenderIds) {
+    private function notifyAttack(
+        int $playerId,
+        bool $success,
+        array $exhaustedDefenderIds,
+        array $deadDefenderIds,
+    ) {
         $playerNotifArgs = $this->game->playerNotifArgs($playerId);
         $this->game->notify->all(
-            'attackResolved',
-            $success ?
-                clienttranslate('${player_name} successfully repels an attack') :
-                clienttranslate('${player_name} fails to repel an attack'),
-            [...$playerNotifArgs, 'exhausted' => $exhaustedDefenderIds, 'dead' => $deadDefenderIds],
+            "attackResolved",
+            $success
+                ? clienttranslate('${player_name} successfully repels an attack')
+                : clienttranslate('${player_name} fails to repel an attack'),
+            [...$playerNotifArgs, "exhausted" => $exhaustedDefenderIds, "dead" => $deadDefenderIds],
         );
     }
 
@@ -83,10 +88,10 @@ class AllocateDefenders extends GameState {
             if ($gotThrough > 0) {
                 $succeeded = false;
                 // all of the defenders die
-                $deadDefenders = [...$deadDefenders, ...array_map(fn ($def) => $def->id, $sideDefenders)];
-            } else if ($gotThrough === 0) {
+                $deadDefenders = [...$deadDefenders, ...array_map(fn($def) => $def->id, $sideDefenders)];
+            } elseif ($gotThrough === 0) {
                 // attack exactly matched defender strength, defenders die but defense was successful
-                $deadDefenders = [...$deadDefenders, ...array_map(fn ($def) => $def->id, $sideDefenders)];
+                $deadDefenders = [...$deadDefenders, ...array_map(fn($def) => $def->id, $sideDefenders)];
             } else {
                 // the player must have selected which ones get hit
                 $hitChoices = $choices[$side];
@@ -95,7 +100,7 @@ class AllocateDefenders extends GameState {
                 }
                 // find the actual defender objects for those choices
                 foreach ($hitChoices as $defId => $hitStr) {
-                    $defender = array_find($sideDefenders, fn ($def) => $def->id === $defId);
+                    $defender = array_find($sideDefenders, fn($def) => $def->id === $defId);
                     if ($defender === null) {
                         throw new UserException("Invalid defender id on $side: $defId");
                     }
@@ -104,24 +109,26 @@ class AllocateDefenders extends GameState {
                     if ($defender->type === "knights") {
                         if ($hitStr === 0) {
                             throw new UserException("Knights cannot drink beer!");
-                        } else if ($defender->exhausted && $hitStr === 2) {
-                            throw new UserException("That knight is already wounded and cannot take 2 damage");
-                        } else if ($hitStr === 1) {
+                        } elseif ($defender->exhausted && $hitStr === 2) {
+                            throw new UserException(
+                                "That knight is already wounded and cannot take 2 damage",
+                            );
+                        } elseif ($hitStr === 1) {
                             $exhaustedDefenders[] = $defender->id;
-                        } else if ($hitStr === 2) {
+                        } elseif ($hitStr === 2) {
                             $deadDefenders[] = $defender->id;
                         }
                     } else {
                         if ($hitStr === 2) {
                             throw new UserException("That kind of defender cannot take 2 damage");
-                        } else if ($hitStr === 0) {
+                        } elseif ($hitStr === 0) {
                             if ($beerCounter->get($playerId) < 1) {
                                 throw new UserException("You don't have enough beer!");
                             }
                             $beerCounter->inc($playerId, -1);
                             $exhaustedDefenders[] = $defender->id;
                             $usedBeer++;
-                        } else if ($hitStr === 1) {
+                        } elseif ($hitStr === 1) {
                             $deadDefenders[] = $defender->id;
                         }
                     }
@@ -130,31 +137,34 @@ class AllocateDefenders extends GameState {
         }
 
         if (count($exhaustedDefenders) > 0) {
-            Game::DbQuery(sprintf(
-                "UPDATE castle_defender SET exhausted = 1 WHERE id IN (%s)",
-                implode(",", $exhaustedDefenders),
-            ));
+            Game::DbQuery(
+                sprintf(
+                    "UPDATE castle_defender SET exhausted = 1 WHERE id IN (%s)",
+                    implode(",", $exhaustedDefenders),
+                ),
+            );
         }
         if (count($deadDefenders) > 0) {
-            Game::DbQuery(sprintf(
-                "DELETE FROM castle_defender WHERE id IN (%s)",
-                implode(",", $deadDefenders),
-            ));
+            Game::DbQuery(
+                sprintf("DELETE FROM castle_defender WHERE id IN (%s)", implode(",", $deadDefenders)),
+            );
         }
 
         // mark the attack card success/failed in the table
-        Game::DbQuery(sprintf(
-            "UPDATE %s SET state = '%s' WHERE card_type = %s",
-            $attack->card->finalEscalade ? 'final_escalade_card' : 'attack_card',
-            $succeeded ? 'success' : 'failed',
-            $attack->id,
-        ));
+        Game::DbQuery(
+            sprintf(
+                "UPDATE %s SET state = '%s' WHERE card_type = %s",
+                $attack->card->finalEscalade ? "final_escalade_card" : "attack_card",
+                $succeeded ? "success" : "failed",
+                $attack->id,
+            ),
+        );
 
         // TODO: grant points!
         $this->notifyAttack($playerId, $succeeded, $exhaustedDefenders, $deadDefenders);
 
         // loop back to Muster, which will decide at the start whether attacks are done
-        $this->game->gamestate->nextPrivateState($playerId, 'muster');
+        $this->game->gamestate->nextPrivateState($playerId, "muster");
     }
 
     /**
@@ -171,8 +181,8 @@ class AllocateDefenders extends GameState {
             $sideDefenders = $defenders[$side] ?? [];
             $defenseStrength = $this->game->totalStrength($sideDefenders);
             if (
-                ($defenseStrength > $attackStrength) ||
-                ($beer > 0 && array_any($sideDefenders, fn ($def) => $def->beerable()))
+                $defenseStrength > $attackStrength ||
+                ($beer > 0 && array_any($sideDefenders, fn($def) => $def->beerable()))
             ) {
                 $out[] = $side;
             }
@@ -181,10 +191,7 @@ class AllocateDefenders extends GameState {
     }
 
     #[PossibleAction]
-    public function actChooseDefenders(
-        int $currentPlayerId,
-        #[JsonParam(name: "choices")] array $choices,
-    ) {
+    public function actChooseDefenders(int $currentPlayerId, #[JsonParam(name: "choices")] array $choices) {
         // got to be really careful about validation here
         foreach ($choices as $side => $ids) {
             // keys are sides

@@ -95,7 +95,7 @@ class Michaelmas extends BoxType {
                 if ($otherValue !== null && $num + $otherValue == $target) {
                     // only allow putting the number in a box if it would complete the set
                     $out[$num][] = $boxId;
-                } else if ($otherValue === null && $num <= $target - 1) {
+                } elseif ($otherValue === null && $num <= $target - 1) {
                     // allow putting a number in the set if it wouldn't make the set uncompletable
                     $out[$num][] = $boxId;
                 }
@@ -104,7 +104,13 @@ class Michaelmas extends BoxType {
         return $out;
     }
 
-    public function check(Game $game, int $playerId, ?int $boxId = null, bool $pay = true, ?string $choice = null): ?Reward {
+    public function check(
+        Game $game,
+        int $playerId,
+        ?int $boxId = null,
+        bool $pay = true,
+        ?string $choice = null,
+    ): ?Reward {
         $currBoxes = $game->allCheckedBoxes($playerId);
 
         // activate it: draw cards, check for valid placements, enter state if so
@@ -115,7 +121,7 @@ class Michaelmas extends BoxType {
 
             // check if there are any valid number placements; if so, switch states
             $cards = $game->drawDomainCards($playerId, 2, true);
-            $nums = array_map(fn ($card) => $card->card->michaelmas, $cards);
+            $nums = array_map(fn($card) => $card->card->michaelmas, $cards);
             $validBoxes = $this->validBoxesByNum($nums, $playerId, $currBoxes);
 
             // immediately discard any cards that are unplayable!
@@ -137,10 +143,10 @@ class Michaelmas extends BoxType {
 
             $reward = Reward::none("MICHAELMAS", $boxId, undoable: false);
             return $this->checkAndPay($game, $playerId, $boxId, $pay, [Resource::SERFS], $reward);
-        } else if ($boxId > 6 && $choice !== null) {
+        } elseif ($boxId > 6 && $choice !== null) {
             $choices = \explode(",", $choice);
             $cards = $game->playerHandCards($playerId);
-            $nums = \array_map(fn ($card) => $card->card->michaelmas, $cards);
+            $nums = \array_map(fn($card) => $card->card->michaelmas, $cards);
             $valid = $this->validBoxesByNum($nums, $playerId, $currBoxes);
             $writtenValue = (int) $choices[0];
             if (!\in_array($boxId, $valid[$writtenValue])) {
@@ -177,10 +183,12 @@ class Michaelmas extends BoxType {
                 $setIdx = $this->setIndex($boxId);
                 $rewardSet = self::SET_REWARDS[$setIdx];
                 $resourceChoices = \array_slice($choices, 1);
-                $nonChoiceRewards = \array_filter($rewardSet, fn ($r) => $r !== null);
+                $nonChoiceRewards = \array_filter($rewardSet, fn($r) => $r !== null);
                 $expectedResourceChoices = \count($rewardSet) - \count($nonChoiceRewards);
                 if (\count($resourceChoices) != $expectedResourceChoices) {
-                    throw new UserException("Expected $expectedResourceChoices choices, got " . \count($resourceChoices));
+                    throw new UserException(
+                        "Expected $expectedResourceChoices choices, got " . \count($resourceChoices),
+                    );
                 }
 
                 // transform into the format Reward wants
@@ -193,7 +201,13 @@ class Michaelmas extends BoxType {
                         $resourceRewards[$res->value] = 1;
                     }
                 }
-                $reward = new Reward($this->name, $boxId, $resourceRewards, $nonChoiceRewards, undoable: false);
+                $reward = new Reward(
+                    $this->name,
+                    $boxId,
+                    $resourceRewards,
+                    $nonChoiceRewards,
+                    undoable: false,
+                );
             } else {
                 // we didn't complete a set
                 $reward = Reward::none($this->name, $boxId, undoable: false);
@@ -201,13 +215,13 @@ class Michaelmas extends BoxType {
                 // notify new available, only if we haven't switched states
                 if ($game->gamestate->getCurrentStateId($playerId) == StateConstants::MICHAELMAS) {
                     $newAllBoxes = [...$currBoxes, new Box($this->name, $boxId, $playerId, $writtenValue)];
-                    $game->notify->player($playerId, "michaelmasUpdate", "",
-                        ["availableBoxesByNum" => $this->validBoxesByNum(
-                            \array_map(fn ($card) => $card->card->michaelmas, $cards),
+                    $game->notify->player($playerId, "michaelmasUpdate", "", [
+                        "availableBoxesByNum" => $this->validBoxesByNum(
+                            \array_map(fn($card) => $card->card->michaelmas, $cards),
                             $playerId,
                             $newAllBoxes,
-                        )]
-                    );
+                        ),
+                    ]);
                 }
             }
 

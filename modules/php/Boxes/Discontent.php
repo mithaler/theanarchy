@@ -14,7 +14,13 @@ class Discontent extends BoxType {
         return []; // never directly checkable
     }
 
-    public function check(Game $game, int $playerId, int|null $boxId = null, bool $pay = true, string|null $choice = null): Reward|null {
+    public function check(
+        Game $game,
+        int $playerId,
+        int|null $boxId = null,
+        bool $pay = true,
+        string|null $choice = null,
+    ): Reward|null {
         $boxId = $this->highestCheckedBox($playerId, $game->allCheckedBoxes($playerId, $this->name)) + 1;
         Game::checkBox($playerId, $this->name, $boxId);
         return Reward::none($this->name, $boxId);

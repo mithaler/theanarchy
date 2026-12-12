@@ -25,8 +25,8 @@ class UseTactics extends GameState {
             description: clienttranslate('${actplayer} may use Tactics'),
             descriptionMyTurn: clienttranslate('${you} may use Tactics'),
             transitions: [
-                'allocateDefenders' => StateConstants::ALLOCATE_DEFENDERS,
-                'attacksDone' => StateConstants::ATTACKS_DONE,
+                "allocateDefenders" => StateConstants::ALLOCATE_DEFENDERS,
+                "attacksDone" => StateConstants::ATTACKS_DONE,
             ],
         );
     }
@@ -38,9 +38,9 @@ class UseTactics extends GameState {
         $attack = $this->game->nextPlayerAttack($currentPlayerId);
         $nextState = $this->nextState($currentPlayerId, $attack);
         if ($nextState) {
-            return ['nextState' => $nextState, '_no_notify' => true];
+            return ["nextState" => $nextState, "_no_notify" => true];
         }
-        return ['attack' => $this->game->attackRepr($attack, $currentPlayerId)];
+        return ["attack" => $this->game->attackRepr($attack, $currentPlayerId)];
     }
 
     private static function availableUses(int $playerId, Tactic $tactic): int {
@@ -48,7 +48,7 @@ class UseTactics extends GameState {
             "SELECT COUNT(box_id) FROM checked_box
             WHERE player_id = $playerId
             AND section = '{$tactic->value}'
-            AND written_value != 1"
+            AND written_value != 1",
         );
     }
 
@@ -56,7 +56,7 @@ class UseTactics extends GameState {
         // if there's no attack, we shouldn't be here
         // this shouldn't actually happen, Muster should check this! but just in case
         if (!$attack) {
-            return 'attacksDone';
+            return "attacksDone";
         }
 
         // skip if:
@@ -68,20 +68,20 @@ class UseTactics extends GameState {
             $this->availableUses($playerId, $attack->card->tactic) == 0 ||
             !$this->game->receivingDamage($playerId, $attack)
         ) {
-            return 'allocateDefenders';
+            return "allocateDefenders";
         }
         return null;
     }
 
     public function onEnteringState(int $currentPlayerId, array $args) {
-        if (\array_key_exists('nextState', $args)) {
-            $this->game->gamestate->nextPrivateState($currentPlayerId, $args['nextState']);
+        if (\array_key_exists("nextState", $args)) {
+            $this->game->gamestate->nextPrivateState($currentPlayerId, $args["nextState"]);
         }
     }
 
     #[PossibleAction]
     public function actPass(int $currentPlayerId) {
-        $this->game->gamestate->nextPrivateState($currentPlayerId, 'useTactics');
+        $this->game->gamestate->nextPrivateState($currentPlayerId, "useTactics");
     }
 
     public function zombie() {

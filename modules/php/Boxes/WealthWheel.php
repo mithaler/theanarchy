@@ -11,21 +11,21 @@ const COST = [Resource::SILVER];
 abstract class WealthWheel extends BoxType {
     abstract protected function reward($boxId): Reward;
 
-    public function check(Game $game, int $playerId, ?int $boxId = null, bool $pay = true, ?string $choice = null): Reward {
+    public function check(
+        Game $game,
+        int $playerId,
+        ?int $boxId = null,
+        bool $pay = true,
+        ?string $choice = null,
+    ): Reward {
         $reward = $this->reward($boxId);
         return $this->checkAndPay($game, $playerId, $boxId, $pay, COST, $reward);
     }
 
     protected function sectionBoxIds(int $playerId, array &$currBoxes): array {
         return array_map(
-            fn ($box) => $box->boxId,
-            array_filter(
-                $currBoxes,
-                fn ($box) => (
-                    $box->playerId == $playerId &&
-                    $box->section == $this->name
-                )
-            )
+            fn($box) => $box->boxId,
+            array_filter($currBoxes, fn($box) => $box->playerId == $playerId && $box->section == $this->name),
         );
     }
 }
@@ -93,7 +93,12 @@ class Mercenaries extends WealthWheelSide {
     protected function reward($boxId): Reward {
         return match ($boxId) {
             1 => Reward::resources($this->name, $boxId, [Resource::SOLDIERS], COST),
-            2, 3, 7, 8, 9, 10 => Reward::resources($this->name, $boxId, [Resource::SOLDIERS->value => 2], COST),
+            2, 3, 7, 8, 9, 10 => Reward::resources(
+                $this->name,
+                $boxId,
+                [Resource::SOLDIERS->value => 2],
+                COST,
+            ),
             4, 5, 6 => Reward::resources($this->name, $boxId, [Resource::PATRONS], COST),
             11 => new Reward($this->name, $boxId, [Resource::PATRONS], ["PATRONS"], COST),
         };
@@ -195,7 +200,13 @@ class SiegecraftConstruction extends BoxType {
         return $out;
     }
 
-    public function check(Game $game, int $playerId, ?int $boxId = null, bool $pay = true, ?string $choice = null): Reward {
+    public function check(
+        Game $game,
+        int $playerId,
+        ?int $boxId = null,
+        bool $pay = true,
+        ?string $choice = null,
+    ): Reward {
         $reward = $this->reward($boxId);
         foreach (self::COSTS[$boxId] as $res => $count) {
             $game->resources($res)->inc($playerId, -$count);

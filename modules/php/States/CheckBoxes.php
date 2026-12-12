@@ -2,8 +2,8 @@
 
 namespace BGA\Games\theanarchy\States;
 
-require_once(__DIR__ . "/../Boxes/Sections.php");
-require_once(__DIR__ . "/../Constants.php");
+require_once __DIR__ . "/../Boxes/Sections.php";
+require_once __DIR__ . "/../Constants.php";
 
 use const BGA\Games\theanarchy\Boxes\SECTIONS;
 
@@ -24,7 +24,6 @@ use Bga\Games\theanarchy\StateConstants;
  * on something they previously did (such as allocating domain cards).
  */
 class CheckBoxes extends GameState {
-
     public function __construct(protected Game $game) {
         parent::__construct(
             $game,
@@ -32,26 +31,28 @@ class CheckBoxes extends GameState {
             type: StateType::PRIVATE,
             descriptionMyTurn: clienttranslate('${you} may check boxes'),
             transitions: [
-                'knightstraining' => StateConstants::KNIGHTS_TRAINING,
-                'stvalentinesfestival' => StateConstants::ST_VALENTINES_FESTIVAL,
-                'brewhouse' => StateConstants::BREWHOUSE,
-                'michaelmas' => StateConstants::MICHAELMAS,
-                'lammas' => StateConstants::LAMMAS,
-                'done' => StateConstants::CHECK_BOXES_DONE,
-            ]
+                "knightstraining" => StateConstants::KNIGHTS_TRAINING,
+                "stvalentinesfestival" => StateConstants::ST_VALENTINES_FESTIVAL,
+                "brewhouse" => StateConstants::BREWHOUSE,
+                "michaelmas" => StateConstants::MICHAELMAS,
+                "lammas" => StateConstants::LAMMAS,
+                "done" => StateConstants::CHECK_BOXES_DONE,
+            ],
         );
     }
 
     function getArgs(int $playerId) {
         $boxes = $this->game->allCheckedBoxes($playerId);
-        $availboxes = [$playerId => $this->game->getAvailableBoxes($playerId, $boxes)];
+        $availboxes = [
+            $playerId => $this->game->getAvailableBoxes($playerId, $boxes),
+        ];
         $walls = [$playerId => availableWalls($this->game, $playerId)];
         $lastReward = Reward::latestFromPlayer($playerId);
 
         return [
-            'availableBoxes' => $availboxes,
-            'availableWalls' => $walls,
-            'canUndo' => $lastReward ? $lastReward->undoable : false
+            "availableBoxes" => $availboxes,
+            "availableWalls" => $walls,
+            "canUndo" => $lastReward ? $lastReward->undoable : false,
         ];
     }
 
@@ -97,11 +98,10 @@ class CheckBoxes extends GameState {
 
         // after that, check if undoing is still possible
         $newLastReward = Reward::latestFromPlayer($currentPlayerId);
-        $this->game->notify->all(
-            'undo',
-            clienttranslate('${player_name} undoes his last box'),
-            [...$this->game->playerNotifArgs($currentPlayerId), 'canUndo' => $newLastReward->undoable],
-        );
+        $this->game->notify->all("undo", clienttranslate('${player_name} undoes his last box'), [
+            ...$this->game->playerNotifArgs($currentPlayerId),
+            "canUndo" => $newLastReward->undoable,
+        ]);
         $this->notifNewAvailable($currentPlayerId);
     }
 
@@ -113,8 +113,8 @@ class CheckBoxes extends GameState {
     #[PossibleAction]
     function actCreateDefender(
         int $currentPlayerId,
-        #[StringParam(name: 'type', enum: ['soldiers', 'craftsmen', 'knights'])] string $type,
-        #[StringParam(name: 'side', enum: ['top', 'left', 'right', 'bottom'])] string $side,
+        #[StringParam(name: "type", enum: ["soldiers", "craftsmen", "knights"])] string $type,
+        #[StringParam(name: "side", enum: ["top", "left", "right", "bottom"])] string $side,
     ) {
         $this->game->createDefender($currentPlayerId, $type, $side);
     }
@@ -122,5 +122,4 @@ class CheckBoxes extends GameState {
     function zombie() {
         $this->actPass($this->game->getCurrentPlayerId());
     }
-
 }

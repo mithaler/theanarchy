@@ -20,19 +20,21 @@ class Lammas extends GameState {
             description: clienttranslate('${actplayer} must fill in Lammas flags'),
             descriptionMyTurn: clienttranslate('${you} must fill in Lammas flags'),
             transitions: [
-                'checkboxes' => StateConstants::CHECK_BOXES,
-            ]
+                "checkboxes" => StateConstants::CHECK_BOXES,
+            ],
         );
     }
 
     public function getArgs(int $currentPlayerId) {
-        return ["availableBoxes" => [
-            "LAMMAS" => SECTIONS["LAMMAS"]->validBoxes(
-                $this->game,
-                $currentPlayerId,
-                $this->game->allCheckedBoxes($currentPlayerId),
-            )
-        ]];
+        return [
+            "availableBoxes" => [
+                "LAMMAS" => SECTIONS["LAMMAS"]->validBoxes(
+                    $this->game,
+                    $currentPlayerId,
+                    $this->game->allCheckedBoxes($currentPlayerId),
+                ),
+            ],
+        ];
     }
 
     #[PossibleAction]

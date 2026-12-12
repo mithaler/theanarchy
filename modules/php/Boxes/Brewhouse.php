@@ -58,10 +58,9 @@ class Brewhouse extends BoxType {
             // we now know the new box is in the set; do 3 of the set appear in $currBoxes?
             $setCount = array_reduce(
                 $set,
-                fn ($count, $setItem) =>
-                    $this->idFilled($playerId, "BREWHOUSE", $setItem, $currBoxes) ?
-                        $count + 1 :
-                        $count,
+                fn($count, $setItem) => $this->idFilled($playerId, "BREWHOUSE", $setItem, $currBoxes)
+                    ? $count + 1
+                    : $count,
                 0,
             );
             if ($setCount == 3) {
@@ -71,7 +70,12 @@ class Brewhouse extends BoxType {
         return $out;
     }
 
-    private function validBoxesFromCards(Game $game, int $playerId, array $currBoxes, array $handCards): array {
+    private function validBoxesFromCards(
+        Game $game,
+        int $playerId,
+        array $currBoxes,
+        array $handCards,
+    ): array {
         $boxSet = [];
         foreach ($handCards as $card) {
             $symbol = $card->card->brewhouse;
@@ -84,8 +88,8 @@ class Brewhouse extends BoxType {
         return array_values(
             array_filter(
                 array_keys($boxSet),
-                fn ($boxId) => !$this->idFilled($playerId, "BREWHOUSE", $boxId, $currBoxes)
-            )
+                fn($boxId) => !$this->idFilled($playerId, "BREWHOUSE", $boxId, $currBoxes),
+            ),
         );
     }
 
@@ -99,7 +103,13 @@ class Brewhouse extends BoxType {
         return $this->validBoxesFromCards($game, $playerId, $currBoxes, $cards);
     }
 
-    public function check(Game $game, int $playerId, ?int $boxId = null, bool $pay = true, ?string $choice = null): ?Reward {
+    public function check(
+        Game $game,
+        int $playerId,
+        ?int $boxId = null,
+        bool $pay = true,
+        ?string $choice = null,
+    ): ?Reward {
         /* OK, this one's weird.
 
         When called with a null boxId, that means the player clicked on an Entertainment box with
@@ -117,9 +127,9 @@ class Brewhouse extends BoxType {
         if ($boxId == null) {
             $game->drawDomainCards($playerId, 2, true);
             if ($game->gamestate->getCurrentStateId($playerId) != StateConstants::BREWHOUSE) {
-                 $game->gamestate->nextPrivateState($playerId, "brewhouse");
+                $game->gamestate->nextPrivateState($playerId, "brewhouse");
             }
-            return null;  // no reward! we're only shifting state
+            return null; // no reward! we're only shifting state
         }
 
         // we're coming from Brewhouse: check the box and possibly discard cards
@@ -134,7 +144,12 @@ class Brewhouse extends BoxType {
         // OK now we actually need a reward
         $beers = $this->setsCompleted($playerId, $boxId, $currBoxes);
         if ($beers > 0) {
-            $reward = Reward::resources("BREWHOUSE", $boxId, [Resource::BEER->value => $beers], undoable: false);
+            $reward = Reward::resources(
+                "BREWHOUSE",
+                $boxId,
+                [Resource::BEER->value => $beers],
+                undoable: false,
+            );
         } else {
             $reward = Reward::none("BREWHOUSE", $boxId, undoable: false);
         }
@@ -171,5 +186,4 @@ class Brewhouse extends BoxType {
 
         return $this->checkAndPay($game, $playerId, $boxId, false, [], $reward);
     }
-
 }

@@ -2,7 +2,7 @@
 
 namespace BGA\Games\theanarchy\States;
 
-require_once(__DIR__ . "/../Boxes/StValentinesFestival.php");
+require_once __DIR__ . "/../Boxes/StValentinesFestival.php";
 
 use Bga\GameFramework\States\GameState;
 use BGA\Games\theanarchy\Game;
@@ -27,8 +27,8 @@ class StValentinesFestival extends GameState {
             description: clienttranslate('${actplayer} must select St. Valentine\'s Festival boxes'),
             descriptionMyTurn: clienttranslate('${you} must select St. Valentine\'s Festival boxes'),
             transitions: [
-                'checkboxes' => StateConstants::CHECK_BOXES,
-            ]
+                "checkboxes" => StateConstants::CHECK_BOXES,
+            ],
         );
     }
 
@@ -59,7 +59,9 @@ class StValentinesFestival extends GameState {
     }
 
     public function getArgs(int $playerId): array {
-        return ["availableBoxes" => $this->getAvailableBoxesByGender($playerId)];
+        return [
+            "availableBoxes" => $this->getAvailableBoxesByGender($playerId),
+        ];
     }
 
     #[PossibleAction]
@@ -82,7 +84,10 @@ class StValentinesFestival extends GameState {
                     $this->game->gamestate->nextPrivateState($currentPlayerId, "checkboxes");
                 } else {
                     $this->game->notify->player(
-                        $currentPlayerId, "newValentinesAvailable", "", $this->getArgs($currentPlayerId)
+                        $currentPlayerId,
+                        "newValentinesAvailable",
+                        "",
+                        $this->getArgs($currentPlayerId),
                     );
                 }
 

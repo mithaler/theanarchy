@@ -29,7 +29,7 @@ function availableWalls(Game $game, int $playerId): array {
             continue;
         }
         $prev = $currWalls[WALLS[$idx == 0 ? 3 : $idx - 1]->value];
-        $next = $currWalls[WALLS[(($idx + 1) % 4)]->value];
+        $next = $currWalls[WALLS[($idx + 1) % 4]->value];
         if ($curr <= $prev && $curr <= $next) {
             $out[] = $wall;
         }
@@ -40,8 +40,8 @@ function availableWalls(Game $game, int $playerId): array {
 abstract class FortificationRow extends BasicRow {
     public array $cost = [Resource::CRAFTSMEN, Resource::MATERIALS];
 
-    abstract protected int $smallCraneThreshold {get;}
-    abstract protected int $largeCraneThreshold {get;}
+    abstract protected int $smallCraneThreshold { get; }
+    abstract protected int $largeCraneThreshold { get; }
 
     public function validBoxes(Game $game, int $playerId, array $currBoxes): array {
         $nextBox = parent::validBoxes($game, $playerId, $currBoxes);
@@ -50,7 +50,7 @@ abstract class FortificationRow extends BasicRow {
         if (\count($nextBox) == 1) {
             if ($nextBox[0] == $this->smallCraneThreshold) {
                 return $this->hasSmallCrane($playerId, $currBoxes) ? $nextBox : [];
-            } else if ($nextBox[0] == $this->largeCraneThreshold) {
+            } elseif ($nextBox[0] == $this->largeCraneThreshold) {
                 return $this->hasLargeCrane($playerId, $currBoxes) ? $nextBox : [];
             }
         }
@@ -86,7 +86,13 @@ class Tower extends FortificationRow {
         };
     }
 
-    public function check(Game $game, int $playerId, ?int $boxId = null, bool $pay = true, ?string $choice = null): Reward {
+    public function check(
+        Game $game,
+        int $playerId,
+        ?int $boxId = null,
+        bool $pay = true,
+        ?string $choice = null,
+    ): Reward {
         if (!\in_array($choice, ["towerLeftBottom", "towerLeftTop", "towerRightBottom", "towerRightTop"])) {
             throw new UserException("Tower choice must be set");
         }
@@ -117,7 +123,13 @@ class Wall extends FortificationRow {
         };
     }
 
-    public function check(Game $game, int $playerId, ?int $boxId = null, bool $pay = true, ?string $choice = null): Reward {
+    public function check(
+        Game $game,
+        int $playerId,
+        ?int $boxId = null,
+        bool $pay = true,
+        ?string $choice = null,
+    ): Reward {
         if (!\in_array($choice, ["wallTop", "wallLeft", "wallBottom", "wallRight"])) {
             throw new UserException("Wall choice must be set");
         }
@@ -164,12 +176,29 @@ class Moat extends FortificationRow {
     protected function reward(int $boxId): Reward {
         return match ($boxId) {
             1, 3, 5, 7, 9, 11 => Reward::none("MOAT", $boxId, $this->cost),
-            2, 4, 8, 10 => Reward::resources("MOAT", $boxId, [Resource::MATERIALS, Resource::MOAT], $this->cost),
-            6, 12 => new Reward("MOAT", $boxId, [Resource::MATERIALS, Resource::MOAT], ["MIGHT"], $this->cost),
+            2, 4, 8, 10 => Reward::resources(
+                "MOAT",
+                $boxId,
+                [Resource::MATERIALS, Resource::MOAT],
+                $this->cost,
+            ),
+            6, 12 => new Reward(
+                "MOAT",
+                $boxId,
+                [Resource::MATERIALS, Resource::MOAT],
+                ["MIGHT"],
+                $this->cost,
+            ),
         };
     }
 
-    public function check(Game $game, int $playerId, ?int $boxId = null, bool $pay = true, ?string $choice = null): Reward {
+    public function check(
+        Game $game,
+        int $playerId,
+        ?int $boxId = null,
+        bool $pay = true,
+        ?string $choice = null,
+    ): Reward {
         if ($choice != Resource::SERFS->value && $choice != Resource::SOLDIERS->value) {
             throw new UserException("Cost choice for Moat must be either serfs or soldiers, got $choice");
         }

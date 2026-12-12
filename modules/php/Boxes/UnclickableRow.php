@@ -7,7 +7,7 @@ use BGA\Games\theanarchy\Game;
 use BGA\Games\theanarchy\Boxes\BoxType;
 use BGA\Games\theanarchy\Resource;
 
-require_once(__DIR__ . "/BoxType.php");
+require_once __DIR__ . "/BoxType.php";
 
 abstract class UnclickableRow extends BoxType {
     public function validBoxes(Game $game, int $playerId, array $currBoxes): array {
@@ -16,9 +16,15 @@ abstract class UnclickableRow extends BoxType {
 
     abstract protected function reward(string $section, int $boxId): Reward;
 
-    public function check(Game $game, int $playerId, ?int $boxId = null, bool $pay = false, ?string $choice = null): Reward {
+    public function check(
+        Game $game,
+        int $playerId,
+        ?int $boxId = null,
+        bool $pay = false,
+        ?string $choice = null,
+    ): Reward {
         $currValue = (int) Game::getUniqueValueFromDB(
-            "SELECT MAX(box_id) FROM checked_box WHERE player_id = $playerId AND section = '$this->name'"
+            "SELECT MAX(box_id) FROM checked_box WHERE player_id = $playerId AND section = '$this->name'",
         );
         $boxId = $currValue + 1;
         Game::checkBox($playerId, $this->name, $boxId);

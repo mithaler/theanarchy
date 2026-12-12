@@ -12,12 +12,13 @@ use BGA\Games\theanarchy\StateConstants;
 
 class InitialSetup extends GameState {
     function __construct(protected Game $game) {
-        parent::__construct($game,
+        parent::__construct(
+            $game,
             id: StateConstants::INITIAL_SETUP,
             type: StateType::GAME,
             transitions: [
-                'newRound' => StateConstants::NEW_ROUND,
-            ]
+                "newRound" => StateConstants::NEW_ROUND,
+            ],
         );
     }
 
@@ -29,5 +30,4 @@ class InitialSetup extends GameState {
         $this->gamestate->changeActivePlayer($this->game->getNextPlayerTable()[0]);
         $this->gamestate->nextState("newRound");
     }
-
 }

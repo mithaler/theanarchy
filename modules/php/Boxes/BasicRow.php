@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 namespace BGA\Games\theanarchy\Boxes;
 
-require_once(__DIR__ . "/BoxType.php");
+require_once __DIR__ . "/BoxType.php";
 
 use BGA\Games\theanarchy\Game;
 use BGA\Games\theanarchy\Resource;
@@ -25,11 +25,17 @@ abstract class BasicRow extends BoxType {
     }
     abstract protected function reward(int $boxId): Reward;
 
-    public function check(Game $game, int $playerId, ?int $boxId = null, bool $pay = true, ?string $choice = null): Reward {
+    public function check(
+        Game $game,
+        int $playerId,
+        ?int $boxId = null,
+        bool $pay = true,
+        ?string $choice = null,
+    ): Reward {
         if (!$pay && $boxId == null) {
             // look up current value
             $currValue = (int) Game::getUniqueValueFromDB(
-                "SELECT MAX(box_id) FROM checked_box WHERE player_id = $playerId AND section = '$this->name'"
+                "SELECT MAX(box_id) FROM checked_box WHERE player_id = $playerId AND section = '$this->name'",
             );
             $boxId = $currValue + 1;
         }
@@ -47,8 +53,20 @@ abstract class ResourceRow extends BasicRow {
     protected function reward(int $boxId): Reward {
         return match ($boxId) {
             1, 5, 9 => Reward::resources($this->name, $boxId, [$this->resourceReward], $this->cost),
-            3, 7, 11 => new Reward($this->name, $boxId, [$this->resourceReward], [$this->incomeUpgrade], $this->cost),
-            13 => new Reward($this->name, $boxId, [$this->resourceReward], [$this->incomeUpgrade, "LOYALTY"], $this->cost),
+            3, 7, 11 => new Reward(
+                $this->name,
+                $boxId,
+                [$this->resourceReward],
+                [$this->incomeUpgrade],
+                $this->cost,
+            ),
+            13 => new Reward(
+                $this->name,
+                $boxId,
+                [$this->resourceReward],
+                [$this->incomeUpgrade, "LOYALTY"],
+                $this->cost,
+            ),
             default => Reward::none($this->name, $boxId, $this->cost),
         };
     }
@@ -152,7 +170,14 @@ class Ramparts extends BasicRow {
     public int $boxCount = 5;
     public array $cost = [Resource::CRAFTSMEN];
 
-    const array REQUIRED_WARCRAFT = [1 => 1, 2 => 2, 3 => 4, 4 => 6, 5 => 7, 6 => 9];
+    const array REQUIRED_WARCRAFT = [
+        1 => 1,
+        2 => 2,
+        3 => 4,
+        4 => 6,
+        5 => 7,
+        6 => 9,
+    ];
 
     public function validBoxes(Game $game, int $playerId, array $currBoxes): array {
         $next = parent::validBoxes($game, $playerId, $currBoxes);

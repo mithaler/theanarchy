@@ -36,9 +36,9 @@ class ReceiveAttacks extends GameState {
             $game,
             id: StateConstants::RECEIVE_ATTACKS,
             type: StateType::MULTIPLE_ACTIVE_PLAYER,
-            description: clienttranslate('Players are resolving attacks'),
+            description: clienttranslate("Players are resolving attacks"),
             initialPrivate: StateConstants::MUSTER,
-            transitions: ['attacksDone' => StateConstants::ATTACKS_DONE],
+            transitions: ["attacksDone" => StateConstants::ATTACKS_DONE],
         );
     }
 
