@@ -8,9 +8,11 @@
   import ScenarioCard from "./cards/ScenarioCard.svelte";
   import type { Values } from "./ResourceChooser.svelte";
   import { multiResourceChoice } from "./sections/utils.svelte";
+  import Tent from "./Tent.svelte";
 
   const { ctx }: { ctx: AnarchyContext } = $props();
-  const { round, scenario } = $derived(ctx.data!);
+  const { round, scenario, players } = $derived(ctx.data!);
+  const meId = $derived(ctx.bga!.players.getCurrentPlayerId());
   const available = $derived(getAvailableBoxes("CASTLE ATTACK") || []);
 
   function attack() {
@@ -45,6 +47,12 @@
     <PlunderTile size="small" num={ctx.data!.plunder[4]} />
     <PlunderTile size="small" num={ctx.data!.plunder[5]} />
   </div>
+  <div class="tents">
+    <Tent player={players[meId]} />
+    {#each Object.values(players).filter((p) => p.id !== meId.toString()) as player (player.id)}
+      <Tent {player} />
+    {/each}
+  </div>
   <div class="scenario-cards row">
     {#each Object.keys(scenario.cards) as scenarioId, idx (scenarioId)}
       {const clickable = $derived(available.includes(idx + 1))}
@@ -72,6 +80,15 @@
     height: 218px;
     align-self: center;
     background-image: url("img/main_board.webp");
+  }
+
+  .tents {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    top: 83px;
+    left: 24px;
+    gap: 4px;
   }
 
   .row {
