@@ -134,6 +134,11 @@ class Game extends \Bga\GameFramework\Table {
 
         $this->round->fillResult($result);
 
+        $plunder = $this->globals->getall("plunder_1", "plunder_2", "plunder_3", "plunder_4", "plunder_5");
+        foreach ($plunder as $key => $value) {
+            $result["plunder"][(int) substr($key, 8)] = $value;
+        }
+
         $result["players"] = $this->getCollectionFromDb(
             "SELECT player_id AS id, player_score AS score FROM `player`"
         );
@@ -268,6 +273,20 @@ class Game extends \Bga\GameFramework\Table {
         $this->finalEscaladeCards->shuffle("deck");
     }
 
+    private function initializePlunderTiles() {
+        $plunder = [];
+        $plunder[1] = array_rand(BIG_PLUNDER_TILES);
+        $plunder[2] = array_rand(array_diff_key(BIG_PLUNDER_TILES, array_flip([$plunder[1]])));
+
+        $plunder[3] = array_rand(SMALL_PLUNDER_TILES);
+        $plunder[4] = array_rand(array_diff_key(SMALL_PLUNDER_TILES, array_flip([$plunder[3]])));
+        $plunder[5] = array_rand(array_diff_key(SMALL_PLUNDER_TILES, array_flip([$plunder[3], $plunder[4]])));
+
+        foreach ($plunder as $key => $id) {
+            $this->globals->set("plunder_$key", $id);
+        }
+    }
+
     /**
      * This method is called only once, when a new game is launched. In this method, you must setup the game
      *  according to the game rules, so that the game is ready to be played.
@@ -300,6 +319,7 @@ class Game extends \Bga\GameFramework\Table {
         );
 
         $this->insertInitialProduction(array_keys($players));
+        $this->initializePlunderTiles();
         $this->initializeDecks(array_keys($players));
         $this->reattributeColorsBasedOnPreferences($players, $gameinfos["player_colors"]);
         $this->reloadPlayersBasicInfos();
