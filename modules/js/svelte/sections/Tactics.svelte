@@ -1,18 +1,8 @@
 <script lang="ts">
-  import {
-    ctx,
-    getBga,
-    type BoxSet,
-    type PlayerKey,
-  } from "../../context.svelte";
+  import { ctx, getBga, type BoxSet, type PlayerKey } from "../../context.svelte";
   import Checkbox, { getState, type ChoiceFunc } from "../Checkbox.svelte";
   import { tacticChoice, TACTICS } from "./TacticsUse.svelte";
-  import {
-    addCancelButton,
-    ids,
-    setCheckBoxesClientState,
-    type SectionProps,
-  } from "./utils.svelte";
+  import { addCancelButton, ids, setCheckBoxesClientState, type SectionProps } from "./utils.svelte";
 
   const { availableBoxes, checkedBoxes, isMe }: SectionProps = $props();
 

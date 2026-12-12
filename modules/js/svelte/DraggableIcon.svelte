@@ -20,13 +20,7 @@
   }
 </script>
 
-<div
-  class="draggable"
-  draggable="true"
-  ondragstart={ondragstart(name)}
-  {ondragend}
-  role="img"
->
+<div class="draggable" draggable="true" ondragstart={ondragstart(name)} {ondragend} role="img">
   <Icon {name} />
 </div>
 

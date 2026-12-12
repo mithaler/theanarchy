@@ -56,13 +56,7 @@
   const style = $derived(width ? `width: ${width}` : undefined);
 </script>
 
-<button
-  type="button"
-  {style}
-  class={["checkbox", state, type]}
-  title={`${section} ${boxId}`}
-  {onclick}
->
+<button type="button" {style} class={["checkbox", state, type]} title={`${section} ${boxId}`} {onclick}>
   {#if state === "checked"}
     <div class="check"></div>
   {/if}

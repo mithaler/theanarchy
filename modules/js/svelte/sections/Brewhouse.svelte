@@ -10,11 +10,7 @@
       {#each ids(4) as col (col)}
         {const id = (row - 1) * 4 + col}
         <div class="box-wrapper box-wrapper-{id}">
-          <Checkbox
-            boxId={id}
-            section="BREWHOUSE"
-            state={getState(id, isMe, checkedBoxes, availableBoxes)}
-          />
+          <Checkbox boxId={id} section="BREWHOUSE" state={getState(id, isMe, checkedBoxes, availableBoxes)} />
         </div>
       {/each}
     </div>

@@ -14,11 +14,7 @@
     "WORSHIP",
     "ENTERTAINMENT",
   ]);
-  const resourceChoice = basicChoice(_("${you} must choose a reward"), [
-    "silver",
-    "food",
-    "materials",
-  ]);
+  const resourceChoice = basicChoice(_("${you} must choose a reward"), ["silver", "food", "materials"]);
   const keepChoiceFunc = (id: number) => {
     if (id === 4) return leadershipChoice;
     else if ([3, 7, 11].includes(id)) return resourceChoice;
@@ -26,10 +22,7 @@
   };
   const stableChoiceFunc = (id: number) => {
     if (![1, 5].includes(id)) {
-      return basicChoice(_("${you} must choose what to pay"), [
-        "serfs",
-        "soldiers",
-      ]);
+      return basicChoice(_("${you} must choose what to pay"), ["serfs", "soldiers"]);
     }
   };
 
@@ -68,11 +61,7 @@
           : section === "STABLES"
             ? stableChoiceFunc(id)
             : undefined}
-        width={section === "KEEP"
-          ? keepWidth(id)
-          : section === "MINT"
-            ? mintWidth(id)
-            : undefined}
+        width={section === "KEEP" ? keepWidth(id) : section === "MINT" ? mintWidth(id) : undefined}
       />
     </div>
   {/each}

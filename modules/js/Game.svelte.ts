@@ -90,9 +90,7 @@ export class Game {
     ctx.data = gamedatas;
     ctx.bga = this.bga;
 
-    this.bga.gameArea
-      .getElement()
-      .insertAdjacentHTML("beforeend", `<div id="svelte-app"></div>`);
+    this.bga.gameArea.getElement().insertAdjacentHTML("beforeend", `<div id="svelte-app"></div>`);
     mount(Table, {
       target: document.getElementById("svelte-app")!,
       props: { ctx },
@@ -102,9 +100,7 @@ export class Game {
     Object.values(ctx.data!.players).forEach((player) => {
       const divId = `player-panel-${player.id}`;
       const playerId = parseInt(player.id, 10);
-      this.bga.playerPanels
-        .getElement(playerId)
-        .insertAdjacentHTML("beforeend", `<div id="${divId}"></div>`);
+      this.bga.playerPanels.getElement(playerId).insertAdjacentHTML("beforeend", `<div id="${divId}"></div>`);
 
       mount(PlayerPanel, {
         target: document.getElementById(divId)!,
@@ -150,21 +146,14 @@ export class Game {
   async notif_newAvailable(args: BoxSet) {
     // this notification is for states that use basic availableBoxes only
     // sometimes we get this notification late after a state change; if that happens ignore it
-    if (
-      ["CheckBoxes", "Brewhouse", "Lammas"].includes(
-        ctx.bga!.states.getCurrentPlayerStateName(),
-      )
-    ) {
+    if (["CheckBoxes", "Brewhouse", "Lammas"].includes(ctx.bga!.states.getCurrentPlayerStateName())) {
       ctx.state.availableBoxes = args;
     }
   }
 
   async notif_newValentinesAvailable(args: StValentinesFestivalArgs) {
     ctx.state.availableBoxes = {
-      "ST VALENTINES FESTIVAL": [
-        ...(args.availableBoxes.female ?? []),
-        ...(args.availableBoxes.male ?? []),
-      ],
+      "ST VALENTINES FESTIVAL": [...(args.availableBoxes.female ?? []), ...(args.availableBoxes.male ?? [])],
     };
   }
 
@@ -185,9 +174,7 @@ export class Game {
   }
 
   async notif_useMuster(args: UseMusterArgs) {
-    const defender = getPlayer(args.player_id).defenders.find(
-      (d) => d.id === args.id,
-    );
+    const defender = getPlayer(args.player_id).defenders.find((d) => d.id === args.id);
     if (defender) {
       defender.side = args.toSide;
     }
@@ -213,18 +200,11 @@ export class Game {
     });
   }
 
-  async notif_newAttackCards(args: {
-    player_id: number;
-    cards: Record<number, Attack>;
-  }) {
+  async notif_newAttackCards(args: { player_id: number; cards: Record<number, Attack> }) {
     getPlayer(args.player_id).attackCards = args.cards;
   }
 
-  async notif_uncheckBox(args: {
-    player_id: number;
-    boxSection: string;
-    boxId: number;
-  }) {
+  async notif_uncheckBox(args: { player_id: number; boxSection: string; boxId: number }) {
     const checked = getPlayer(args.player_id).checkedBoxes[args.boxSection];
     const idx = checked.indexOf(args.boxId);
     checked.splice(idx, 1);

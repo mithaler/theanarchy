@@ -8,10 +8,7 @@
   const { face, mode, num, zoom }: Props = $props();
 </script>
 
-<div
-  class={["scenario", "card", `${mode}-${face}`, `${mode}-${face}-${num}`]}
-  style:zoom
-></div>
+<div class={["scenario", "card", `${mode}-${face}`, `${mode}-${face}-${num}`]} style:zoom></div>
 
 <style lang="scss">
   .card {

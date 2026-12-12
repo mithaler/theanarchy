@@ -18,25 +18,16 @@
   const { player, isMe, mode }: Props = $props();
 
   const WALLS: PlayerKey[] = ["wallTop", "wallRight", "wallBottom", "wallLeft"];
-  const TOWERS: PlayerKey[] = [
-    "towerLeftBottom",
-    "towerLeftTop",
-    "towerRightBottom",
-    "towerRightTop",
-  ];
+  const TOWERS: PlayerKey[] = ["towerLeftBottom", "towerLeftTop", "towerRightBottom", "towerRightTop"];
 
   function available(choice: PlayerKey): boolean {
     return (
-      (choice.startsWith("wall") &&
-        (ctx.state.availableWalls ?? []).includes(choice)) ||
+      (choice.startsWith("wall") && (ctx.state.availableWalls ?? []).includes(choice)) ||
       (choice.startsWith("tower") && player[choice] < 2)
     );
   }
 
-  function doCheck(
-    choice: PlayerKey,
-    choiceFunc: ChoiceFunc,
-  ): (e: Event) => Promise<void> {
+  function doCheck(choice: PlayerKey, choiceFunc: ChoiceFunc): (e: Event) => Promise<void> {
     return async () => {
       if (!isMe || !available(choice)) {
         return;
@@ -49,11 +40,7 @@
   }
 </script>
 
-{#snippet div(
-  choice: PlayerKey,
-  classes: (string | null)[],
-  choiceFunc?: ChoiceFunc,
-)}
+{#snippet div(choice: PlayerKey, classes: (string | null)[], choiceFunc?: ChoiceFunc)}
   <button
     aria-label={choice}
     class={classes}
@@ -77,9 +64,7 @@
             "tower-walls-sprite",
             `wall-${player[wall]}`,
             player[wall] > 0 ? "built" : null,
-            isMe && castleState.wallChoiceFunc && available(wall)
-              ? "clickable"
-              : null,
+            isMe && castleState.wallChoiceFunc && available(wall) ? "clickable" : null,
           ],
           castleState.wallChoiceFunc,
         )}
@@ -96,9 +81,7 @@
             "tower-walls-sprite",
             `tower-${player[tower]}`,
             player[tower] > 0 ? "built" : null,
-            isMe && castleState.towerChoiceFunc && available(tower)
-              ? "clickable"
-              : null,
+            isMe && castleState.towerChoiceFunc && available(tower) ? "clickable" : null,
           ],
           castleState.towerChoiceFunc,
         )}
@@ -106,18 +89,10 @@
     {/each}
 
     {#if player.moat > 0}
-      {@render div("moat", [
-        "moat-sprite",
-        "moat-gate-sprite",
-        `sprite-${player.moat}`,
-      ])}
+      {@render div("moat", ["moat-sprite", "moat-gate-sprite", `sprite-${player.moat}`])}
     {/if}
     {#if player.gate > 0}
-      {@render div("gate", [
-        "gate-sprite",
-        "moat-gate-sprite",
-        `sprite-${player.gate}`,
-      ])}
+      {@render div("gate", ["gate-sprite", "moat-gate-sprite", `sprite-${player.gate}`])}
     {/if}
   </div>
 </div>

@@ -7,10 +7,7 @@ import {
   type AnarchyPlayer,
 } from "../../context.svelte";
 import type { ChoiceFunc } from "../Checkbox.svelte";
-import ResourceChooser, {
-  type Resource,
-  type Values,
-} from "../ResourceChooser.svelte";
+import ResourceChooser, { type Resource, type Values } from "../ResourceChooser.svelte";
 import { CheckBoxes } from "../../states.svelte";
 
 export interface SectionProps {
@@ -19,11 +16,7 @@ export interface SectionProps {
   availableBoxes: number[] | null;
 }
 
-export function sectionProps(
-  isMe: boolean,
-  player: AnarchyPlayer,
-  section: string,
-): SectionProps {
+export function sectionProps(isMe: boolean, player: AnarchyPlayer, section: string): SectionProps {
   return {
     isMe,
     checkedBoxes: getCheckedBoxes(player, section),
@@ -69,10 +62,7 @@ export function addCancelButton(bga: AnarchyBga, addlCleanup?: () => void) {
   );
 }
 
-export function basicChoice(
-  question: string,
-  choices: string[],
-): (doCheck: ChoiceFunc) => void {
+export function basicChoice(question: string, choices: string[]): (doCheck: ChoiceFunc) => void {
   return (doCheck: ChoiceFunc) => {
     const bga = getBga();
     setCheckBoxesClientState("basicChoice", {
@@ -99,10 +89,7 @@ export async function multiResourceChoice(
   setCheckBoxesClientState("multiResourceChoice", stateDesc);
 
   const statusBar = document.getElementById("maintitlebar_content")!;
-  statusBar.insertAdjacentHTML(
-    "beforeend",
-    '<div id="resource-chooser"></div>',
-  );
+  statusBar.insertAdjacentHTML("beforeend", '<div id="resource-chooser"></div>');
 
   let chooser = {};
   async function restoreState() {

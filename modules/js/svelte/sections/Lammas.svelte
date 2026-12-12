@@ -7,11 +7,7 @@
 
 {#snippet box(id: number)}
   <div class="box-wrapper box-wrapper-{id}">
-    <Checkbox
-      section="LAMMAS"
-      boxId={id}
-      state={getState(id, isMe, checkedBoxes, availableBoxes)}
-    />
+    <Checkbox section="LAMMAS" boxId={id} state={getState(id, isMe, checkedBoxes, availableBoxes)} />
   </div>
 {/snippet}
 

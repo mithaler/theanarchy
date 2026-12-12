@@ -12,10 +12,7 @@
     Two = 2,
   }
 
-  export const selectedDefenders: Record<
-    Side,
-    SvelteMap<CastleDefender, Hit>
-  > = {
+  export const selectedDefenders: Record<Side, SvelteMap<CastleDefender, Hit>> = {
     top: new SvelteMap<CastleDefender, Hit>(),
     left: new SvelteMap<CastleDefender, Hit>(),
     right: new SvelteMap<CastleDefender, Hit>(),
@@ -27,18 +24,12 @@
     knights: 0,
   };
 
-  export function totalSelectedStr(
-    defenders: SvelteMap<CastleDefender, Hit>,
-  ): number {
+  export function totalSelectedStr(defenders: SvelteMap<CastleDefender, Hit>): number {
     return defenders
       .values()
       .reduce(
         (total, hit) =>
-          hit === Hit.Beer || hit === Hit.One
-            ? total + 1
-            : hit === Hit.Two
-              ? total + 2
-              : total,
+          hit === Hit.Beer || hit === Hit.One ? total + 1 : hit === Hit.Two ? total + 2 : total,
         0,
       );
   }
@@ -61,18 +52,14 @@
   const myDefenders = $derived(selectedDefenders[position]);
   const selectedStrength = $derived(totalSelectedStr(myDefenders));
 
-  const neededValue = $derived(
-    attackChoice.needsChoice ? attackChoice.needsChoice[position] : undefined,
-  );
+  const neededValue = $derived(attackChoice.needsChoice ? attackChoice.needsChoice[position] : undefined);
 
   function vertical(): boolean {
     return position === "left" || position === "right";
   }
 
   const defenders = $derived(
-    player.defenders
-      .filter((d) => d.side === position)
-      .sort((a, b) => weights[a.type] - weights[b.type]),
+    player.defenders.filter((d) => d.side === position).sort((a, b) => weights[a.type] - weights[b.type]),
   );
 
   const bga = getBga();
@@ -96,10 +83,7 @@
     return "none";
   });
 
-  function defenderNextState(
-    def: CastleDefender,
-    currState?: Hit,
-  ): Hit | undefined {
+  function defenderNextState(def: CastleDefender, currState?: Hit): Hit | undefined {
     if (def.type === "knights") {
       if (currState === undefined) {
         return Hit.One;
@@ -172,9 +156,7 @@
         class={[
           "defender-button",
           {
-            clickable:
-              (neededValue && selectedStrength < neededValue) ||
-              myDefenders.has(defender),
+            clickable: (neededValue && selectedStrength < neededValue) || myDefenders.has(defender),
             selected: myDefenders.has(defender),
           },
         ]}

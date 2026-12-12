@@ -17,12 +17,7 @@
 </script>
 
 {#snippet leadershipRow(section: string)}
-  <BasicRow
-    {...sectionProps(isMe, player, section)}
-    {section}
-    length={9}
-    type="leadership"
-  />
+  <BasicRow {...sectionProps(isMe, player, section)} {section} length={9} type="leadership" />
 {/snippet}
 
 <div class="anarchy-sheet anarchy-right-sheet">
@@ -32,10 +27,7 @@
   {@render leadershipRow("ENTERTAINMENT")}
 
   {#each ["KEEP", "MINT"] as section (section)}
-    <SimpleBuilding
-      {...sectionProps(isMe, player, section)}
-      section={section as "KEEP" | "MINT"}
-    />
+    <SimpleBuilding {...sectionProps(isMe, player, section)} section={section as "KEEP" | "MINT"} />
   {/each}
 
   <Tactics {...sectionProps(isMe, player, "TACTICS")} />
@@ -43,16 +35,11 @@
 
   <!-- TODO spies -->
 
-  <SimpleBuilding
-    {...sectionProps(isMe, player, "STABLES")}
-    section="STABLES"
-  />
+  <SimpleBuilding {...sectionProps(isMe, player, "STABLES")} section="STABLES" />
 
   <Chapel {...sectionProps(isMe, player, "CHAPEL")} />
   <KnightsTraining {...sectionProps(isMe, player, "KNIGHTS TRAINING")} />
-  <StValentinesFestival
-    {...sectionProps(isMe, player, "ST VALENTINES FESTIVAL")}
-  />
+  <StValentinesFestival {...sectionProps(isMe, player, "ST VALENTINES FESTIVAL")} />
   <Tournaments {...sectionProps(isMe, player, "TOURNAMENTS")} />
   <Brewhouse {...sectionProps(isMe, player, "BREWHOUSE")} />
   <Michaelmas {...sectionProps(isMe, player, "MICHAELMAS")} />

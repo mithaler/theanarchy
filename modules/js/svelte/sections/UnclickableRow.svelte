@@ -35,12 +35,7 @@
 <div class={["unclickable-row", type]}>
   {#each ids(UNCLICKABLE_ROWS[section]) as id (id)}
     <div class="box-wrapper">
-      <Checkbox
-        {type}
-        {section}
-        boxId={id}
-        state={checkedBoxes.includes(id) ? "checked" : "unclickable"}
-      />
+      <Checkbox {type} {section} boxId={id} state={checkedBoxes.includes(id) ? "checked" : "unclickable"} />
     </div>
   {/each}
 </div>

@@ -11,8 +11,7 @@
     length: number;
     type: BasicRowType;
   }
-  const { section, length, isMe, type, checkedBoxes, availableBoxes }: Props =
-    $props();
+  const { section, length, isMe, type, checkedBoxes, availableBoxes }: Props = $props();
 
   function getWidth(id: number) {
     if (type === "resource") {
@@ -37,9 +36,7 @@
 
   const sectionClass = $derived(section.split(" ")[0].toLowerCase());
   const click = $derived(
-    section === "MOAT"
-      ? basicChoice(_("${you} must choose what to pay"), ["serfs", "soldiers"])
-      : undefined,
+    section === "MOAT" ? basicChoice(_("${you} must choose what to pay"), ["serfs", "soldiers"]) : undefined,
   );
 </script>
 

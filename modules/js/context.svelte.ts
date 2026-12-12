@@ -100,7 +100,6 @@ export interface AnarchyContext {
 export const ctx: AnarchyContext = $state({
   locked: false,
   state: { canUndo: false },
-  canUndo: false,
 });
 
 /**
@@ -116,11 +115,7 @@ export async function performAction(action: string, args?: object) {
   }
 }
 
-export async function checkBox(
-  section: string,
-  boxId: number,
-  choice?: string,
-) {
+export async function checkBox(section: string, boxId: number, choice?: string) {
   // zero out the player's available boxes while performing the action so it doesn't stutter
   // the notification coming back will update it with the new options, see notif_newAvailable
   const oldAvailBoxes = ctx.state.availableBoxes;
@@ -155,15 +150,10 @@ export function getBga(): AnarchyBga {
 }
 
 export function getPlayer(playerId: number | string): AnarchyPlayer {
-  return ctx.data!.players[
-    typeof playerId === "string" ? parseInt(playerId, 10) : playerId
-  ];
+  return ctx.data!.players[typeof playerId === "string" ? parseInt(playerId, 10) : playerId];
 }
 
-export function getCheckedBoxes(
-  player: AnarchyPlayer,
-  section: string,
-): number[] {
+export function getCheckedBoxes(player: AnarchyPlayer, section: string): number[] {
   return player.checkedBoxes[section] ?? [];
 }
 

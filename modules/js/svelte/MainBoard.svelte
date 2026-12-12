@@ -1,9 +1,5 @@
 <script lang="ts">
-  import {
-    checkBox,
-    getAvailableBoxes,
-    type AnarchyContext,
-  } from "../context.svelte";
+  import { checkBox, getAvailableBoxes, type AnarchyContext } from "../context.svelte";
   import PlunderTile from "./cards/PlunderTile.svelte";
   import ScenarioCard from "./cards/ScenarioCard.svelte";
   import type { Values } from "./ResourceChooser.svelte";
@@ -19,20 +15,12 @@
     multiResourceChoice(
       ["soldiers", "knights"],
       (values: Values) => {
-        const total =
-          (values.get("soldiers") || 0) + (values.get("knights") || 0) * 2;
+        const total = (values.get("soldiers") || 0) + (values.get("knights") || 0) * 2;
         return total >= scenario.castleAttackStrCost;
       },
-      (values: Values) =>
-        checkBox(
-          "CASTLE ATTACK",
-          round,
-          JSON.stringify(Object.fromEntries(values)),
-        ),
+      (values: Values) => checkBox("CASTLE ATTACK", round, JSON.stringify(Object.fromEntries(values))),
       {
-        descriptionmyturn: _(
-          "${you} must choose attackers with a total strength of ${expectedStr}",
-        ),
+        descriptionmyturn: _("${you} must choose attackers with a total strength of ${expectedStr}"),
         args: { expectedStr: scenario.castleAttackStrCost },
       },
     );

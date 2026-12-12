@@ -7,9 +7,7 @@
 
   const bga = getBga();
   const state = $derived(bga.states.getCurrentPlayerStateName());
-  const visible = $derived(
-    me && ["Muster", "UseTactics", "AllocateDefenders"].includes(state),
-  );
+  const visible = $derived(me && ["Muster", "UseTactics", "AllocateDefenders"].includes(state));
 </script>
 
 {#if visible}

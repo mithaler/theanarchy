@@ -3,12 +3,8 @@
   import { type UnclickableType } from "./sections/UnclickableRow.svelte";
   import UnclickableRow from "./sections/UnclickableRow.svelte";
   import { getCheckedBoxes } from "../context.svelte";
-  import WealthWheelSide, {
-    type WealthWheelSideSection,
-  } from "./sections/WealthWheelSide.svelte";
-  import Siegecraft, {
-    type SiegecraftSection,
-  } from "./sections/Siegecraft.svelte";
+  import WealthWheelSide, { type WealthWheelSideSection } from "./sections/WealthWheelSide.svelte";
+  import Siegecraft, { type SiegecraftSection } from "./sections/Siegecraft.svelte";
   import TowerWallRow from "./sections/TowerWallRow.svelte";
   import TacticsUse, { TACTICS } from "./sections/TacticsUse.svelte";
   import { sectionProps } from "./sections/utils.svelte";
@@ -20,18 +16,10 @@
 </script>
 
 {#snippet basicRow(type: BasicRowType, section: string, length: number = 13)}
-  <BasicRow
-    {section}
-    {type}
-    {length}
-    {...sectionProps(isMe, player, section)}
-  />
+  <BasicRow {section} {type} {length} {...sectionProps(isMe, player, section)} />
 {/snippet}
 
-{#snippet unclickableRow(
-  section: UnclickableType,
-  type: "production" | "points",
-)}
+{#snippet unclickableRow(section: UnclickableType, type: "production" | "points")}
   <UnclickableRow
     {type}
     section={section as UnclickableType}
@@ -66,10 +54,7 @@
     {/each}
   </div>
 
-  <Discontent
-    discontent={getCheckedBoxes(player, "DISCONTENT")}
-    joy={getCheckedBoxes(player, "JOY")}
-  />
+  <Discontent discontent={getCheckedBoxes(player, "DISCONTENT")} joy={getCheckedBoxes(player, "JOY")} />
 
   <div class="point-rows">
     {#each ["BRAVERY", "LOYALTY", "INFLUENCE", "MIGHT"] as pointRow (pointRow)}
@@ -79,16 +64,10 @@
 
   <Mercenaries {...sectionProps(isMe, player, "MERCENARIES")} />
   {#each ["GUILDSMEN", "ALLIES"] as side (side)}
-    <WealthWheelSide
-      section={side as WealthWheelSideSection}
-      {...sectionProps(isMe, player, side)}
-    />
+    <WealthWheelSide section={side as WealthWheelSideSection} {...sectionProps(isMe, player, side)} />
   {/each}
   {#each ["SIEGECRAFT", "SIEGECRAFT_construction"] as sec (sec)}
-    <Siegecraft
-      section={sec as SiegecraftSection}
-      {...sectionProps(isMe, player, sec)}
-    />
+    <Siegecraft section={sec as SiegecraftSection} {...sectionProps(isMe, player, sec)} />
   {/each}
 </div>
 

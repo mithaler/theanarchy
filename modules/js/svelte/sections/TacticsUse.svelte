@@ -1,11 +1,5 @@
 <script module lang="ts">
-  export const TACTICS = [
-    "COVERS",
-    "ROCKS",
-    "HOT OIL",
-    "LOGS",
-    "BOLTS",
-  ] as const;
+  export const TACTICS = ["COVERS", "ROCKS", "HOT OIL", "LOGS", "BOLTS"] as const;
   export type Tactic = (typeof TACTICS)[number];
 
   // This is so Tactics can pass in state data for the initial tactics choice

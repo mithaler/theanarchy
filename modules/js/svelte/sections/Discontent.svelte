@@ -16,13 +16,7 @@
 
 <div class="discontent-row">
   {#each ids(18) as id (id)}
-    <div
-      class={[
-        "bubble",
-        id <= maxDiscontent && "discontent",
-        id <= maxJoy && "joy",
-      ]}
-    ></div>
+    <div class={["bubble", id <= maxDiscontent && "discontent", id <= maxJoy && "joy"]}></div>
   {/each}
 </div>
 

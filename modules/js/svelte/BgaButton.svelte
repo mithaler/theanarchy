@@ -7,23 +7,12 @@
     children: Snippet;
     onclick: () => void;
   }
-  const {
-    color = "blue",
-    children,
-    onclick,
-    disabled = false,
-  }: Props = $props();
+  const { color = "blue", children, onclick, disabled = false }: Props = $props();
 </script>
 
 <button
   type="button"
-  class={[
-    "action-button",
-    "margin-right",
-    "bgabutton",
-    "bgabutton_" + color,
-    { disabled },
-  ]}
+  class={["action-button", "margin-right", "bgabutton", "bgabutton_" + color, { disabled }]}
   {onclick}
   {disabled}
 >

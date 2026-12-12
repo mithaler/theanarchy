@@ -2,12 +2,7 @@
   import { getBga } from "../../context.svelte";
   import { castleState } from "../Castle.svelte";
   import Checkbox, { getState, type ChoiceFunc } from "../Checkbox.svelte";
-  import {
-    addCancelButton,
-    ids,
-    setCheckBoxesClientState,
-    type SectionProps,
-  } from "./utils.svelte";
+  import { addCancelButton, ids, setCheckBoxesClientState, type SectionProps } from "./utils.svelte";
 
   interface Props extends SectionProps {
     section: "WALL" | "TOWER";
@@ -17,13 +12,10 @@
   function chooseSide(doCheck: ChoiceFunc) {
     const bga = getBga();
     const descriptionmyturn =
-      section === "WALL"
-        ? "${you} must select a wall to build"
-        : "${you} must select a tower to build";
+      section === "WALL" ? "${you} must select a wall to build" : "${you} must select a tower to build";
     setCheckBoxesClientState("fortChoice", { descriptionmyturn });
 
-    const prop: keyof typeof castleState =
-      section === "WALL" ? "wallChoiceFunc" : "towerChoiceFunc";
+    const prop: keyof typeof castleState = section === "WALL" ? "wallChoiceFunc" : "towerChoiceFunc";
 
     addCancelButton(bga, () => {
       castleState[prop] = undefined;
@@ -32,10 +24,7 @@
   }
 
   function getWidth(id: number): string | undefined {
-    if (
-      (section === "TOWER" && id !== 2) ||
-      (section === "WALL" && ![2, 5, 9, 14].includes(id))
-    ) {
+    if ((section === "TOWER" && id !== 2) || (section === "WALL" && ![2, 5, 9, 14].includes(id))) {
       return "37px";
     }
   }
