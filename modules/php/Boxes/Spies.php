@@ -1,6 +1,7 @@
 <?php
 
 use Bga\GameFramework\UserException;
+use BGA\Games\theanarchy\PlayerAttackCard;
 use const BGA\Games\theanarchy\Boxes\SECTIONS;
 
 use BGA\Games\theanarchy\Game;
@@ -67,6 +68,55 @@ class Spies extends BoxType {
         return $out;
     }
 
+    private function revealCard(Game $game, ?string $choice, int $meId, Reward &$reward) {
+        if ($choice === null) {
+            throw new UserException("Must choose a card to reveal");
+        }
+
+        // TODO: limit of 3!
+        $choices = explode(",", $choice);
+        if (\count($choices) !== 2) {
+            throw new UserException("Invalid choice");
+        }
+        $targetPlayerId = (int) $choices[0];
+        $pos = (int) $choices[1];
+        $myCard = $meId === $targetPlayerId;
+
+        // look up the card and make sure it's real
+        $card = Game::getObjectFromDB(
+            "SELECT * FROM attack_card
+            WHERE card_location_arg = $targetPlayerId AND position = $pos AND state = 'hidden'",
+        );
+        if ($card === null) {
+            throw new UserException("Invalid card choice");
+        }
+
+        // mark it visible
+        Game::DbQuery(
+            "UPDATE attack_card
+            SET state = 'visible'
+            WHERE card_location_arg = $targetPlayerId AND position = $pos",
+        );
+
+        $game->notify->all(
+            "spyAttackCard",
+            $myCard
+                ? clienttranslate('${player_name} reveals one of his own attack cards')
+                : clienttranslate('${player_name} reveals one of ${targetPlayerName}\'s attack cards'),
+            [
+                ...$game->playerNotifArgs($meId),
+                "targetPlayerName" => $game->getPlayerNameById($targetPlayerId),
+                "targetPlayerId" => $targetPlayerId,
+                "position" => $pos,
+                "attack" => $game->attackRepr(PlayerAttackCard::fromCardArray($card), $targetPlayerId, true),
+            ],
+        );
+
+        if (!$myCard) {
+            $reward->boxes = ["BRAVERY" => null];
+        }
+    }
+
     public function check(
         Game $game,
         int $playerId,
@@ -77,7 +127,7 @@ class Spies extends BoxType {
         if ($boxId >= 7) {
             // knowledge; reveals a card, cannot be undone
             $reward = Reward::none($this->name, $boxId, COST, undoable: false);
-            // TODO: was it my card? if not, gain an Anything and notif card revealed
+            $this->revealCard($game, $choice, $playerId, $reward);
         } elseif ($boxId % 2 === 1) {
             $reward = Reward::none($this->name, $boxId, COST);
         } elseif ($boxId % 2 === 0) {

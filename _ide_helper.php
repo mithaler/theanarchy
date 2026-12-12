@@ -1551,7 +1551,7 @@ namespace Bga\GameFramework {
          * @throws \BgaSystemException if the query return more than one row.
          * @see https://en.doc.boardgamearena.com/Main_game_logic:_yourgamename.game.php#Accessing_the_database
          */
-        final public static function getObjectFromDB(string $sql): array {
+        final public static function getObjectFromDB(string $sql): ?array {
             return [];
         }
 

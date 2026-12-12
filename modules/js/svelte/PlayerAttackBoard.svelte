@@ -1,3 +1,12 @@
+<script module lang="ts">
+  interface State {
+    // this is for revealing hidden attack cards, which are obfuscated to the frontend!
+    // we have to refer to this by player ID and position instead
+    attackCardFunc?: (playerId: string, pos: number) => void;
+  }
+  export const state: State = $state({});
+</script>
+
 <script lang="ts">
   import AttackCard from "./cards/AttackCard.svelte";
   import PathCard from "./cards/PathCard.svelte";
@@ -9,10 +18,16 @@
 
 <div class="player-attack-board">
   <div class="attack-cards">
-    {#each Object.values(attackCards) as card (card.id)}
-      <div class="card-wrapper">
+    {#each Object.values(attackCards) as card, idx (card.id)}
+      {const clickable = $derived(state.attackCardFunc && card.face === "back")}
+      <button
+        type="button"
+        class={["card-wrapper", { clickable }]}
+        disabled={!clickable}
+        onclick={state.attackCardFunc ? () => state.attackCardFunc!(player.id, idx + 1) : undefined}
+      >
         <AttackCard id={card.id} face={card.face} zoom={0.35} />
-      </div>
+      </button>
     {/each}
   </div>
   <div class="board"></div>
@@ -34,6 +49,7 @@
 
     .card-wrapper {
       margin-right: 18.7px;
+      width: unset;
     }
   }
 
@@ -58,5 +74,10 @@
 
   .path-card-wrapper {
     margin-right: 20px;
+  }
+
+  .clickable {
+    cursor: pointer;
+    box-shadow: 0px 0px 6px 5px rgba(255, 46, 46, 0.9);
   }
 </style>

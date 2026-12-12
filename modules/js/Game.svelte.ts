@@ -57,6 +57,12 @@ interface AttackResolvedArgs {
   exhausted: number[];
 }
 
+interface SpyAttackCardArgs {
+  targetPlayerId: number;
+  position: number;
+  attack: Attack;
+}
+
 export class Game {
   bga: AnarchyBga;
 
@@ -212,5 +218,9 @@ export class Game {
 
   async notif_undo(args: { canUndo: boolean }) {
     ctx.state.canUndo = args.canUndo;
+  }
+
+  async notif_spyAttackCard({ targetPlayerId, position, attack }: SpyAttackCardArgs) {
+    ctx.data!.players[targetPlayerId].attackCards[position] = attack;
   }
 }
