@@ -20,6 +20,7 @@ use SpentRocks;
 use SpentHotOil;
 use SpentLogs;
 use SpentBolts;
+use Spies;
 use Stables;
 use StValentinesFestival;
 use Tactics;
@@ -34,6 +35,7 @@ require_once __DIR__ . "/UnclickableRow.php";
 require_once __DIR__ . "/Discontent.php";
 require_once __DIR__ . "/WealthWheel.php";
 require_once __DIR__ . "/SimpleBuildings.php";
+require_once __DIR__ . "/Spies.php";
 require_once __DIR__ . "/StValentinesFestival.php";
 require_once __DIR__ . "/Tactics.php";
 require_once __DIR__ . "/Chapel.php";
@@ -105,6 +107,7 @@ const SECTIONS = [
 
     "KEEP" => new Keep(),
     "MINT" => new Mint(),
+    "SPIES" => new Spies(),
     "STABLES" => new Stables(),
     "RAMPARTS" => new Ramparts(),
     "TACTICS" => new Tactics(),

@@ -1,0 +1,88 @@
+<?php
+
+use Bga\GameFramework\UserException;
+use const BGA\Games\theanarchy\Boxes\SECTIONS;
+
+use BGA\Games\theanarchy\Game;
+use BGA\Games\theanarchy\Resource;
+use BGA\Games\theanarchy\Boxes\BoxType;
+use BGA\Games\theanarchy\Boxes\Reward;
+
+const COST = [Resource::SILVER];
+
+/**
+ * ID scheme:
+ * BASE clickable boxes are 1-6 (the ones that give you knowledege).
+ * KNOWLEDGE clickable boxes are 7-11.
+ */
+class Spies extends BoxType {
+    public string $name = "SPIES";
+
+    public function validBoxes(Game $game, int $playerId, array $currBoxes): array {
+        $last = $this->highestCheckedBox($playerId, $currBoxes, ignoreAbove: 6);
+        $governance = SECTIONS["GOVERNANCE"]->highestCheckedBox($playerId, $currBoxes);
+
+        $out = [];
+        if ($last < 6 && $this->canPay($game, $playerId, COST)) {
+            if ($last % 2 == 1) {
+                $out[] = $last + 1;
+            } elseif ($last === 0 && $governance >= 1) {
+                $out[] = 1;
+            } elseif ($last === 2 && $governance >= 6) {
+                $out[] = 3;
+            } elseif ($last === 4 && $governance >= 9) {
+                $out[] = 5;
+            }
+        }
+
+        // does the player have knowledge available?
+        if ($last > 1) {
+            // already checked knowledge IDs
+            $checkedAboveSix = array_map(
+                fn($box) => $box->boxId,
+                array_filter($currBoxes, fn($box) => $box->section === $this->name && $box->boxId > 6),
+            );
+            if (\count($checkedAboveSix) < 5) {
+                // does anyone have face-down attack cards?
+                // TODO: limit to 3 not-owned-by-me!
+                $hiddenCards = Game::getObjectListFromDB(
+                    "SELECT card_id, card_location_arg AS player_id
+                    FROM attack_card
+                    WHERE card_location = 'hand' AND state = 'hidden'",
+                );
+                if (\count($hiddenCards) > 0) {
+                    if ($last >= 2) {
+                        $out = [...$out, ...array_diff([7], $checkedAboveSix)];
+                    }
+                    if ($last >= 4) {
+                        $out = [...$out, ...array_diff([8, 9], $checkedAboveSix)];
+                    }
+                    if ($last >= 6) {
+                        $out = [...$out, ...array_diff([10, 11], $checkedAboveSix)];
+                    }
+                }
+            }
+        }
+
+        return $out;
+    }
+
+    public function check(
+        Game $game,
+        int $playerId,
+        ?int $boxId = null,
+        bool $pay = true,
+        ?string $choice = null,
+    ): ?Reward {
+        if ($boxId >= 7) {
+            // knowledge; reveals a card, cannot be undone
+            $reward = Reward::none($this->name, $boxId, COST, undoable: false);
+            // TODO: was it my card? if not, gain an Anything and notif card revealed
+        } elseif ($boxId % 2 === 1) {
+            $reward = Reward::none($this->name, $boxId, COST);
+        } elseif ($boxId % 2 === 0) {
+            $reward = Reward::boxes($this->name, $boxId, ["INFLUENCE"], COST);
+        }
+        return $this->checkAndPay($game, $playerId, $boxId, $pay, COST, $reward);
+    }
+}
