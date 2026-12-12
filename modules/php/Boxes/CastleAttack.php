@@ -10,6 +10,7 @@ use Bga\GameFramework\UserException;
 use BGA\Games\theanarchy\Game;
 use BGA\Games\theanarchy\Resource;
 use BGA\Games\theanarchy\Boxes\BoxType;
+use BGA\Games\theanarchy\PlunderTile;
 use BGA\Games\theanarchy\ScenarioCard;
 use BGA\Games\theanarchy\SiegeRequirement;
 
@@ -47,7 +48,7 @@ class CastleAttack extends BoxType {
         if ($position === null) {
             $position = 0;
         }
-        return self::strCost($scenario, $position, $round);
+        return self::strCost($scenario, (int) $position, $round);
     }
 
     /**
@@ -131,15 +132,21 @@ class CastleAttack extends BoxType {
         return [];
     }
 
-    private function reward(int $round, int $boxId, array $cost): Reward {
-        // TODO: plunder tiles!
-        return match ($round) {
+    private function reward(Game $game, int $round, int $boxId, array $cost): Reward {
+        // base reward by ID
+        $reward = match ($round) {
             1 => Reward::boxes($this->name, $boxId, ["BRAVERY" => [null, null]], $cost),
             2 => Reward::boxes($this->name, $boxId, ["BRAVERY" => [null, null, null]], $cost),
             3 => Reward::boxes($this->name, $boxId, ["BRAVERY" => [null, null, null], "MIGHT" => [null]], $cost),
             4 => Reward::boxes($this->name, $boxId, ["BRAVERY" => [null, null, null, null], "MIGHT" => [null]], $cost),
             5 => Reward::boxes($this->name, $boxId, ["BRAVERY" => [null, null, null, null], "MIGHT" => [null, null]], $cost),
         };
+
+        // add plunder
+        $plunderId = $game->globals->get("plunder_$round");
+        $plunder = PlunderTile::byRoundId($round, $plunderId);
+        $reward->resources = [...$reward->resources, ...$plunder->resources];
+        return $reward;
     }
 
     public function check(Game $game, int $playerId, ?int $boxId = null, bool $pay = true, ?string $choice = null): ?Reward {
@@ -162,13 +169,13 @@ class CastleAttack extends BoxType {
         }
 
         $cost = $workers->toCost();
-        if (in_array(SiegeRequirement::FOOD, $card->siegeRequirements)) {
+        if (\in_array(SiegeRequirement::FOOD, $card->siegeRequirements)) {
             $cost[] = Resource::FOOD;
-        } else if (in_array(SiegeRequirement::TWO_FOOD, $card->siegeRequirements)) {
+        } else if (\in_array(SiegeRequirement::TWO_FOOD, $card->siegeRequirements)) {
             $cost[] = Resource::FOOD;
             $cost[] = Resource::FOOD;
         }
-        $reward = $this->reward($round, $boxId, $cost);
+        $reward = $this->reward($game, $round, $boxId, $cost);
 
         return $this->checkAndPay($game, $playerId, $boxId, true, $cost, $reward);
     }
