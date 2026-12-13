@@ -58,6 +58,9 @@ enum Resource: string {
     case GATE = "gate";
     case MOAT = "moat";
 
+    // also not really a resource but this is the easiest way to track it
+    case OTHER_PLAYER_SPIES = "otherPlayerSpies";
+
     case WALL_LEFT = "wallLeft";
     case WALL_RIGHT = "wallRight";
     case WALL_BOTTOM = "wallBottom";

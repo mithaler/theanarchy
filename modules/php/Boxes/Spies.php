@@ -45,12 +45,16 @@ class Spies extends BoxType {
             );
             if (\count($checkedAboveSix) < 5) {
                 // does anyone have face-down attack cards?
-                // TODO: limit to 3 not-owned-by-me!
-                $hiddenCards = Game::getObjectListFromDB(
-                    "SELECT card_id, card_location_arg AS player_id
+                $query = "SELECT card_id, card_location_arg AS player_id
                     FROM attack_card
-                    WHERE card_location = 'hand' AND state = 'hidden'",
-                );
+                    WHERE card_location = 'hand' AND state = 'hidden'";
+
+                // if already maxed out helping others, limit to player's own hidden attack cards
+                if ($this->maxedHelpingOtherPlayers($game, $playerId)) {
+                    $query .= " AND card_location_arg = $playerId";
+                }
+
+                $hiddenCards = Game::getObjectListFromDB($query);
                 if (\count($hiddenCards) > 0) {
                     if ($last >= 2) {
                         $out = [...$out, ...array_diff([7], $checkedAboveSix)];
@@ -68,12 +72,15 @@ class Spies extends BoxType {
         return $out;
     }
 
+    private function maxedHelpingOtherPlayers(Game $game, int $playerId): bool {
+        return $game->resources(Resource::OTHER_PLAYER_SPIES)->get($playerId) >= 3;
+    }
+
     private function revealCard(Game $game, ?string $choice, int $meId, Reward &$reward) {
         if ($choice === null) {
             throw new UserException("Must choose a card to reveal");
         }
 
-        // TODO: limit of 3!
         $choices = explode(",", $choice);
         if (\count($choices) !== 2) {
             throw new UserException("Invalid choice");
@@ -81,6 +88,10 @@ class Spies extends BoxType {
         $targetPlayerId = (int) $choices[0];
         $pos = (int) $choices[1];
         $myCard = $meId === $targetPlayerId;
+
+        if (!$myCard && $this->maxedHelpingOtherPlayers($game, $meId)) {
+            throw new UserException("You've already helped other players 3 times!");
+        }
 
         // look up the card and make sure it's real
         $card = Game::getObjectFromDB(
@@ -114,6 +125,7 @@ class Spies extends BoxType {
 
         if (!$myCard) {
             $reward->boxes = ["BRAVERY" => null];
+            $game->resources(Resource::OTHER_PLAYER_SPIES)->inc($meId, 1);
         }
     }
 
