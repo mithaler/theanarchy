@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { getBga } from "../../context.svelte";
+  import { ctx, getBga } from "../../context.svelte";
   import { castleState } from "../Castle.svelte";
   import Checkbox, { getState, type ChoiceFunc } from "../Checkbox.svelte";
   import { addCancelButton, ids, setCheckBoxesClientState, type SectionProps } from "./utils.svelte";
@@ -14,11 +14,13 @@
     const descriptionmyturn =
       section === "WALL" ? "${you} must select a wall to build" : "${you} must select a tower to build";
     setCheckBoxesClientState("fortChoice", { descriptionmyturn });
+    ctx.attackHandler = true;
 
     const prop: keyof typeof castleState = section === "WALL" ? "wallChoiceFunc" : "towerChoiceFunc";
 
     addCancelButton(bga, () => {
       castleState[prop] = undefined;
+      ctx.attackHandler = false;
     });
     castleState[prop] = doCheck;
   }
@@ -41,6 +43,7 @@
         state={getState(id, isMe, checkedBoxes, availableBoxes)}
         width={getWidth(id)}
         click={chooseSide}
+        restoreState={() => (ctx.attackHandler = false)}
       />
     </div>
   {/each}

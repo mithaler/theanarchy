@@ -9,12 +9,7 @@ import {
   type Side,
 } from "./context.svelte";
 import type { Game } from "./Game.svelte";
-import {
-  attackChoice,
-  Hit,
-  selectedDefenders,
-  totalSelectedStr,
-} from "./svelte/CastleWorkers.svelte";
+import { attackChoice, Hit, selectedDefenders, totalSelectedStr } from "./svelte/CastleWorkers.svelte";
 import { state as pathCardState } from "./svelte/PathCardSelector.svelte";
 
 export abstract class State<ArgType> {
@@ -25,10 +20,7 @@ export abstract class State<ArgType> {
   /* eslint-disable @typescript-eslint/no-unused-vars */
   onEnteringState(args: ArgType, isCurrentPlayerActive: boolean): void {}
   onLeavingState(args: ArgType, isCurrentPlayerActive: boolean): void {}
-  onPlayerActivationChange(
-    args: ArgType,
-    isCurrentPlayerActive: boolean,
-  ): void {}
+  onPlayerActivationChange(args: ArgType, isCurrentPlayerActive: boolean): void {}
 
   constructor(game: Game, bga: AnarchyBga) {
     this.game = game;
@@ -37,9 +29,7 @@ export abstract class State<ArgType> {
 
   addDoneButton(isCurrentPlayerActive: boolean) {
     if (isCurrentPlayerActive) {
-      this.bga.statusBar.addActionButton(_("Done"), () =>
-        performAction("actPass"),
-      );
+      this.bga.statusBar.addActionButton(_("Done"), () => performAction("actPass"));
     }
   }
 }
@@ -76,21 +66,15 @@ export class CheckBoxes extends State<CheckBoxesArgs> {
       ctx.state.availableWalls = args.availableWalls[playerId];
     }
     ctx.state.canUndo = args.canUndo;
-    this.bga.statusBar.addActionButton(
-      _("Undo"),
-      () => performAction("actUndo"),
-      {
-        color: "secondary",
-        id: "action-bar-undo-button",
-        disabled: !ctx.state.canUndo,
-      },
-    );
+    this.bga.statusBar.addActionButton(_("Undo"), () => performAction("actUndo"), {
+      color: "secondary",
+      id: "action-bar-undo-button",
+      disabled: !ctx.state.canUndo,
+    });
 
     this.undoUpdater = $effect.root(() => {
       $effect(() => {
-        const btn: HTMLButtonElement = document.getElementById(
-          "action-bar-undo-button",
-        ) as HTMLButtonElement;
+        const btn: HTMLButtonElement = document.getElementById("action-bar-undo-button") as HTMLButtonElement;
 
         if (btn) {
           if (!ctx.state.canUndo) {
@@ -106,10 +90,7 @@ export class CheckBoxes extends State<CheckBoxesArgs> {
     this.addDoneButton(isCurrentPlayerActive);
   }
 
-  onPlayerActivationChange(
-    args: CheckBoxesArgs,
-    isCurrentPlayerActive: boolean,
-  ): void {
+  onPlayerActivationChange(args: CheckBoxesArgs, isCurrentPlayerActive: boolean): void {
     if (!isCurrentPlayerActive) {
       ctx.state.availableBoxes = undefined;
       ctx.state.availableWalls = undefined;
@@ -125,10 +106,7 @@ export class CheckBoxes extends State<CheckBoxesArgs> {
 
 export class CheckBoxesLoop extends State<object> {
   onPlayerActivationChange(args: object, isCurrentPlayerActive: boolean) {
-    if (
-      !isCurrentPlayerActive &&
-      !this.bga.players.isCurrentPlayerSpectator()
-    ) {
+    if (!isCurrentPlayerActive && !this.bga.players.isCurrentPlayerSpectator()) {
       this.bga.statusBar.addActionButton(
         _("Resume"),
         () => {
@@ -212,12 +190,22 @@ export class Michaelmas extends State<MichaelmasArgs> {
 export class Muster extends State<null> {
   onEnteringState(args: null, isCurrentPlayerActive: boolean): void {
     this.addDoneButton(isCurrentPlayerActive);
+    ctx.attackHandler = true;
+  }
+
+  onLeavingState(args: null, isCurrentPlayerActive: boolean): void {
+    ctx.attackHandler = false;
   }
 }
 
 export class UseTactics extends State<null> {
   onEnteringState(args: null, isCurrentPlayerActive: boolean): void {
     this.addDoneButton(isCurrentPlayerActive);
+    ctx.attackHandler = true;
+  }
+
+  onLeavingState(args: null, isCurrentPlayerActive: boolean): void {
+    ctx.attackHandler = false;
   }
 }
 
@@ -229,10 +217,8 @@ interface AllocateDefendersState {
 export class AllocateDefenders extends State<AllocateDefendersState> {
   doneUpdater?: () => void;
 
-  onEnteringState(
-    args: AllocateDefendersState,
-    isCurrentPlayerActive: boolean,
-  ): void {
+  onEnteringState(args: AllocateDefendersState, isCurrentPlayerActive: boolean): void {
+    ctx.attackHandler = true;
     if (isCurrentPlayerActive) {
       if (args.needsChoice.length > 0) {
         attackChoice.needsChoice = args.needsChoice.reduce(
@@ -251,10 +237,7 @@ export class AllocateDefenders extends State<AllocateDefendersState> {
                 ...glom,
                 [side]: selectedDefenders[side]
                   .entries()
-                  .reduce(
-                    (defGlom, [def, hit]) => ({ ...defGlom, [def.id]: hit }),
-                    {},
-                  ),
+                  .reduce((defGlom, [def, hit]) => ({ ...defGlom, [def.id]: hit }), {}),
               }),
               {} as Record<Side, Record<number, Hit>>,
             );
@@ -277,8 +260,7 @@ export class AllocateDefenders extends State<AllocateDefendersState> {
 
             if (btn) {
               const notDone = Object.entries(attackChoice.needsChoice!).some(
-                ([side, needed]) =>
-                  totalSelectedStr(selectedDefenders[side as Side]) < needed,
+                ([side, needed]) => totalSelectedStr(selectedDefenders[side as Side]) < needed,
               );
 
               if (notDone) {
@@ -314,5 +296,6 @@ export class AllocateDefenders extends State<AllocateDefendersState> {
     selectedDefenders.left.clear();
     selectedDefenders.right.clear();
     selectedDefenders.bottom.clear();
+    ctx.attackHandler = false;
   }
 }

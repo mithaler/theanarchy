@@ -30,10 +30,11 @@
     state: State;
     type?: string; // TODO remove this and move this class logic out
     click?: (doCheck: ChoiceFunc) => void;
+    restoreState?: () => void;
 
     width?: string;
   }
-  const { section, boxId, state, type, click, width }: Props = $props();
+  const { section, boxId, state, type, click, width, restoreState }: Props = $props();
 
   const onclick = $derived.by(() => {
     if (state === "available") {
@@ -42,6 +43,7 @@
           evt.preventDefault();
           click(async (costChoice) => {
             await checkBox(section, boxId, costChoice);
+            if (restoreState) restoreState();
           });
         };
       }

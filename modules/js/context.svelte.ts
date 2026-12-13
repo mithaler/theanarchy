@@ -95,11 +95,13 @@ export interface AnarchyContext {
   bga?: AnarchyBga;
   state: AnarchyState;
   locked: boolean;
+  attackHandler: boolean;
 }
 
 export const ctx: AnarchyContext = $state({
   locked: false,
   state: { canUndo: false },
+  attackHandler: false,
 });
 
 /**

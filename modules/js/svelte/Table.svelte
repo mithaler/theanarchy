@@ -38,7 +38,7 @@
 
   <!-- Show current player first -->
   {#if me}
-    <AttackHandler {me} />
+    <AttackHandler {me} visible={ctx.attackHandler} />
     <PlayerBoard player={me} isMe={true} />
   {/if}
   {#each Object.values(players).filter((p) => p.id != meId.toString()) as player (player.id)}
