@@ -36,6 +36,8 @@
 
 <style lang="scss">
   .zoomer {
+    position: relative;
+    z-index: 10; // appear on top of main board so it doesn't get locked too high
     float: right;
     display: flex;
     margin-left: -100px; // allow overlap

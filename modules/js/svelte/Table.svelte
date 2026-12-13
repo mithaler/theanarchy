@@ -22,8 +22,8 @@
 
 <Zoomer bind:zoom />
 <div class="table" style:zoom>
-  <MainBoard {ctx} />
   <PathCardSelector />
+  <MainBoard {ctx} />
 
   <!-- Show current player first -->
   {#if me}
