@@ -18,7 +18,7 @@
 
 <div class="player-attack-board">
   <div class="attack-cards">
-    {#each Object.values(attackCards) as card, idx (card.id)}
+    {#each Object.values(attackCards) as card, idx (idx)}
       {const clickable = $derived(state.attackCardFunc && card.face === "back")}
       <button
         type="button"

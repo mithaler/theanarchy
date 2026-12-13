@@ -5,12 +5,29 @@
     zoom?: number;
   }
   const { id, face, zoom }: Props = $props();
-  const klass = $derived(face === "front" ? "attack" : "attack-back");
+
+  // svelte-ignore state_referenced_locally
+  const startedOnBack = face === "back";
+  const showFront = $derived(face === "front");
 </script>
 
-<div class={["card", klass, `${klass}-${id}`]} style:zoom></div>
+<div class="flipper">
+  {#if startedOnBack}
+    <div class={["card", "two-sided", { "show-front": showFront }]} style:zoom>
+      <div class={["card-face", "attack", `attack-${id}`]}></div>
+      <div class={["card-face", "back-face", "attack-back", `attack-back-${id}`]}></div>
+    </div>
+  {:else}
+    <div class={["card", "attack", `attack-${id}`]} style:zoom></div>
+  {/if}
+</div>
 
 <style lang="scss">
+  .flipper {
+    display: inline-block;
+    perspective: 1000px;
+  }
+
   .card {
     background-repeat: no-repeat;
     display: inline-block;
@@ -18,6 +35,30 @@
     height: 475px;
     border-radius: 12px;
     box-shadow: 3px 3px 3px #000000a0;
+    transition: transform 0.4s;
+    transform-style: preserve-3d;
+  }
+
+  .two-sided {
+    position: relative;
+    background: none;
+    transform: rotateY(180deg);
+  }
+
+  .two-sided.show-front {
+    transform: rotateY(0deg);
+  }
+
+  .card-face {
+    position: absolute;
+    inset: 0;
+    background-repeat: no-repeat;
+    border-radius: inherit;
+    backface-visibility: hidden;
+  }
+
+  .back-face {
+    transform: rotateY(180deg);
   }
 
   .attack {
