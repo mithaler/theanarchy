@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { AnarchyPlayer, PlayerKey } from "../context.svelte";
+  import { ctx, type AnarchyPlayer, type PlayerKey } from "../context.svelte";
   import Castle from "./Castle.svelte";
   import type { Fighter } from "./CastleWorkers.svelte";
   import DraggableIcon from "./DraggableIcon.svelte";
@@ -32,7 +32,7 @@
           {@render counter(field)}
         {/each}
         {#each ["craftsmen", "soldiers", "knights"] as field (field)}
-          {@render counter(field, isMe && player[field as PlayerKey] > 0)}
+          {@render counter(field, !ctx.locked && isMe && player[field as PlayerKey] > 0)}
         {/each}
       </div>
       <div class="counters">

@@ -43,7 +43,7 @@
   </div>
   <div class="scenario-cards row">
     {#each Object.keys(scenario.cards) as scenarioId, idx (scenarioId)}
-      {const clickable = $derived(available.includes(idx + 1))}
+      {const clickable = $derived(!ctx.locked && available.includes(idx + 1))}
       <button
         class={["scenario-card", { clickable }]}
         onclick={clickable ? attack : undefined}

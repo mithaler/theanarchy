@@ -1,5 +1,6 @@
 import { mount, unmount } from "svelte";
 import {
+  ctx,
   getAvailableBoxes,
   getBga,
   getCheckedBoxes,
@@ -36,6 +37,9 @@ export function setCheckBoxesClientState(name: string, args: object) {
     state.onLeavingState();
   }
   bga.states.setClientState(name, args);
+
+  // lock the checkboxes to be less confusing
+  ctx.locked = true;
 }
 
 /**
@@ -48,6 +52,7 @@ export function restoreCheckBoxesPrivateState(bga: AnarchyBga) {
   if (state instanceof CheckBoxes) {
     state.onEnteringState(state.args, true);
   }
+  ctx.locked = false;
 }
 
 export function addCancelButton(bga: AnarchyBga, addlCleanup?: () => void) {
