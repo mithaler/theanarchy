@@ -9,6 +9,7 @@ import {
 import type { ChoiceFunc } from "../Checkbox.svelte";
 import ResourceChooser, { type Resource, type Values } from "../ResourceChooser.svelte";
 import { CheckBoxes } from "../../states.svelte";
+import SingleResourceChooser from "../SingleResourceChooser.svelte";
 
 export interface SectionProps {
   isMe: boolean;
@@ -62,19 +63,35 @@ export function addCancelButton(bga: AnarchyBga, addlCleanup?: () => void) {
   );
 }
 
-export function basicChoice(question: string, choices: string[]): (doCheck: ChoiceFunc) => void {
+function statusBarAddition(): HTMLElement {
+  const statusBar = document.getElementById("maintitlebar_content")!;
+  statusBar.insertAdjacentHTML("beforeend", '<div id="status-bar-addition"></div>');
+  return document.getElementById("status-bar-addition")!;
+}
+
+export function basicChoice(question: string, resourceTypes: Resource[]): (doCheck: ChoiceFunc) => void {
   return (doCheck: ChoiceFunc) => {
     const bga = getBga();
-    setCheckBoxesClientState("basicChoice", {
-      descriptionmyturn: question,
+    setCheckBoxesClientState("basicChoice", { descriptionmyturn: question });
+    const addition = statusBarAddition();
+
+    let chooser = {};
+    async function restoreState() {
+      await unmount(chooser, { outro: true });
+      addition.remove();
+      restoreCheckBoxesPrivateState(bga);
+    }
+
+    // wrap with state restoration
+    const confirm = async (choice: Resource) => {
+      await restoreState();
+      await doCheck(choice);
+    };
+    chooser = mount(SingleResourceChooser, {
+      target: addition,
+      props: { resourceTypes, confirm },
     });
-    choices.forEach((choice) => {
-      bga.statusBar.addActionButton(choice, async () => {
-        await doCheck(choice);
-        restoreCheckBoxesPrivateState(bga);
-      });
-    });
-    addCancelButton(bga);
+    addCancelButton(bga, restoreState);
   };
 }
 
@@ -87,14 +104,12 @@ export async function multiResourceChoice(
 ) {
   const bga = getBga();
   setCheckBoxesClientState("multiResourceChoice", stateDesc);
-
-  const statusBar = document.getElementById("maintitlebar_content")!;
-  statusBar.insertAdjacentHTML("beforeend", '<div id="resource-chooser"></div>');
+  const addition = statusBarAddition();
 
   let chooser = {};
   async function restoreState() {
     await unmount(chooser, { outro: true });
-    document.getElementById("resource-chooser")?.remove();
+    addition.remove();
     restoreCheckBoxesPrivateState(bga);
   }
 
@@ -104,7 +119,7 @@ export async function multiResourceChoice(
     await finish(values);
   };
   chooser = mount(ResourceChooser, {
-    target: document.getElementById("resource-chooser")!,
+    target: addition,
     props: { resourceTypes, isMaxed, confirm },
   });
   addCancelButton(bga, restoreState);

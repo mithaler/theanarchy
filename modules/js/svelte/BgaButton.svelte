@@ -2,8 +2,8 @@
   import type { Snippet } from "svelte";
 
   interface Props {
-    color: "blue" | "gray" | "red";
-    disabled: boolean;
+    color?: "blue" | "gray" | "red";
+    disabled?: boolean;
     children: Snippet;
     onclick: () => void;
   }
