@@ -1,6 +1,7 @@
 <script lang="ts">
   const ZOOM_KEY = "theanarchy_zoom";
 
+  import { Spring } from "svelte/motion";
   import type { AnarchyContext } from "../context.svelte";
   import AttackHandler from "./AttackHandler.svelte";
   import MainBoard from "./MainBoard.svelte";
@@ -18,10 +19,20 @@
     localStorage.setItem(ZOOM_KEY, zoom.toString());
     ctx.bga?.gameui.onScreenWidthChange();
   });
+
+  // I don't know if I like this animation, but it seems to work?
+  // It's easy to change back: just rip it out and replace all the styles with `style:zoom`.
+  const zoomSpring = Spring.of(() => zoom, { stiffness: 0.08, damping: 0.4 });
 </script>
 
 <Zoomer bind:zoom />
-<div class="table" style:zoom>
+<div
+  class="table"
+  style:scale={zoomSpring.current}
+  style:width="{100 / zoomSpring.current}%"
+  style:min-height="{100 / zoomSpring.current}vh"
+  style:transform-origin="top left"
+>
   <PathCardSelector />
   <MainBoard {ctx} />
 
