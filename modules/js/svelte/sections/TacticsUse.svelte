@@ -10,8 +10,9 @@
 </script>
 
 <script lang="ts">
+  import { getBga } from "../../context.svelte";
   import Checkbox, { getState, type ChoiceFunc } from "../Checkbox.svelte";
-  import { ids, type SectionProps } from "./utils.svelte";
+  import { ids, restoreCheckBoxesPrivateState, type SectionProps } from "./utils.svelte";
 
   interface Props extends SectionProps {
     section: Tactic;
@@ -28,6 +29,7 @@
     await tacticChoice.func(`${tacticChoice.payment}-${section}`);
     tacticChoice.payment = undefined;
     tacticChoice.func = undefined;
+    restoreCheckBoxesPrivateState(getBga());
   });
 </script>
 

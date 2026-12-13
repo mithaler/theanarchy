@@ -29,7 +29,7 @@ export function sectionProps(isMe: boolean, player: AnarchyPlayer, section: stri
  * The BGA's basic setClientState does not correctly leave private states.
  * Whenever I do it, it's always out of CheckBoxes, so do it correctly.
  */
-export function setCheckBoxesClientState(name: string, args: object) {
+export function setCheckBoxesClientState(name: string, args: object, lockOtherChoices: boolean = true) {
   const bga = getBga();
   const state = bga.states.getCurrentPlayerStateClass();
   if (state instanceof CheckBoxes) {
@@ -38,7 +38,9 @@ export function setCheckBoxesClientState(name: string, args: object) {
   bga.states.setClientState(name, args);
 
   // lock the checkboxes to be less confusing
-  ctx.locked = true;
+  if (lockOtherChoices) {
+    ctx.locked = true;
+  }
 }
 
 /**

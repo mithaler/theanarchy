@@ -32,9 +32,11 @@
       });
       ctx.state.availableBoxes = newAvailBoxes;
 
-      setCheckBoxesClientState("chooseTactics", {
-        descriptionmyturn: _("${you} must choose a tactic to unlock"),
-      });
+      setCheckBoxesClientState(
+        "chooseTactics",
+        { descriptionmyturn: _("${you} must choose a tactic to unlock") },
+        false,
+      );
       addCancelButton(bga, () => {
         ctx.state.availableBoxes = oldAvailBoxes;
         tacticChoice.payment = undefined;
