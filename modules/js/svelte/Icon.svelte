@@ -1,8 +1,16 @@
 <script lang="ts">
   const { name, zoom }: { name: string; zoom?: number } = $props();
+
+  // hack to handle icons specifically from SimpleBuilding
+  const normalizedName = $derived.by(() => {
+    if (["WARCRAFT", "WORSHIP", "ENTERTAINMENT"].includes(name)) {
+      return name.toLowerCase();
+    }
+    return name;
+  });
 </script>
 
-<div class={["icon", name.toLowerCase()]} style:zoom></div>
+<div class={["icon", normalizedName]} style:zoom></div>
 
 <style lang="scss">
   .icon {
