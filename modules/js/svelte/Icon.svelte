@@ -2,7 +2,7 @@
   const { name, zoom }: { name: string; zoom?: number } = $props();
 </script>
 
-<div class={["icon", name]} style:zoom></div>
+<div class={["icon", name.toLowerCase()]} style:zoom></div>
 
 <style lang="scss">
   .icon {

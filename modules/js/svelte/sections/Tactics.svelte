@@ -1,17 +1,20 @@
 <script lang="ts">
-  import { ctx, getBga, type BoxSet, type PlayerKey } from "../../context.svelte";
+  import { ctx, getBga, type BoxSet } from "../../context.svelte";
   import Checkbox, { getState, type ChoiceFunc } from "../Checkbox.svelte";
   import { tacticChoice, TACTICS } from "./TacticsUse.svelte";
-  import { addCancelButton, ids, setCheckBoxesClientState, type SectionProps } from "./utils.svelte";
+  import {
+    addCancelButton,
+    basicChoice,
+    ids,
+    setCheckBoxesClientState,
+    type SectionProps,
+  } from "./utils.svelte";
 
   const { availableBoxes, checkedBoxes, isMe }: SectionProps = $props();
 
   const click = $derived((doCheck: ChoiceFunc) => {
     const bga = getBga();
     const player = ctx.data!.players[bga.players.getCurrentPlayerId()]!;
-    setCheckBoxesClientState("basicChoice", {
-      descriptionmyturn: _("${you} must decide what to pay"),
-    });
 
     function getTacticsChoice(payment: string) {
       // pass along this choice func so TacticsUse can use it
@@ -39,12 +42,9 @@
       });
     }
 
-    (["patrons", "knights"] as PlayerKey[]).forEach((choice) => {
-      if (player[choice] > 0) {
-        bga.statusBar.addActionButton(choice, () => getTacticsChoice(choice));
-      }
-    });
-    addCancelButton(bga);
+    basicChoice("${you} must choose what to pay", ["patrons", "knights"], (payment: string) =>
+      getTacticsChoice(payment),
+    );
   });
 </script>
 

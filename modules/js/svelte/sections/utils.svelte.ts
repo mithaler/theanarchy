@@ -7,7 +7,6 @@ import {
   type AnarchyBga,
   type AnarchyPlayer,
 } from "../../context.svelte";
-import type { ChoiceFunc } from "../Checkbox.svelte";
 import ResourceChooser, { type Resource, type Values } from "../ResourceChooser.svelte";
 import { CheckBoxes } from "../../states.svelte";
 import SingleResourceChooser from "../SingleResourceChooser.svelte";
@@ -74,30 +73,28 @@ function statusBarAddition(): HTMLElement {
   return document.getElementById("status-bar-addition")!;
 }
 
-export function basicChoice(question: string, resourceTypes: Resource[]): (doCheck: ChoiceFunc) => void {
-  return (doCheck: ChoiceFunc) => {
-    const bga = getBga();
-    setCheckBoxesClientState("basicChoice", { descriptionmyturn: question });
-    const addition = statusBarAddition();
+export function basicChoice(question: string, resourceTypes: string[], finish: (choice: string) => void) {
+  const bga = getBga();
+  setCheckBoxesClientState("basicChoice", { descriptionmyturn: question });
+  const addition = statusBarAddition();
 
-    let chooser = {};
-    async function restoreState() {
-      await unmount(chooser, { outro: true });
-      addition.remove();
-      restoreCheckBoxesPrivateState(bga);
-    }
+  let chooser = {};
+  async function restoreState() {
+    await unmount(chooser, { outro: true });
+    addition.remove();
+    restoreCheckBoxesPrivateState(bga);
+  }
 
-    // wrap with state restoration
-    const confirm = async (choice: Resource) => {
-      await restoreState();
-      await doCheck(choice);
-    };
-    chooser = mount(SingleResourceChooser, {
-      target: addition,
-      props: { resourceTypes, confirm },
-    });
-    addCancelButton(bga, restoreState);
+  // wrap with state restoration
+  const confirm = async (choice: string) => {
+    await restoreState();
+    finish(choice);
   };
+  chooser = mount(SingleResourceChooser, {
+    target: addition,
+    props: { resourceTypes, confirm },
+  });
+  addCancelButton(bga, restoreState);
 }
 
 // TODO: Refactor this as a component on the page

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import Checkbox, { getState } from "../Checkbox.svelte";
+  import Checkbox, { getState, type ChoiceFunc } from "../Checkbox.svelte";
   import { basicChoice, ids, type SectionProps } from "./utils.svelte";
 
   interface Props extends SectionProps {
@@ -9,12 +9,16 @@
 
   const length = $derived({ KEEP: 12, MINT: 9, STABLES: 8 }[section]);
 
-  const leadershipChoice = basicChoice(_("${you} must choose a reward"), [
-    "WARCRAFT",
-    "WORSHIP",
-    "ENTERTAINMENT",
-  ]);
-  const resourceChoice = basicChoice(_("${you} must choose a reward"), ["silver", "food", "materials"]);
+  const leadershipChoice = (doCheck: ChoiceFunc) =>
+    basicChoice(
+      _("${you} must choose a reward"),
+      ["WARCRAFT", "WORSHIP", "ENTERTAINMENT"],
+      (choice: string) => doCheck(choice),
+    );
+  const resourceChoice = (doCheck: ChoiceFunc) =>
+    basicChoice(_("${you} must choose a reward"), ["silver", "food", "materials"], (choice: string) =>
+      doCheck(choice),
+    );
   const keepChoiceFunc = (id: number) => {
     if (id === 4) return leadershipChoice;
     else if ([3, 7, 11].includes(id)) return resourceChoice;
@@ -22,7 +26,10 @@
   };
   const stableChoiceFunc = (id: number) => {
     if (![1, 5].includes(id)) {
-      return basicChoice(_("${you} must choose what to pay"), ["serfs", "soldiers"]);
+      return (doCheck: ChoiceFunc) =>
+        basicChoice(_("${you} must choose what to pay"), ["serfs", "soldiers"], (choice: string) =>
+          doCheck(choice),
+        );
     }
   };
 

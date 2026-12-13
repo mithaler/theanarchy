@@ -1,19 +1,11 @@
-<script lang="ts" module>
-  import { type AnarchyPlayer } from "../context.svelte";
-
-  // TODO: Handle other icon types, fix height
-  export type Resource = keyof AnarchyPlayer;
-  export type Values = Map<Resource, number>;
-</script>
-
 <script lang="ts">
   import { slide } from "svelte/transition";
   import Icon from "./Icon.svelte";
   import BgaButton from "./BgaButton.svelte";
 
   interface Props {
-    resourceTypes: Resource[];
-    confirm: (choice: Resource) => Promise<void>;
+    resourceTypes: string[];
+    confirm: (choice: string) => Promise<void>;
   }
   const { resourceTypes, confirm }: Props = $props();
 </script>

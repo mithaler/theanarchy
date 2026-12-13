@@ -3,7 +3,7 @@
 </script>
 
 <script lang="ts">
-  import Checkbox, { getState } from "../Checkbox.svelte";
+  import Checkbox, { getState, type ChoiceFunc } from "../Checkbox.svelte";
   import { basicChoice, ids, type SectionProps } from "./utils.svelte";
 
   interface Props extends SectionProps {
@@ -36,7 +36,12 @@
 
   const sectionClass = $derived(section.split(" ")[0].toLowerCase());
   const click = $derived(
-    section === "MOAT" ? basicChoice(_("${you} must choose what to pay"), ["serfs", "soldiers"]) : undefined,
+    section === "MOAT"
+      ? (doCheck: ChoiceFunc) =>
+          basicChoice(_("${you} must choose what to pay"), ["serfs", "soldiers"], (choice: string) =>
+            doCheck(choice),
+          )
+      : undefined,
   );
 </script>
 
