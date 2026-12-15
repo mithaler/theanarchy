@@ -1,6 +1,7 @@
 <?php
 
 use Bga\GameFramework\UserException;
+use BGA\Games\theanarchy\Boxes\BoxType;
 use BGA\Games\theanarchy\Game;
 use BGA\Games\theanarchy\Resource;
 use BGA\Games\theanarchy\Boxes\BasicRow;
@@ -178,29 +179,14 @@ class Moat extends FortificationRow {
             return [];
         }
 
-        $highestFilled = $this->highestCheckedBox($playerId, $currBoxes);
-        if ($highestFilled == $this->boxCount) {
-            return [];
-        }
-        return [$highestFilled + 1];
+        return parent::validBoxes($game, $playerId, $currBoxes);
     }
 
-    protected function reward(int $boxId): Reward {
+    protected function Reward(int $boxId): Reward {
         return match ($boxId) {
-            1, 3, 5, 7, 9, 11 => Reward::none("MOAT", $boxId, $this->cost),
-            2, 4, 8, 10 => Reward::resources(
-                "MOAT",
-                $boxId,
-                [Resource::MATERIALS, Resource::MOAT],
-                $this->cost,
-            ),
-            6, 12 => new Reward(
-                "MOAT",
-                $boxId,
-                [Resource::MATERIALS, Resource::MOAT],
-                ["MIGHT"],
-                $this->cost,
-            ),
+            1, 3, 5, 7, 9, 11 => Reward::none("MOAT", $boxId),
+            2, 4, 8, 10 => Reward::resources("MOAT", $boxId, [Resource::MATERIALS, Resource::MOAT]),
+            6, 12 => new Reward("MOAT", $boxId, [Resource::MATERIALS, Resource::MOAT], ["MIGHT"]),
         };
     }
 
@@ -215,6 +201,7 @@ class Moat extends FortificationRow {
             throw new UserException("Cost choice for Moat must be either serfs or soldiers, got $choice");
         }
         $reward = $this->reward($boxId);
+        $reward->cost = [Resource::from($choice)->value => 1];
         return $this->checkAndPay($game, $playerId, $boxId, $pay, [Resource::from($choice)], $reward);
     }
 }
