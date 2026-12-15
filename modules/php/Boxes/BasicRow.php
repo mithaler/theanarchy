@@ -74,6 +74,9 @@ abstract class ResourceRow extends BasicRow {
 
 class QuarryForest extends ResourceRow {
     public string $name = "QUARRY & FOREST";
+    public function translatedName(): string {
+        return clienttranslate("Quarry & Forest");
+    }
     protected array $cost = [Resource::SERFS];
     protected Resource $resourceReward = Resource::MATERIALS;
     protected string $incomeUpgrade = "MATERIALS";
@@ -81,6 +84,9 @@ class QuarryForest extends ResourceRow {
 
 class Farms extends ResourceRow {
     public string $name = "FARMS";
+    public function translatedName(): string {
+        return clienttranslate("Farms");
+    }
     protected array $cost = [Resource::SERFS];
     protected Resource $resourceReward = Resource::FOOD;
     protected string $incomeUpgrade = "FOOD";
@@ -88,6 +94,9 @@ class Farms extends ResourceRow {
 
 class TrainingGrounds extends ResourceRow {
     public string $name = "TRAINING GROUNDS";
+    public function translatedName(): string {
+        return clienttranslate("Training Grounds");
+    }
     protected array $cost = [Resource::SERFS];
     protected Resource $resourceReward = Resource::SOLDIERS;
     protected string $incomeUpgrade = "SOLDIERS";
@@ -100,6 +109,10 @@ abstract class LeadershipTrack extends BasicRow {
 
 class Governance extends LeadershipTrack {
     public string $name = "GOVERNANCE";
+
+    public function translatedName(): string {
+        return clienttranslate("Governance");
+    }
 
     protected function reward(int $boxId): Reward {
         return match ($boxId) {
@@ -118,6 +131,10 @@ class Governance extends LeadershipTrack {
 class Warcraft extends LeadershipTrack {
     public string $name = "WARCRAFT";
 
+    public function translatedName(): string {
+        return clienttranslate("Warcraft");
+    }
+
     protected function reward(int $boxId): Reward {
         return match ($boxId) {
             1 => Reward::resources($this->name, $boxId, [Resource::SOLDIERS], $this->cost),
@@ -134,6 +151,10 @@ class Warcraft extends LeadershipTrack {
 class Worship extends LeadershipTrack {
     public string $name = "WORSHIP";
 
+    public function translatedName(): string {
+        return clienttranslate("Worship");
+    }
+
     protected function reward(int $boxId): Reward {
         return match ($boxId) {
             1 => Reward::resources($this->name, $boxId, [Resource::SILVER], $this->cost),
@@ -148,6 +169,10 @@ class Worship extends LeadershipTrack {
 
 class Entertainment extends LeadershipTrack {
     public string $name = "ENTERTAINMENT";
+
+    public function translatedName(): string {
+        return clienttranslate("Entertainment");
+    }
 
     protected function reward(int $boxId): Reward {
         return match ($boxId) {
@@ -169,6 +194,10 @@ class Ramparts extends BasicRow {
     public string $name = "RAMPARTS";
     public int $boxCount = 5;
     public array $cost = [Resource::CRAFTSMEN];
+
+    public function translatedName(): string {
+        return clienttranslate("Ramparts");
+    }
 
     const array REQUIRED_WARCRAFT = [
         1 => 1,

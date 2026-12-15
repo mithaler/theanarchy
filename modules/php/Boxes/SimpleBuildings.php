@@ -17,6 +17,10 @@ abstract class SimpleBuilding extends BoxType {
 class Keep extends SimpleBuilding {
     public string $name = "KEEP";
 
+    public function translatedName(): string {
+        return clienttranslate("Keep");
+    }
+
     public function validBoxes(Game $game, int $playerId, array $currBoxes): array {
         $last = $this->highestCheckedBox($playerId, $currBoxes);
         $governance = SECTIONS["GOVERNANCE"]->highestCheckedBox($playerId, $currBoxes);
@@ -91,6 +95,10 @@ class Keep extends SimpleBuilding {
 class Mint extends SimpleBuilding {
     public string $name = "MINT";
 
+    public function translatedName(): string {
+        return clienttranslate("Mint");
+    }
+
     public function validBoxes(Game $game, int $playerId, array $currBoxes): array {
         $last = $this->highestCheckedBox($playerId, $currBoxes);
         $governance = SECTIONS["GOVERNANCE"]->highestCheckedBox($playerId, $currBoxes);
@@ -136,6 +144,10 @@ class Mint extends SimpleBuilding {
 
 class Stables extends SimpleBuilding {
     public string $name = "STABLES";
+
+    public function translatedName(): string {
+        return clienttranslate("Stables");
+    }
 
     public function validBoxes(Game $game, int $playerId, array $currBoxes): array {
         $last = $this->highestCheckedBox($playerId, $currBoxes);

@@ -20,6 +20,10 @@ const NAME = "ST VALENTINES FESTIVAL";
 class StValentinesFestival extends BoxType {
     public string $name = NAME;
 
+    public function translatedName(): string {
+        return clienttranslate("St. Valentine's Festival");
+    }
+
     private const array THRESHOLDS = [1, 2, 4, 5, 7, 9];
 
     public function validBoxes(Game $game, int $playerId, array $currBoxes): array {

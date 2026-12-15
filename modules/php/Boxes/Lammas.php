@@ -19,6 +19,10 @@ const LAMMAS_NAME = "LAMMAS";
 class Lammas extends BoxType {
     public string $name = LAMMAS_NAME;
 
+    public function translatedName(): string {
+        return clienttranslate("Lammas");
+    }
+
     private const array THRESHOLDS = [2, 3, 4, 5, 7, 9];
 
     const array COLORS = [

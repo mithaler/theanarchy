@@ -36,6 +36,11 @@ class WorkerChoice {
 class CastleAttack extends BoxType {
     public string $name = "CASTLE ATTACK";
 
+    // TODO: Add special handling for notifications here! This isn't "checking a box"
+    public function translatedName(): string {
+        return clienttranslate("Castle Attack");
+    }
+
     public static function playerStrCost(array $scenario, int $playerId, int $round): int {
         $position = Game::getUniqueValueFromDB(
             "SELECT MAX(box_id)

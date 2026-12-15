@@ -388,6 +388,7 @@ class Reward {
         $args = [
             ...$game->playerNotifArgs($playerId),
             "boxSection" => $this->fromSection,
+            "boxName" => SECTIONS[$this->fromSection]->translatedName(),
             "boxId" => $this->fromId,
             "canUndo" => $topLevel ? $this->undoable : null,
         ];
@@ -413,14 +414,14 @@ class Reward {
         }
 
         if (!$hasGains && !$hasCosts) {
-            $message = \clienttranslate('${player_name} checks ${boxSection}');
+            $message = \clienttranslate('${player_name} checks ${boxName}');
         } elseif ($hasGains && !$hasCosts) {
-            $message = \clienttranslate('${player_name} checks ${boxSection} and gains ${rewards}');
+            $message = \clienttranslate('${player_name} checks ${boxName} and gains ${rewards}');
         } elseif (!$hasGains && $hasCosts) {
-            $message = \clienttranslate('${player_name} checks ${boxSection} and pays ${costs}');
+            $message = \clienttranslate('${player_name} checks ${boxName} and pays ${costs}');
         } elseif ($hasGains && $hasCosts) {
             $message = \clienttranslate(
-                '${player_name} checks ${boxSection}, pays ${costs} and gains ${rewards}',
+                '${player_name} checks ${boxName}, pays ${costs}, and gains ${rewards}',
             );
         }
 
@@ -466,6 +467,12 @@ class Reward {
 
 abstract class BoxType {
     abstract public string $name { get; }
+
+    /**
+     * The translated name of the section for notifications. (Can't be static
+     * because PHP doesn't let you call clienttranslate at class level, sigh.)
+     */
+    abstract public function translatedName(): string;
 
     /**
      * Returns the list of box IDs in this section that can be checked right now.

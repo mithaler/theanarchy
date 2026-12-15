@@ -155,9 +155,6 @@ export class Game {
 
   bgaFormatText(log: string, args: Record<string, string | boolean>): object {
     if (log && !args.processed) {
-      if (args.boxSection) {
-        args.boxSection = this.toIcons(args.boxSection as string);
-      }
       if (args.rewards) {
         args.rewards = this.toIcons(args.rewards as string);
       }

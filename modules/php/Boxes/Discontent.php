@@ -10,6 +10,10 @@ use BGA\Games\theanarchy\Boxes\Reward;
 class Discontent extends BoxType {
     public string $name = "DISCONTENT";
 
+    public function translatedName(): string {
+        return clienttranslate("Discontent");
+    }
+
     public function validBoxes(Game $game, int $playerId, array $currBoxes): array {
         return []; // never directly checkable
     }

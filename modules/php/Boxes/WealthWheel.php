@@ -66,6 +66,9 @@ abstract class WealthWheelSide extends WealthWheel {
 
 class Guildsmen extends WealthWheelSide {
     public string $name = "GUILDSMEN";
+    public function translatedName(): string {
+        return clienttranslate("Guildsmen");
+    }
     protected function reward($boxId): Reward {
         return match ($boxId) {
             7, 10, 11 => new Reward($this->name, $boxId, [Resource::CRAFTSMEN], ["CRAFTSMEN"], COST),
@@ -76,6 +79,9 @@ class Guildsmen extends WealthWheelSide {
 
 class Allies extends WealthWheelSide {
     public string $name = "ALLIES";
+    public function translatedName(): string {
+        return clienttranslate("Allies");
+    }
     protected function reward($boxId): Reward {
         return match ($boxId) {
             1, 4, 6 => Reward::resources($this->name, $boxId, [Resource::KNIGHTS], COST),
@@ -89,6 +95,9 @@ class Allies extends WealthWheelSide {
 
 class Mercenaries extends WealthWheelSide {
     public string $name = "MERCENARIES";
+    public function translatedName(): string {
+        return clienttranslate("Mercenaries");
+    }
 
     protected function reward($boxId): Reward {
         return match ($boxId) {
@@ -115,6 +124,9 @@ class Mercenaries extends WealthWheelSide {
  */
 class Siegecraft extends WealthWheel {
     public string $name = "SIEGECRAFT";
+    public function translatedName(): string {
+        return clienttranslate("Siegecraft");
+    }
 
     public function validBoxes(Game $game, int $playerId, array $currBoxes): array {
         // can the player pay?
@@ -150,6 +162,10 @@ class Siegecraft extends WealthWheel {
 
 class SiegecraftConstruction extends BoxType {
     public string $name = "SIEGECRAFT_construction";
+
+    public function translatedName(): string {
+        return clienttranslate("Siegecraft Construction");
+    }
 
     const array COSTS = [
         1 => [Resource::CRAFTSMEN->value => 1, Resource::MATERIALS->value => 1],

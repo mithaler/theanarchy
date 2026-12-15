@@ -19,6 +19,10 @@ const COST = [Resource::SILVER];
 class Spies extends BoxType {
     public string $name = "SPIES";
 
+    public function translatedName(): string {
+        return clienttranslate("Spies");
+    }
+
     public function validBoxes(Game $game, int $playerId, array $currBoxes): array {
         $last = $this->highestCheckedBox($playerId, $currBoxes, ignoreAbove: 6);
         $governance = SECTIONS["GOVERNANCE"]->highestCheckedBox($playerId, $currBoxes);

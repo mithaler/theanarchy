@@ -17,6 +17,10 @@ use BGA\Games\theanarchy\StateConstants;
 class Michaelmas extends BoxType {
     public string $name = "MICHAELMAS";
 
+    public function translatedName(): string {
+        return clienttranslate("Michaelmas");
+    }
+
     private const array THRESHOLDS = [1, 2, 4, 5, 7, 9];
 
     private const array SET_REWARDS = [

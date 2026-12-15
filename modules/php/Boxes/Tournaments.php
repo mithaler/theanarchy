@@ -8,6 +8,10 @@ use Bga\Games\theanarchy\Resource;
 class Tournaments extends BoxType {
     public string $name = "TOURNAMENTS";
 
+    public function translatedName(): string {
+        return clienttranslate("Tournaments");
+    }
+
     const array THRESHOLDS = [
         1 => 1,
         2 => 2,

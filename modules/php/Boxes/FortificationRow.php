@@ -60,6 +60,9 @@ abstract class FortificationRow extends BasicRow {
 
 class Gate extends FortificationRow {
     public string $name = "GATE";
+    public function translatedName(): string {
+        return clienttranslate("Gate");
+    }
     public int $boxCount = 6;
     protected int $smallCraneThreshold = 3;
     protected int $largeCraneThreshold = 5;
@@ -73,6 +76,9 @@ class Gate extends FortificationRow {
 
 class Tower extends FortificationRow {
     public string $name = "TOWER";
+    public function translatedName(): string {
+        return clienttranslate("Tower");
+    }
     public int $boxCount = 8;
     protected int $smallCraneThreshold = 5;
     protected int $largeCraneThreshold = 7;
@@ -110,6 +116,9 @@ class Tower extends FortificationRow {
 
 class Wall extends FortificationRow {
     public string $name = "WALL";
+    public function translatedName(): string {
+        return clienttranslate("Wall");
+    }
     public int $boxCount = 16;
     protected int $smallCraneThreshold = 7;
     protected int $largeCraneThreshold = 12;
@@ -153,6 +162,9 @@ class Wall extends FortificationRow {
 
 class Moat extends FortificationRow {
     public string $name = "MOAT";
+    public function translatedName(): string {
+        return clienttranslate("Moat");
+    }
     public int $boxCount = 12;
     protected int $smallCraneThreshold = 5;
     protected int $largeCraneThreshold = 9;

@@ -9,6 +9,10 @@ use BGA\Games\theanarchy\Boxes\Reward;
 class Chapel extends BoxType {
     public string $name = "CHAPEL";
 
+    public function translatedName(): string {
+        return clienttranslate("Chapel");
+    }
+
     private const array WORSHIP_THRESHOLDS = [1 => 2, 6 => 5, 11 => 8];
 
     private function cost($boxId): array {
@@ -114,6 +118,10 @@ class Chapel extends BoxType {
 
 class KnightsTraining extends BoxType {
     public string $name = "KNIGHTS TRAINING";
+
+    public function translatedName(): string {
+        return clienttranslate("Knight's Training");
+    }
 
     private const array WORSHIP_THRESHOLDS = [
         1 => 2,

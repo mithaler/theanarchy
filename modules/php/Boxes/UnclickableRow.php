@@ -40,34 +40,58 @@ abstract class ProductionRow extends UnclickableRow {
 
 class Serfs extends ProductionRow {
     public string $name = "SERFS";
+    public function translatedName(): string {
+        return clienttranslate("Serf Income");
+    }
 }
 
 class Craftsmen extends ProductionRow {
     public string $name = "CRAFTSMEN";
+    public function translatedName(): string {
+        return clienttranslate("Craftsman Income");
+    }
 }
 
 class Materials extends ProductionRow {
     public string $name = "MATERIALS";
+    public function translatedName(): string {
+        return clienttranslate("Materials Income");
+    }
 }
 
 class Patrons extends ProductionRow {
     public string $name = "PATRONS";
+    public function translatedName(): string {
+        return clienttranslate("Patrons Income");
+    }
 }
 
 class Silver extends ProductionRow {
     public string $name = "SILVER";
+    public function translatedName(): string {
+        return clienttranslate("Silver Income");
+    }
 }
 
 class Food extends ProductionRow {
     public string $name = "FOOD";
+    public function translatedName(): string {
+        return clienttranslate("Food Income");
+    }
 }
 
 class Soldiers extends ProductionRow {
     public string $name = "SOLDIERS";
+    public function translatedName(): string {
+        return clienttranslate("Soldier Income");
+    }
 }
 
 class Knights extends ProductionRow {
     public string $name = "KNIGHTS";
+    public function translatedName(): string {
+        return clienttranslate("Knight Income");
+    }
 }
 
 abstract class PointRow extends UnclickableRow {
@@ -92,6 +116,9 @@ abstract class PointRow extends UnclickableRow {
 
 class Bravery extends PointRow {
     public string $name = "BRAVERY";
+    public function translatedName(): string {
+        return clienttranslate("Bravery");
+    }
     protected Resource $firstWorkerReward = Resource::SERFS;
     protected Resource $secondWorkerReward = Resource::SOLDIERS;
     protected string $firstPointReward = "LOYALTY";
@@ -101,6 +128,9 @@ class Bravery extends PointRow {
 
 class Loyalty extends PointRow {
     public string $name = "LOYALTY";
+    public function translatedName(): string {
+        return clienttranslate("Loyalty");
+    }
     protected Resource $firstWorkerReward = Resource::SOLDIERS;
     protected Resource $secondWorkerReward = Resource::SERFS;
     protected string $firstPointReward = "INFLUENCE";
@@ -110,6 +140,9 @@ class Loyalty extends PointRow {
 
 class Influence extends PointRow {
     public string $name = "INFLUENCE";
+    public function translatedName(): string {
+        return clienttranslate("Influence");
+    }
     protected Resource $firstWorkerReward = Resource::CRAFTSMEN;
     protected Resource $secondWorkerReward = Resource::PATRONS;
     protected string $firstPointReward = "MIGHT";
@@ -119,6 +152,9 @@ class Influence extends PointRow {
 
 class Might extends PointRow {
     public string $name = "MIGHT";
+    public function translatedName(): string {
+        return clienttranslate("Might");
+    }
     protected Resource $firstWorkerReward = Resource::PATRONS;
     protected Resource $secondWorkerReward = Resource::CRAFTSMEN;
     protected string $firstPointReward = "BRAVERY";

@@ -9,6 +9,10 @@ use BGA\Games\theanarchy\Boxes\Reward;
 class Tactics extends BoxType {
     public string $name = "TACTICS";
 
+    public function translatedName(): string {
+        return clienttranslate("Tactics");
+    }
+
     public function validBoxes(Game $game, int $playerId, array $currBoxes): array {
         if (
             !$this->canPay($game, $playerId, [Resource::PATRONS]) &&
@@ -91,22 +95,37 @@ abstract class AvailableTactic extends BoxType {
 
 class Covers extends AvailableTactic {
     public string $name = "COVERS";
+    public function translatedName(): string {
+        return clienttranslate("Covers");
+    }
 }
 
 class Rocks extends AvailableTactic {
     public string $name = "ROCKS";
+    public function translatedName(): string {
+        return clienttranslate("Rocks");
+    }
 }
 
 class HotOil extends AvailableTactic {
     public string $name = "HOT OIL";
+    public function translatedName(): string {
+        return clienttranslate("Hot Oil");
+    }
 }
 
 class Logs extends AvailableTactic {
     public string $name = "LOGS";
+    public function translatedName(): string {
+        return clienttranslate("Logs");
+    }
 }
 
 class Bolts extends AvailableTactic {
     public string $name = "BOLTS";
+    public function translatedName(): string {
+        return clienttranslate("Bolts");
+    }
 }
 
 /** A tactic use that has already been spent. */
@@ -137,25 +156,40 @@ abstract class SpentTactic extends BoxType {
 
 class SpentCovers extends SpentTactic {
     public string $name = "SPENT COVERS";
+    public function translatedName(): string {
+        return clienttranslate("Covers");
+    }
     public string $availableTacticName = "COVERS";
 }
 
 class SpentRocks extends SpentTactic {
     public string $name = "SPENT ROCKS";
+    public function translatedName(): string {
+        return clienttranslate("Rocks");
+    }
     public string $availableTacticName = "ROCKS";
 }
 
 class SpentHotOil extends SpentTactic {
     public string $name = "SPENT HOT OIL";
+    public function translatedName(): string {
+        return clienttranslate("Hot Oil");
+    }
     public string $availableTacticName = "HOT OIL";
 }
 
 class SpentLogs extends SpentTactic {
     public string $name = "SPENT LOGS";
+    public function translatedName(): string {
+        return clienttranslate("Logs");
+    }
     public string $availableTacticName = "LOGS";
 }
 
 class SpentBolts extends SpentTactic {
     public string $name = "SPENT BOLTS";
+    public function translatedName(): string {
+        return clienttranslate("Bolts");
+    }
     public string $availableTacticName = "BOLTS";
 }

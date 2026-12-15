@@ -13,6 +13,10 @@ use BGA\Games\theanarchy\Boxes\Reward;
 class Brewhouse extends BoxType {
     public string $name = "BREWHOUSE";
 
+    public function translatedName(): string {
+        return clienttranslate("Brewhouse");
+    }
+
     private const array BOXES = [
         1 => BrewhouseSymbol::WATER,
         2 => BrewhouseSymbol::HOP,
