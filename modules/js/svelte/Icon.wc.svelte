@@ -10,7 +10,7 @@
   // hack to handle icons specifically from SimpleBuilding
   const normalizedName = $derived.by(() => {
     // allcaps becomes lowercase
-    if (/[A-Z]+/.test(name)) {
+    if (/^[A-Z]+$/.test(name)) {
       return name.toLowerCase();
     }
 
