@@ -137,30 +137,32 @@ export class Game {
     });
   }
 
-  toIcon(icon: string): string {
-    if (icon.startsWith("wall")) {
-      icon = "wall";
-    } else if (icon.startsWith("tower")) {
-      icon = "tower";
-    } else if (
-      ["SERFS", "SOLDIERS", "KNIGHTS", "CRAFTSMEN", "PATRONS", "FOOD", "SILVER", "MATERIALS"].includes(icon)
-    ) {
-      // uppercase versions of these are actually production
-      icon = `${icon.toLowerCase()}-production`;
-    }
-    return `<anarchy-icon name="${icon}"></anarchy-icon>`;
+  toIcons(icons: string): string {
+    return icons.split(" ").reduce((concat, icon) => {
+      if (icon.startsWith("wall")) {
+        icon = "wall";
+      } else if (icon.startsWith("tower")) {
+        icon = "tower";
+      } else if (
+        ["SERFS", "SOLDIERS", "KNIGHTS", "CRAFTSMEN", "PATRONS", "FOOD", "SILVER", "MATERIALS"].includes(icon)
+      ) {
+        // uppercase versions of these are actually production
+        icon = `${icon.toLowerCase()}-production`;
+      }
+      return concat + `<anarchy-icon name="${icon}"></anarchy-icon>`;
+    }, "");
   }
 
   bgaFormatText(log: string, args: Record<string, string | boolean>): object {
     if (log && !args.processed) {
       if (args.boxSection) {
-        args.boxSection = this.toIcon(args.boxSection as string);
+        args.boxSection = this.toIcons(args.boxSection as string);
       }
       if (args.rewards) {
-        args.rewards = (args.rewards as string)
-          .split(" ")
-          .map((r) => this.toIcon(r))
-          .join("");
+        args.rewards = this.toIcons(args.rewards as string);
+      }
+      if (args.costs) {
+        args.costs = this.toIcons(args.costs as string);
       }
       args.processed = true;
     }

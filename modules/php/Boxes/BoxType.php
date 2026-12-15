@@ -385,33 +385,46 @@ class Reward {
     }
 
     private function notify(Game $game, int $playerId, bool $topLevel = false) {
-        if (\count($this->resources) == 0 && \count($this->boxes) == 0) {
-            $game->notify->all("boxReward", \clienttranslate('${player_name} checks ${boxSection}'), [
-                ...$game->playerNotifArgs($playerId),
-                "boxSection" => $this->fromSection,
-                "boxId" => $this->fromId,
-                "canUndo" => $topLevel ? $this->undoable : null,
-            ]);
-        } else {
+        $args = [
+            ...$game->playerNotifArgs($playerId),
+            "boxSection" => $this->fromSection,
+            "boxId" => $this->fromId,
+            "canUndo" => $topLevel ? $this->undoable : null,
+        ];
+
+        $hasGains = \count($this->resources) > 0 || \count($this->boxes) > 0;
+        if ($hasGains) {
             $resourceRewards = [];
             foreach ($this->resources as $resource => $count) {
                 for ($i = 0; $i < $count; $i++) {
                     $resourceRewards[] = $resource;
                 }
             }
-            $game->notify->all(
-                "boxReward",
-                \clienttranslate('${player_name} checks ${boxSection} and earns ${rewards}'),
-                [
-                    ...$game->playerNotifArgs($playerId),
-                    "boxSection" => $this->fromSection,
-                    "boxId" => $this->fromId,
-                    "rewards" => implode(" ", [...$resourceRewards, ...array_keys($this->boxes)]),
-                    // we don't include resources here, the framework auto-notifies setPlayerCounter for that
-                    "canUndo" => $topLevel ? $this->undoable : null,
-                ],
+            $args["rewards"] = implode(" ", [...$resourceRewards, ...array_keys($this->boxes)]);
+        }
+
+        $hasCosts = \count($this->cost) > 0;
+        if ($hasCosts) {
+            $costs = [];
+            foreach ($this->cost as $resource => $count) {
+                $costs = [...$costs, ...array_fill(0, $count, $resource)];
+            }
+            $args["costs"] = implode(" ", $costs);
+        }
+
+        if (!$hasGains && !$hasCosts) {
+            $message = \clienttranslate('${player_name} checks ${boxSection}');
+        } elseif ($hasGains && !$hasCosts) {
+            $message = \clienttranslate('${player_name} checks ${boxSection} and gains ${rewards}');
+        } elseif (!$hasGains && $hasCosts) {
+            $message = \clienttranslate('${player_name} checks ${boxSection} and pays ${costs}');
+        } elseif ($hasGains && $hasCosts) {
+            $message = \clienttranslate(
+                '${player_name} checks ${boxSection}, pays ${costs} and gains ${rewards}',
             );
         }
+
+        $game->notify->all("boxReward", $message, $args);
     }
 
     public function undo(Game $game, int $playerId) {
