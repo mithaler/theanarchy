@@ -10,7 +10,7 @@
 
 <script lang="ts">
   import { slide } from "svelte/transition";
-  import Icon from "./Icon.svelte";
+  import Icon from "./Icon.wc.svelte";
   import BgaButton from "./BgaButton.svelte";
 
   interface Props {

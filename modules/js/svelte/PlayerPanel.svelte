@@ -3,7 +3,7 @@
   import Castle from "./Castle.svelte";
   import type { Fighter } from "./CastleWorkers.svelte";
   import DraggableIcon from "./DraggableIcon.svelte";
-  import Icon from "./Icon.svelte";
+  import Icon from "./Icon.wc.svelte";
 
   interface Props {
     player: AnarchyPlayer;

@@ -39,7 +39,7 @@
   import type { PlayerBoardProps } from "./PlayerArea.svelte";
   import DraggableIcon, { dragState } from "./DraggableIcon.svelte";
   import { getBga, type CastleDefender, type Side } from "../context.svelte";
-  import Icon from "./Icon.svelte";
+  import Icon from "./Icon.wc.svelte";
   import type { CastleMode } from "./Castle.svelte";
   import { SvelteMap } from "svelte/reactivity";
 

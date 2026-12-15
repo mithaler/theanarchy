@@ -40,6 +40,9 @@ import {
   State,
 } from "./states.svelte";
 
+// Must be imported first to be defined as a custom element
+import "./svelte/Icon.wc.svelte";
+
 interface CreateDefenderArgs extends CastleDefender {
   player_id: number;
 }

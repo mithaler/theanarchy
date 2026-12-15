@@ -1,6 +1,6 @@
 <script module lang="ts">
   import type { Fighter } from "./CastleWorkers.svelte";
-  import Icon from "./Icon.svelte";
+  import Icon from "./Icon.wc.svelte";
   export const dragState: { dragging?: Fighter; id?: number } = $state({});
 </script>
 

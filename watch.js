@@ -24,7 +24,16 @@ const ctx = await esbuild.context({
   plugins: [
     sveltePlugin({
       preprocess: sveltePreprocess(),
-      compilerOptions: { dev: true },
+      compilerOptions: (filename) => {
+        const isWebComponent = filename.endsWith(".wc.svelte");
+
+        return {
+          customElement: isWebComponent,
+          // injected into the Shadow DOM for web components, extracted to a CSS bundle for standard components
+          css: isWebComponent ? "injected" : "external",
+          dev: true,
+        };
+      },
     }),
     moveCss,
   ],

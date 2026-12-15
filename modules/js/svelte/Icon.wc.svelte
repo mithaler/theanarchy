@@ -1,3 +1,9 @@
+<svelte:options customElement="anarchy-icon" />
+
+<script module lang="ts">
+  const spriteUrl = import.meta.url.slice(0, -19) + "img/icons.webp";
+</script>
+
 <script lang="ts">
   const { name, zoom }: { name: string; zoom?: number } = $props();
 
@@ -10,7 +16,7 @@
   });
 </script>
 
-<div class={["icon", normalizedName]} style:zoom></div>
+<div class={["icon", normalizedName]} style:zoom style:--sprite="url({spriteUrl})"></div>
 
 <style lang="scss">
   .icon {
@@ -29,7 +35,7 @@
     width: var(--sprite-width, 84px);
     height: var(--sprite-height, 84px);
     transform: translate(-50%, -50%);
-    background-image: url("img/icons.webp");
+    background-image: var(--sprite);
     background-repeat: no-repeat;
     background-position: inherit;
   }
