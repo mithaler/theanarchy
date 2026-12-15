@@ -376,7 +376,7 @@ class Reward {
                 if ($subreward === null) {
                     continue;
                 }
-                self::insertIntoTree($top, $subreward, (int) $subRow['parent_reward_id']);
+                self::insertIntoTree($top, $subreward, (int) $subRow["parent_reward_id"]);
                 $idsToFind[] = $subreward->id;
             }
         }
@@ -406,7 +406,6 @@ class Reward {
                     ...$game->playerNotifArgs($playerId),
                     "boxSection" => $this->fromSection,
                     "boxId" => $this->fromId,
-                    // TODO make this pretty!
                     "rewards" => implode(" ", [...$resourceRewards, ...array_keys($this->boxes)]),
                     // we don't include resources here, the framework auto-notifies setPlayerCounter for that
                     "canUndo" => $topLevel ? $this->undoable : null,

@@ -9,10 +9,16 @@
 
   // hack to handle icons specifically from SimpleBuilding
   const normalizedName = $derived.by(() => {
-    if (["WARCRAFT", "WORSHIP", "ENTERTAINMENT"].includes(name)) {
+    // allcaps becomes lowercase
+    if (/[A-Z]+/.test(name)) {
       return name.toLowerCase();
     }
-    return name;
+
+    // split by camelCase words, rejoin as kebab-case, and toLower
+    return name
+      .split(/(?=[A-Z])/)
+      .join("-")
+      .toLowerCase();
   });
 </script>
 
@@ -22,7 +28,8 @@
   .icon {
     display: inline-block;
     position: relative;
-    width: 84px;
+    vertical-align: middle;
+    width: 78px;
     height: 84px;
     zoom: 0.3;
   }
@@ -44,26 +51,31 @@
   .serfs {
     --sprite-width: 41px;
     --sprite-height: 66px;
+    width: 41px;
     background-position: -369px -9px;
   }
   .patrons {
     --sprite-width: 68px;
     --sprite-height: 68px;
+    width: 41px;
     background-position: -10px -9px;
   }
   .soldiers {
     --sprite-width: 68px;
     --sprite-height: 68px;
+    width: 41px;
     background-position: -99px -9px;
   }
   .craftsmen {
     --sprite-width: 68px;
     --sprite-height: 68px;
+    width: 41px;
     background-position: -183px -9px;
   }
   .knights {
     --sprite-width: 68px;
     --sprite-height: 68px;
+    width: 41px;
     background-position: -267px -9px;
   }
 
@@ -240,12 +252,12 @@
     --sprite-height: 73px;
     background-position: -1499px -97px;
   }
-  .battleAxe {
+  .materials-production {
     --sprite-width: 68px;
     --sprite-height: 70px;
     background-position: -1350px -178px;
   }
-  .musterTokens {
+  .muster-tokens {
     --sprite-width: 68px;
     --sprite-height: 67px;
     background-position: -690px -174px;
@@ -287,13 +299,18 @@
     --sprite-height: 67px;
     background-position: -1277px -176px;
   }
+  .gate {
+    --sprite-width: 61px;
+    --sprite-height: 66px;
+    background-position: -1203px -177px;
+  }
   .mace {
     background-position: -1344px -168px;
   }
   .spear {
     background-position: -1428px -168px;
   }
-  .bowl {
+  .food-production {
     background-position: -1512px -168px;
   }
   .brewhouse {
