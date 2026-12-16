@@ -1,5 +1,9 @@
 <script lang="ts">
-  import { checkBox, getAvailableBoxes, type AnarchyContext } from "../context.svelte";
+  import {
+    checkBox,
+    getAvailableBoxes,
+    type AnarchyContext,
+  } from "../context.svelte";
   import PlunderTile from "./cards/PlunderTile.svelte";
   import ScenarioCard from "./cards/ScenarioCard.svelte";
   import type { Values } from "./ResourceChooser.svelte";
@@ -15,52 +19,68 @@
     multiResourceChoice(
       ["soldiers", "knights"],
       (values: Values) => {
-        const total = (values.get("soldiers") || 0) + (values.get("knights") || 0) * 2;
+        const total =
+          (values.get("soldiers") || 0) + (values.get("knights") || 0) * 2;
         return total >= scenario.castleAttackStrCost;
       },
-      (values: Values) => checkBox("CASTLE ATTACK", round, JSON.stringify(Object.fromEntries(values))),
+      (values: Values) =>
+        checkBox(
+          "CASTLE ATTACK",
+          round,
+          JSON.stringify(Object.fromEntries(values)),
+        ),
       {
-        descriptionmyturn: _("${you} must choose attackers with a total strength of ${expectedStr}"),
+        descriptionmyturn: _(
+          "${you} must choose attackers with a total strength of ${expectedStr}",
+        ),
         args: { expectedStr: scenario.castleAttackStrCost },
       },
     );
   }
 </script>
 
-<div class="main-board">
-  <div class="plunder-tiles row">
-    <PlunderTile size="big" num={ctx.data!.plunder[1]} />
-    <PlunderTile size="big" num={ctx.data!.plunder[2]} />
-    <PlunderTile size="small" num={ctx.data!.plunder[3]} />
-    <PlunderTile size="small" num={ctx.data!.plunder[4]} />
-    <PlunderTile size="small" num={ctx.data!.plunder[5]} />
-  </div>
-  <div class="tents">
-    <Tent player={players[meId]} />
-    {#each Object.values(players).filter((p) => p.id !== meId.toString()) as player (player.id)}
-      <Tent {player} />
-    {/each}
-  </div>
-  <div class="scenario-cards row">
-    {#each Object.keys(scenario.cards) as scenarioId, idx (scenarioId)}
-      {const clickable = $derived(!ctx.locked && available.includes(idx + 1))}
-      <button
-        class={["scenario-card", { clickable }]}
-        onclick={clickable ? attack : undefined}
-        disabled={!clickable}
-      >
-        <ScenarioCard
-          face={round <= idx + 1 ? "front" : "back"}
-          mode={scenario.mode}
-          num={scenarioId}
-          zoom={0.25}
-        />
-      </button>
-    {/each}
+<div class="main-board-outer">
+  <div class="main-board">
+    <div class="plunder-tiles row">
+      <PlunderTile size="big" num={ctx.data!.plunder[1]} />
+      <PlunderTile size="big" num={ctx.data!.plunder[2]} />
+      <PlunderTile size="small" num={ctx.data!.plunder[3]} />
+      <PlunderTile size="small" num={ctx.data!.plunder[4]} />
+      <PlunderTile size="small" num={ctx.data!.plunder[5]} />
+    </div>
+    <div class="tents">
+      <Tent player={players[meId]} />
+      {#each Object.values(players).filter((p) => p.id !== meId.toString()) as player (player.id)}
+        <Tent {player} />
+      {/each}
+    </div>
+    <div class="scenario-cards row">
+      {#each Object.keys(scenario.cards) as scenarioId, idx (scenarioId)}
+        {const clickable = $derived(!ctx.locked && available.includes(idx + 1))}
+        <button
+          class={["scenario-card", { clickable }]}
+          onclick={clickable ? attack : undefined}
+          disabled={!clickable}
+        >
+          <ScenarioCard
+            face={round <= idx + 1 ? "front" : "back"}
+            mode={scenario.mode}
+            num={scenarioId}
+            zoom={0.25}
+          />
+        </button>
+      {/each}
+    </div>
   </div>
 </div>
 
 <style lang="scss">
+  .main-board-outer {
+    padding: 1em 0;
+    background-color: rgba(255, 255, 255, 0.3);
+    border-radius: 10px;
+  }
+
   .main-board {
     position: relative;
     background-size: cover;
