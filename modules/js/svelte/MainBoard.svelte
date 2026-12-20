@@ -76,7 +76,7 @@
 
 <style lang="scss">
   .main-board-outer {
-    padding: 1em 0;
+    padding: 1em 0 1em 0.5em;
     background-color: rgba(255, 255, 255, 0.3);
     border-radius: 10px;
   }
@@ -88,6 +88,8 @@
     height: 218px;
     align-self: center;
     background-image: url("img/main_board.webp");
+    border-radius: 10px;
+    box-shadow: 3px 3px 3px rgba(0, 0, 0, 0.8);
   }
 
   .tents {
