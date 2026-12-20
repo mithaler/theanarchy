@@ -66,7 +66,6 @@
             face={round <= idx + 1 ? "front" : "back"}
             mode={scenario.mode}
             num={scenarioId}
-            zoom={0.25}
           />
         </button>
       {/each}
@@ -83,11 +82,12 @@
 
   .main-board {
     position: relative;
-    background-size: cover;
-    width: 786px;
-    height: 218px;
-    align-self: center;
+    max-width: 1200px;
+    width: 100%;
+    aspect-ratio: 400 / 111;
+    container-type: inline-size;
     background-image: url("img/main_board.webp");
+    background-size: cover;
     border-radius: 10px;
     box-shadow: 3px 3px 3px rgba(0, 0, 0, 0.8);
   }
@@ -96,9 +96,9 @@
     position: absolute;
     display: flex;
     flex-direction: column;
-    top: 83px;
-    left: 24px;
-    gap: 4px;
+    top: 10.5cqw;
+    left: 3cqw;
+    gap: 0.5cqw;
   }
 
   .row {
@@ -108,16 +108,16 @@
 
   .plunder-tiles {
     position: absolute;
-    left: 105.5px;
-    top: 11.5px;
-    gap: 48.2px;
+    left: 13.4cqw;
+    top: 1.45cqw;
+    gap: 5.98cqw;
   }
 
   .scenario-cards {
-    gap: 10.4px;
+    gap: 1.2cqw;
     position: relative;
-    left: 71.4px;
-    top: 54.8px;
+    left: 9cqw;
+    top: 6.9cqw;
 
     button {
       width: unset;

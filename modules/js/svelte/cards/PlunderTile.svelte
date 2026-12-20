@@ -10,58 +10,59 @@
 
 <style lang="scss">
   .plunder-tile {
-    width: 227px;
-    height: 113px;
+    width: calc(227 * var(--px));
+    height: calc(113 * var(--px));
     background-image: url("img/plunder_tiles.webp");
-    zoom: 0.255;
+    background-size: calc(687 * var(--px));
+    zoom: 0.395;
   }
 
   /* I don't think we actually need these
   .tile-back-big {
-    background-position: -1px -1px;
+    background-position: calc(-1 * var(--px)) calc(-1 * var(--px));
   }
 
   .tile-back-small {
-    background-position: -230px -1px;
+    background-position: calc(-230 * var(--px)) calc(-1 * var(--px));
   }*/
 
   .tile-small-2 {
-    background-position: -1px -116px;
+    background-position: calc(-1 * var(--px)) calc(-116 * var(--px));
   }
 
   .tile-small-3 {
-    background-position: -230px -116px;
+    background-position: calc(-230 * var(--px)) calc(-116 * var(--px));
   }
 
   .tile-small-4 {
-    background-position: -1px -231px;
+    background-position: calc(-1 * var(--px)) calc(-231 * var(--px));
   }
 
   .tile-small-5 {
-    background-position: -230px -231px;
+    background-position: calc(-230 * var(--px)) calc(-231 * var(--px));
   }
 
   .tile-small-1 {
-    background-position: -459px -1px;
+    background-position: calc(-459 * var(--px)) calc(-1 * var(--px));
   }
 
   .tile-big-1 {
-    background-position: -459px -116px;
+    background-position: calc(-459 * var(--px)) calc(-116 * var(--px));
   }
 
   .tile-big-2 {
-    background-position: -459px -231px;
+    background-position: calc(-459 * var(--px)) calc(-231 * var(--px));
   }
 
   .tile-big-5 {
-    background-position: -1px -346px;
+    background-position: calc(-1 * var(--px)) calc(-346 * var(--px));
   }
 
   .tile-big-4 {
-    background-position: -230px -346px;
+    background-position: calc(-230 * var(--px)) calc(-346 * var(--px));
   }
 
   .tile-big-3 {
-    background-position: -459px -346px;
+    background-position: calc(-459 * var(--px)) calc(-346 * var(--px));
   }
 </style>
