@@ -8,6 +8,7 @@
   import ScenarioCard from "./cards/ScenarioCard.svelte";
   import type { Values } from "./ResourceChooser.svelte";
   import { multiResourceChoice } from "./sections/utils.svelte";
+  import TableArea from "./TableArea.svelte";
   import Tent from "./Tent.svelte";
 
   const { ctx }: { ctx: AnarchyContext } = $props();
@@ -39,7 +40,7 @@
   }
 </script>
 
-<div class="main-board-outer">
+<TableArea header={_("Scenario")}>
   <div class="main-board">
     <div class="plunder-tiles row">
       <PlunderTile size="big" num={ctx.data!.plunder[1]} />
@@ -71,15 +72,9 @@
       {/each}
     </div>
   </div>
-</div>
+</TableArea>
 
 <style lang="scss">
-  .main-board-outer {
-    padding: 1em 0 1em 0.5em;
-    background-color: rgba(255, 255, 255, 0.3);
-    border-radius: 10px;
-  }
-
   .main-board {
     position: relative;
     max-width: 1200px;
