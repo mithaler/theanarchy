@@ -105,11 +105,11 @@
     position: absolute;
     left: 13.4cqw;
     top: 1.45cqw;
-    gap: 5.98cqw;
+    gap: 6.03cqw;
   }
 
   .scenario-cards {
-    gap: 1.2cqw;
+    gap: 1.25cqw;
     position: relative;
     left: 9cqw;
     top: 6.9cqw;

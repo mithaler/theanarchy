@@ -14,7 +14,7 @@
     height: calc(113 * var(--px));
     background-image: url("img/plunder_tiles.webp");
     background-size: calc(687 * var(--px));
-    zoom: 0.395;
+    zoom: 0.394;
   }
 
   /* I don't think we actually need these
