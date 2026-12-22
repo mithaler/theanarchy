@@ -13,6 +13,7 @@ import SingleResourceChooser from "../SingleResourceChooser.svelte";
 
 export interface SectionProps {
   isMe: boolean;
+  player: AnarchyPlayer;
   checkedBoxes: number[];
   availableBoxes: number[] | null;
 }
@@ -20,6 +21,7 @@ export interface SectionProps {
 export function sectionProps(isMe: boolean, player: AnarchyPlayer, section: string): SectionProps {
   return {
     isMe,
+    player,
     checkedBoxes: getCheckedBoxes(player, section),
     availableBoxes: isMe ? getAvailableBoxes(section) : null,
   };

@@ -17,7 +17,7 @@
   interface Props extends SectionProps {
     section: Tactic;
   }
-  const { section, availableBoxes, checkedBoxes, isMe }: Props = $props();
+  const { section, availableBoxes, checkedBoxes, isMe, player }: Props = $props();
 
   // does not use the doCheck passed to it by CheckBox!
   // uses the one from state instead, passed in by Tactics
@@ -37,6 +37,7 @@
   <!-- Initial checkbox, not available until activated by a client state -->
   <div class="box-wrapper box-wrapper-1">
     <Checkbox
+      playerId={player.id}
       {section}
       boxId={1}
       state={getState(1, isMe, checkedBoxes, availableBoxes)}
@@ -48,6 +49,7 @@
   {#each ids(15) as id (id)}
     <div class="box-wrapper box-wrapper-{id + 1}">
       <Checkbox
+        playerId={player.id}
         type="tactics-use"
         {section}
         boxId={id + 1}

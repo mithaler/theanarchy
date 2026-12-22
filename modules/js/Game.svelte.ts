@@ -10,7 +10,7 @@
 
 import { mount } from "svelte";
 import Table from "./svelte/Table.svelte";
-import PlayerPanel from "./svelte/PlayerPanel.svelte";
+import PlayerPanel, { playerCounters } from "./svelte/PlayerPanel.svelte";
 import type {
   AnarchyData,
   AnarchyBga,
@@ -42,6 +42,8 @@ import {
 
 // Must be imported first to be defined as a custom element
 import "./svelte/Icon.wc.svelte";
+import AnimationOverlay, { flyIcon } from "./svelte/AnimationOverlay.svelte";
+import { checkboxes } from "./svelte/Checkbox.svelte";
 
 interface CreateDefenderArgs extends CastleDefender {
   player_id: number;
@@ -99,13 +101,20 @@ export class Game {
     ctx.data = gamedatas;
     ctx.bga = this.bga;
 
+    // install animation overlay
+    document
+      .getElementById("overall-content")!
+      .insertAdjacentHTML("beforebegin", `<div id="anarchy-animation-overlay"></div>`);
+    mount(AnimationOverlay, { target: document.getElementById("anarchy-animation-overlay")! });
+
+    // set up table
     this.bga.gameArea.getElement().insertAdjacentHTML("beforeend", `<div id="svelte-app"></div>`);
     mount(Table, {
       target: document.getElementById("svelte-app")!,
       props: { ctx },
     });
 
-    // Set up player panels
+    // set up player panels
     Object.values(ctx.data!.players).forEach((player) => {
       const divId = `player-panel-${player.id}`;
       const playerId = parseInt(player.id, 10);
@@ -178,6 +187,25 @@ export class Game {
     ctx.data!.players[args.player_id]!.checkedBoxes[args.boxSection] = section;
     if (args.canUndo !== null) {
       ctx.state.canUndo = args.canUndo;
+    }
+
+    if (args.rewards) {
+      args.rewards.split(" ").forEach((reward) => {
+        const src = checkboxes.get(`${args.player_id}-${args.boxSection.toUpperCase()}-${args.boxId}`);
+        const dest = playerCounters.get(`${player.id}-${reward.toLowerCase()}`);
+        if (src && dest) {
+          flyIcon(reward, src, dest);
+        } else {
+          console.log(
+            src,
+            dest,
+            checkboxes,
+            playerCounters,
+            `${args.player_id}-${reward.toUpperCase()}-${args.boxId}`,
+            `${player.id}-${reward.toUpperCase()}`,
+          );
+        }
+      });
     }
   }
 

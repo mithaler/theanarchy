@@ -1,5 +1,7 @@
 <script module lang="ts">
+  import { SvelteMap } from "svelte/reactivity";
   import { checkBox, ctx } from "../context.svelte";
+  import type { Attachment } from "svelte/attachments";
   export type State = "checked" | "available" | "unavailable" | "unclickable";
   export function getState(
     id: number,
@@ -21,10 +23,13 @@
    * given player choices set.
    */
   export type ChoiceFunc = (choice?: string) => Promise<void>;
+
+  export const checkboxes: SvelteMap<string, Element> = new SvelteMap();
 </script>
 
 <script lang="ts">
   interface Props {
+    playerId: string;
     section: string;
     boxId: number;
     state: State;
@@ -34,7 +39,7 @@
 
     width?: string;
   }
-  const { section, boxId, state, type, click, width, restoreState }: Props = $props();
+  const { playerId, section, boxId, state, type, click, width, restoreState }: Props = $props();
 
   const onclick = $derived.by(() => {
     if (state === "available") {
@@ -56,9 +61,22 @@
   });
 
   const style = $derived(width ? `width: ${width}` : undefined);
+
+  const register: Attachment = (node: Element) => {
+    const key = `${playerId}-${section}-${boxId}`;
+    checkboxes.set(key, node);
+    return () => checkboxes.delete(key);
+  };
 </script>
 
-<button type="button" {style} class={["checkbox", state, type]} title={`${section} ${boxId}`} {onclick}>
+<button
+  type="button"
+  {@attach register}
+  {style}
+  class={["checkbox", state, type]}
+  title={`${section} ${boxId}`}
+  {onclick}
+>
   {#if state === "checked"}
     <div class="check"></div>
   {/if}
