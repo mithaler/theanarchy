@@ -396,12 +396,28 @@ class Reward {
         $hasGains = \count($this->resources) > 0 || \count($this->boxes) > 0;
         if ($hasGains) {
             $resourceRewards = [];
-            foreach ($this->resources as $resource => $count) {
-                for ($i = 0; $i < $count; $i++) {
-                    $resourceRewards[] = $resource;
+            if (\count($this->resources) > 0) {
+                foreach ($this->resources as $resource => $count) {
+                    for ($i = 0; $i < $count; $i++) {
+                        $resourceRewards[] = $resource;
+                    }
                 }
             }
-            $args["rewards"] = implode(" ", [...$resourceRewards, ...array_keys($this->boxes)]);
+
+            $boxes = [];
+            if (\count($this->boxes) > 0) {
+                foreach ($this->boxes as $box => $ids) {
+                    if (\is_array($ids)) {
+                        foreach ($ids as $_) {
+                            $boxes[] = $box;
+                        }
+                    } else {
+                        $boxes[] = $box;
+                    }
+                }
+            }
+
+            $args["rewards"] = implode(" ", [...$resourceRewards, ...$boxes]);
         }
 
         $hasCosts = \count($this->cost) > 0;
