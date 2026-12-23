@@ -7,7 +7,7 @@
   interface Props extends SectionProps {
     section: "WALL" | "TOWER";
   }
-  const { section, checkedBoxes, availableBoxes, isMe }: Props = $props();
+  const { section, checkedBoxes, availableBoxes, isMe, player }: Props = $props();
 
   function chooseSide(doCheck: ChoiceFunc) {
     const bga = getBga();
@@ -38,6 +38,7 @@
   {#each ids(length) as id (id)}
     <div class={["box-wrapper", `box-wrapper-${id}`]}>
       <Checkbox
+        playerId={player.id}
         {section}
         boxId={id}
         state={getState(id, isMe, checkedBoxes, availableBoxes)}

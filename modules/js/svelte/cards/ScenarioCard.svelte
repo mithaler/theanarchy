@@ -1,18 +1,22 @@
 <script lang="ts">
+  import type { Snippet } from "svelte";
+
   interface Props {
     face: "front" | "back";
     mode: "siege" | "classic";
     num: string;
+    children: Snippet;
   }
-  const { face, mode, num }: Props = $props();
+  const { face, mode, num, children }: Props = $props();
 </script>
 
-<div
-  class={["scenario", "card", `${mode}-${face}`, `${mode}-${face}-${num}`]}
-></div>
+<div class={["scenario", "card", `${mode}-${face}`, `${mode}-${face}-${num}`]}>
+  {@render children()}
+</div>
 
 <style lang="scss">
   .card {
+    position: relative;
     zoom: 0.385;
     width: calc(383 * var(--px));
     height: calc(610 * var(--px));

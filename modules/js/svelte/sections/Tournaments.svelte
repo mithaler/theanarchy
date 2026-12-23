@@ -1,7 +1,7 @@
 <script lang="ts">
   import Checkbox, { getState } from "../Checkbox.svelte";
   import { ids, type SectionProps } from "./utils.svelte";
-  const { isMe, checkedBoxes, availableBoxes }: SectionProps = $props();
+  const { isMe, checkedBoxes, availableBoxes, player }: SectionProps = $props();
 
   function getWidth(id: number): string {
     if ([3, 4].includes(id)) {
@@ -22,6 +22,7 @@
     {#each ids(6) as id (id)}
       <div class="box-wrapper box-wrapper-{id}">
         <Checkbox
+          playerId={player.id}
           section="TOURNAMENTS"
           boxId={id}
           state={getState(id, isMe, checkedBoxes, availableBoxes)}
@@ -35,6 +36,7 @@
       {@const id = key + 6}
       <div class="box-wrapper box-wrapper-{id}">
         <Checkbox
+          playerId={player.id}
           section="TOURNAMENTS"
           boxId={id}
           state={getState(id, isMe, checkedBoxes, availableBoxes)}

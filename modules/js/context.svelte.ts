@@ -138,6 +138,7 @@ export interface BoxRewardArgs {
   boxId: number;
   newAvailable: number[];
   canUndo: boolean | null; // null means, ignore this reward for deciding!
+  rewards: string; // multiple rewards, string-separated
 }
 
 export interface PlayerCounterArgs {

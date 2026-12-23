@@ -1,5 +1,6 @@
 <script module lang="ts">
   import { checkBox, ctx } from "../context.svelte";
+  import FlyingTokenAnchor from "./FlyingTokenAnchor.svelte";
   export type State = "checked" | "available" | "unavailable" | "unclickable";
   export function getState(
     id: number,
@@ -25,6 +26,7 @@
 
 <script lang="ts">
   interface Props {
+    playerId: string;
     section: string;
     boxId: number;
     state: State;
@@ -34,7 +36,7 @@
 
     width?: string;
   }
-  const { section, boxId, state, type, click, width, restoreState }: Props = $props();
+  const { playerId, section, boxId, state, type, click, width, restoreState }: Props = $props();
 
   const onclick = $derived.by(() => {
     if (state === "available") {
@@ -59,6 +61,7 @@
 </script>
 
 <button type="button" {style} class={["checkbox", state, type]} title={`${section} ${boxId}`} {onclick}>
+  <FlyingTokenAnchor id="{playerId}-{section}-{boxId}" type="src" />
   {#if state === "checked"}
     <div class="check"></div>
   {/if}
@@ -66,6 +69,7 @@
 
 <style lang="scss">
   .checkbox {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: center;

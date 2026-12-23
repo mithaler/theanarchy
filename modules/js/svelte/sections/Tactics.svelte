@@ -10,7 +10,7 @@
     type SectionProps,
   } from "./utils.svelte";
 
-  const { availableBoxes, checkedBoxes, isMe }: SectionProps = $props();
+  const { availableBoxes, checkedBoxes, isMe, player }: SectionProps = $props();
 
   const click = $derived((doCheck: ChoiceFunc) => {
     const bga = getBga();
@@ -54,6 +54,7 @@
   {#each ids(5) as id (id)}
     <div class="box-wrapper box-wrapper-{id}">
       <Checkbox
+        playerId={player.id}
         section="TACTICS"
         boxId={id}
         state={getState(id, isMe, checkedBoxes, availableBoxes)}

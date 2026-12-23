@@ -22,6 +22,7 @@
 {#snippet unclickableRow(section: UnclickableType, type: "production" | "points")}
   <UnclickableRow
     {type}
+    {player}
     section={section as UnclickableType}
     checkedBoxes={getCheckedBoxes(player, section)}
   />
