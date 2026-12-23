@@ -1,15 +1,10 @@
-<script module lang="ts">
-  import { SvelteMap } from "svelte/reactivity";
-  export const playerCounters: SvelteMap<string, Element> = new SvelteMap();
-</script>
-
 <script lang="ts">
   import { ctx, type AnarchyPlayer, type PlayerKey } from "../context.svelte";
   import Castle from "./Castle.svelte";
   import type { Fighter } from "./CastleWorkers.svelte";
   import DraggableIcon from "./DraggableIcon.svelte";
+  import FlyingTokenAnchor from "./FlyingTokenAnchor.svelte";
   import Icon from "./Icon.wc.svelte";
-  import type { Attachment } from "svelte/attachments";
 
   interface Props {
     player: AnarchyPlayer;
@@ -17,24 +12,19 @@
   }
 
   let { player, isMe }: Props = $props();
-
-  function registerCounter(field: string): Attachment {
-    return (elem: Element) => {
-      const key = `${player.id}-${field}`;
-      playerCounters.set(key, elem);
-      return () => playerCounters.delete(key);
-    };
-  }
 </script>
 
 {#snippet counter(field: string, draggable: boolean = false)}
-  <div class={{ counter: true }} {@attach registerCounter(field)}>
+  <div class={{ counter: true }}>
     <div>{player[field as PlayerKey]}</div>
-    {#if draggable}
-      <DraggableIcon name={field as Fighter} />
-    {:else}
-      <Icon name={field} />
-    {/if}
+    <span class="counter-token-target">
+      <FlyingTokenAnchor id="{player.id}-{field}" type="dest" />
+      {#if draggable}
+        <DraggableIcon name={field as Fighter} />
+      {:else}
+        <Icon name={field} />
+      {/if}
+    </span>
   </div>
 {/snippet}
 
@@ -85,5 +75,12 @@
     display: flex;
     flex-direction: row;
     align-items: center;
+  }
+
+  .counter-token-target {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
   }
 </style>

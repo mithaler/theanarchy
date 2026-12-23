@@ -1,7 +1,6 @@
 <script module lang="ts">
-  import { SvelteMap } from "svelte/reactivity";
   import { checkBox, ctx } from "../context.svelte";
-  import type { Attachment } from "svelte/attachments";
+  import FlyingTokenAnchor from "./FlyingTokenAnchor.svelte";
   export type State = "checked" | "available" | "unavailable" | "unclickable";
   export function getState(
     id: number,
@@ -23,8 +22,6 @@
    * given player choices set.
    */
   export type ChoiceFunc = (choice?: string) => Promise<void>;
-
-  export const checkboxes: SvelteMap<string, Element> = new SvelteMap();
 </script>
 
 <script lang="ts">
@@ -61,22 +58,10 @@
   });
 
   const style = $derived(width ? `width: ${width}` : undefined);
-
-  const register: Attachment = (node: Element) => {
-    const key = `${playerId}-${section}-${boxId}`;
-    checkboxes.set(key, node);
-    return () => checkboxes.delete(key);
-  };
 </script>
 
-<button
-  type="button"
-  {@attach register}
-  {style}
-  class={["checkbox", state, type]}
-  title={`${section} ${boxId}`}
-  {onclick}
->
+<button type="button" {style} class={["checkbox", state, type]} title={`${section} ${boxId}`} {onclick}>
+  <FlyingTokenAnchor id="{playerId}-{section}-{boxId}" type="src" />
   {#if state === "checked"}
     <div class="check"></div>
   {/if}
@@ -84,6 +69,7 @@
 
 <style lang="scss">
   .checkbox {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
