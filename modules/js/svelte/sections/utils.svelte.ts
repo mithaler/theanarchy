@@ -124,7 +124,7 @@ export async function multiResourceChoice(
   };
   chooser = mount(ResourceChooser, {
     target: addition,
-    props: { resourceTypes, isMaxed, confirm },
+    props: { resourceTypes, isMaxed, confirm, player: bga.players.getCurrentPlayer() as AnarchyPlayer },
   });
   addCancelButton(bga, restoreState);
 }

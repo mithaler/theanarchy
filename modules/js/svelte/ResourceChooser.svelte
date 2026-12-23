@@ -17,8 +17,9 @@
     resourceTypes: Resource[];
     isMaxed: (values: Values) => boolean;
     confirm: (values: Values) => Promise<void>;
+    player: AnarchyPlayer;
   }
-  const { resourceTypes, isMaxed, confirm }: Props = $props();
+  const { resourceTypes, isMaxed, confirm, player }: Props = $props();
   const values: Values = new SvelteMap<Resource, number>();
   const maxed = $derived(isMaxed(values));
 </script>
@@ -43,7 +44,11 @@
           </svg>
         </BgaButton>
         <Icon name={resource} />: {value}
-        <BgaButton color="blue" disabled={maxed} onclick={() => values.set(resource, value + 1)}>
+        <BgaButton
+          color="blue"
+          disabled={maxed || (values.get(resource) || 0) >= player[resource]}
+          onclick={() => values.set(resource, value + 1)}
+        >
           <svg
             width="1em"
             height="1em"
