@@ -12,14 +12,16 @@
   import { slide } from "svelte/transition";
   import Icon from "./Icon.wc.svelte";
   import BgaButton from "./BgaButton.svelte";
+  import type { Snippet } from "svelte";
 
   interface Props {
     resourceTypes: Resource[];
     isMaxed: (values: Values) => boolean;
-    confirm: (values: Values) => Promise<void>;
+    confirm: (values: Values, addlChoice?: string) => Promise<void>;
     player: AnarchyPlayer;
+    confirmComponent?: (values: Values, confirm: (values: Values) => Promise<void>) => Snippet;
   }
-  const { resourceTypes, isMaxed, confirm, player }: Props = $props();
+  const { resourceTypes, isMaxed, confirm, player, confirmComponent }: Props = $props();
   const values: Values = new SvelteMap<Resource, number>();
   const maxed = $derived(isMaxed(values));
 </script>
@@ -66,11 +68,15 @@
       </div>
     {/each}
   </div>
-  <div class="confirm">
-    <BgaButton color="blue" disabled={!maxed} onclick={() => confirm(values)}>
-      {_("Confirm")}
-    </BgaButton>
-  </div>
+  {#if confirmComponent}
+    {@render confirmComponent(values, confirm)()}
+  {:else}
+    <div class="confirm">
+      <BgaButton color="blue" disabled={!maxed} onclick={() => confirm(values)}>
+        {_("Confirm")}
+      </BgaButton>
+    </div>
+  {/if}
 </div>
 
 <style lang="scss">
