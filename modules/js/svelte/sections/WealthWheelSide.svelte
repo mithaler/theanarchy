@@ -64,6 +64,7 @@
     &.guildsmen-6 {
       top: 128.4px;
       left: 46px;
+      z-index: 2; // this one overlaps with siegecraft a bit
     }
 
     &.guildsmen-7 {
