@@ -159,6 +159,11 @@ class Reward {
         return new Reward($fromSection, $fromId, [], [], $cost, $undoable);
     }
 
+    // Increases this reward's resources by the value.
+    public function addResource(Resource $resource, int $value = 1) {
+        $this->resources[$resource->value] = ($this->resources[$resource->value] ?? 0) + $value;
+    }
+
     /**
      * Gives the player the reward (if there is one), and notifies the frontend.
      * Must be called AFTER boxes are written to checked_box, or the reward won't be
