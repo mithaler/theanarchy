@@ -134,7 +134,7 @@ class Lammas extends BoxType {
             if (count($cards) > 0) {
                 $game->gamestate->nextPrivateState($playerId, "lammas");
             }
-            $reward = Reward::none(NAME, $boxId, undoable: false);
+            $reward = Reward::none(LAMMAS_NAME, $boxId, undoable: false);
             return $this->checkAndPay($game, $playerId, $boxId, true, [Resource::SERFS], $reward);
 
             // filling in a flag
