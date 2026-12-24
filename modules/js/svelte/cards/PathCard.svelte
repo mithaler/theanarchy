@@ -139,33 +139,39 @@
   interface Props {
     id: string;
     onclick?: (id: string) => void;
-    zoom?: number;
+    scale?: number;
   }
-  const { id, onclick, zoom }: Props = $props();
+  const { id, onclick, scale }: Props = $props();
   const card = $derived(PATH_CARDS[id]);
 
   // svelte-ignore non_reactive_update
-  let buttonElement: HTMLButtonElement;
+  let cardFrameElement: HTMLDivElement;
 </script>
 
-<Tooltip html={`<div style="zoom:2">${buttonElement.outerHTML}</div>`}>
-  <button
-    class={["goal", `goal-${id}`, onclick && "clickable"]}
-    onclick={onclick ? () => onclick(id) : undefined}
-    style:zoom
-    bind:this={buttonElement}
-  >
-    <div class="name blackletter">{card?.name ?? id}</div>
-    <div class="description game-text">{card?.description ?? ""}</div>
-    <div class="conditions">
-      <div class="condition-1 game-text">{card.conditions[0]} = 1VP</div>
-      <div class="condition-2 game-text">{card.conditions[1]} = 2VP</div>
-      <div class="condition-3 game-text">{card.conditions[2]} = 3VP</div>
-    </div>
-  </button>
+<Tooltip html={`<div style="zoom:2">${cardFrameElement.outerHTML}</div>`}>
+  <div class="goal-frame" style:--card-scale={scale ?? 0.4} bind:this={cardFrameElement}>
+    <button
+      class={["goal", `goal-${id}`, onclick && "clickable"]}
+      onclick={onclick ? () => onclick(id) : undefined}
+      style:--card-scale={scale ?? 0.4}
+    >
+      <div class="name blackletter">{card?.name ?? id}</div>
+      <div class="description game-text">{card?.description ?? ""}</div>
+      <div class="conditions">
+        <div class="condition-1 game-text">{card.conditions[0]} = 1VP</div>
+        <div class="condition-2 game-text">{card.conditions[1]} = 2VP</div>
+        <div class="condition-3 game-text">{card.conditions[2]} = 3VP</div>
+      </div>
+    </button>
+  </div>
 </Tooltip>
 
 <style lang="scss">
+  .goal-frame {
+    width: calc(383px * var(--card-scale));
+    height: calc(610px * var(--card-scale));
+  }
+
   .goal {
     background-image: url("img/goal_cards.webp");
     background-repeat: no-repeat;
@@ -174,7 +180,8 @@
     height: 610px;
     border-radius: 12px;
     box-shadow: 3px 3px 3px #000000a0;
-    zoom: 0.4;
+    transform: scale(var(--card-scale));
+    transform-origin: top left;
   }
 
   .name {

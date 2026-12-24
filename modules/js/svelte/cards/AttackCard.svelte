@@ -2,30 +2,39 @@
   interface Props {
     id: number;
     face: "front" | "back";
-    zoom?: number;
+    scale?: number;
   }
-  const { id, face, zoom }: Props = $props();
+  const { id, face, scale }: Props = $props();
 
   // svelte-ignore state_referenced_locally
   const startedOnBack = face === "back";
   const showFront = $derived(face === "front");
 </script>
 
-<div class="flipper">
-  {#if startedOnBack}
-    <div class={["card", "two-sided", { "show-front": showFront }]} style:zoom>
-      <div class={["card-face", "attack", `attack-${id}`]}></div>
-      <div class={["card-face", "back-face", "attack-back", `attack-back-${id}`]}></div>
-    </div>
-  {:else}
-    <div class={["card", "attack", `attack-${id}`]} style:zoom></div>
-  {/if}
+<div class="card-frame" style:--card-scale={scale ?? 1}>
+  <div class="flipper">
+    {#if startedOnBack}
+      <div class={["card", "two-sided", { "show-front": showFront }]}>
+        <div class={["card-face", "attack", `attack-${id}`]}></div>
+        <div class={["card-face", "back-face", "attack-back", `attack-back-${id}`]}></div>
+      </div>
+    {:else}
+      <div class={["card", "attack", `attack-${id}`]}></div>
+    {/if}
+  </div>
 </div>
 
 <style lang="scss">
+  .card-frame {
+    width: calc(305px * var(--card-scale));
+    height: calc(475px * var(--card-scale));
+  }
+
   .flipper {
     display: inline-block;
     perspective: 1000px;
+    transform: scale(var(--card-scale));
+    transform-origin: top left;
   }
 
   .card {

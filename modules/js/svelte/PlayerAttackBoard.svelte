@@ -26,7 +26,9 @@
         disabled={!clickable}
         onclick={state.attackCardFunc ? () => state.attackCardFunc!(player.id, idx + 1) : undefined}
       >
-        <AttackCard id={card.id} face={card.face} zoom={0.35} />
+        <div class="card-visual">
+          <AttackCard id={card.id} face={card.face} scale={0.35} />
+        </div>
       </button>
     {/each}
   </div>
@@ -34,7 +36,7 @@
   <div class="path-cards">
     {#each player.pathCards as pathCard (pathCard)}
       <div class="path-card-wrapper">
-        <PathCard id={pathCard} zoom={0.35} />
+        <PathCard id={pathCard} scale={0.35} />
       </div>
     {/each}
   </div>
@@ -54,9 +56,20 @@
     margin-left: 3.18cqw;
 
     .card-wrapper {
-      zoom: calc(100cqw / 786px);
+      position: relative;
+      display: block;
+      padding: 0;
+      width: 13.58cqw;
+      height: 21.15cqw;
       margin-right: 2.38cqw;
-      width: unset;
+    }
+
+    .card-visual {
+      position: absolute;
+      top: 0;
+      left: 0;
+      transform: scale(calc(100cqw / 786px));
+      transform-origin: top left;
     }
   }
 
@@ -80,8 +93,14 @@
   }
 
   .path-card-wrapper {
-    zoom: calc(100cqw / 786px);
+    width: 17.06cqw;
+    height: 27.16cqw;
     margin-right: 2.54cqw;
+
+    :global(.goal-frame) {
+      transform: scale(calc(100cqw / 786px));
+      transform-origin: top left;
+    }
   }
 
   .clickable {
