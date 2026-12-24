@@ -42,6 +42,7 @@ import {
 
 // Must be imported first to be defined as a custom element
 import "./svelte/Icon.wc.svelte";
+import { flyToken } from "./svelte/FlyingTokenAnchor.svelte";
 
 interface CreateDefenderArgs extends CastleDefender {
   player_id: number;
@@ -99,13 +100,14 @@ export class Game {
     ctx.data = gamedatas;
     ctx.bga = this.bga;
 
+    // set up table
     this.bga.gameArea.getElement().insertAdjacentHTML("beforeend", `<div id="svelte-app"></div>`);
     mount(Table, {
       target: document.getElementById("svelte-app")!,
       props: { ctx },
     });
 
-    // Set up player panels
+    // set up player panels
     Object.values(ctx.data!.players).forEach((player) => {
       const divId = `player-panel-${player.id}`;
       const playerId = parseInt(player.id, 10);
@@ -178,6 +180,18 @@ export class Game {
     ctx.data!.players[args.player_id]!.checkedBoxes[args.boxSection] = section;
     if (args.canUndo !== null) {
       ctx.state.canUndo = args.canUndo;
+    }
+
+    if (args.rewards) {
+      for (const reward of args.rewards.split(" ")) {
+        flyToken(
+          reward,
+          `${args.player_id}-${args.boxSection.toUpperCase()}-${args.boxId}`,
+          `${player.id}-${reward.toLowerCase()}`,
+        );
+        // place multiple tokens separately so they don't stack up
+        await new Promise((r) => setTimeout(r, 400));
+      }
     }
   }
 

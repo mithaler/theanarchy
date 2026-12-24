@@ -129,7 +129,18 @@ class Brewhouse extends BoxType {
 
         // we're coming from Entertainment; draw cards and enter Brewhouse state
         if ($boxId == null) {
-            $game->drawDomainCards($playerId, 2, true);
+            if (
+                $this->highestCheckedBox(
+                    $playerId,
+                    $game->allCheckedBoxes($playerId, "ENTERTAINMENT"),
+                    ignoreAbove: 9,
+                    section: "ENTERTAINMENT",
+                ) === 8
+            ) {
+                $game->drawDomainCards($playerId, 4, true);
+            } else {
+                $game->drawDomainCards($playerId, 2, true);
+            }
             if ($game->gamestate->getCurrentStateId($playerId) != StateConstants::BREWHOUSE) {
                 $game->gamestate->nextPrivateState($playerId, "brewhouse");
             }

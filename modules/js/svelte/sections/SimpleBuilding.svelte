@@ -5,7 +5,7 @@
   interface Props extends SectionProps {
     section: "KEEP" | "MINT" | "STABLES";
   }
-  const { section, checkedBoxes, availableBoxes, isMe }: Props = $props();
+  const { section, player, checkedBoxes, availableBoxes, isMe }: Props = $props();
 
   const length = $derived({ KEEP: 12, MINT: 9, STABLES: 8 }[section]);
 
@@ -60,6 +60,7 @@
   {#each ids(length) as id (id)}
     <div class={["box-wrapper", `box-wrapper-${id}`, build(id)]}>
       <Checkbox
+        playerId={player.id}
         {section}
         boxId={id}
         state={getState(id, isMe, checkedBoxes, availableBoxes)}

@@ -3,6 +3,7 @@
   import Castle from "./Castle.svelte";
   import type { Fighter } from "./CastleWorkers.svelte";
   import DraggableIcon from "./DraggableIcon.svelte";
+  import FlyingTokenAnchor from "./FlyingTokenAnchor.svelte";
   import Icon from "./Icon.wc.svelte";
 
   interface Props {
@@ -16,11 +17,14 @@
 {#snippet counter(field: string, draggable: boolean = false)}
   <div class={{ counter: true }}>
     <div>{player[field as PlayerKey]}</div>
-    {#if draggable}
-      <DraggableIcon name={field as Fighter} />
-    {:else}
-      <Icon name={field} />
-    {/if}
+    <span class="counter-token-target">
+      <FlyingTokenAnchor id="{player.id}-{field}" />
+      {#if draggable}
+        <DraggableIcon name={field as Fighter} />
+      {:else}
+        <Icon name={field} />
+      {/if}
+    </span>
   </div>
 {/snippet}
 
@@ -71,5 +75,12 @@
     display: flex;
     flex-direction: row;
     align-items: center;
+  }
+
+  .counter-token-target {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
   }
 </style>

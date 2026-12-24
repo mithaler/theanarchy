@@ -10,7 +10,7 @@
     type SectionProps,
   } from "./utils.svelte";
 
-  const { isMe, availableBoxes, checkedBoxes }: SectionProps = $props();
+  const { isMe, player, availableBoxes, checkedBoxes }: SectionProps = $props();
 
   function knowledgeClick(doCheck: ChoiceFunc) {
     const bga = getBga();
@@ -33,6 +33,7 @@
   {#each ids(6) as id (id)}
     <div class="box-wrapper box-wrapper-{id}">
       <Checkbox
+        playerId={player.id}
         section="SPIES"
         boxId={id}
         state={getState(id, isMe, checkedBoxes, availableBoxes)}
@@ -48,6 +49,7 @@
     <div class="box-wrapper box-wrapper-{id}">
       <!-- TODO: onclick to choose the card target! -->
       <Checkbox
+        playerId={player.id}
         section="SPIES"
         boxId={id}
         state={getState(id, isMe, checkedBoxes, availableBoxes)}

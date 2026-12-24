@@ -1,15 +1,14 @@
 <script lang="ts">
-  import {
-    checkBox,
-    getAvailableBoxes,
-    type AnarchyContext,
-  } from "../context.svelte";
+  import { createRawSnippet, mount, unmount } from "svelte";
+  import { checkBox, getAvailableBoxes, type AnarchyContext } from "../context.svelte";
+  import OverwhelmReward from "./OverwhelmReward.svelte";
   import PlunderTile from "./cards/PlunderTile.svelte";
   import ScenarioCard from "./cards/ScenarioCard.svelte";
   import type { Values } from "./ResourceChooser.svelte";
   import { multiResourceChoice } from "./sections/utils.svelte";
   import TableArea from "./TableArea.svelte";
   import Tent from "./Tent.svelte";
+  import FlyingTokenAnchor from "./FlyingTokenAnchor.svelte";
 
   const { ctx }: { ctx: AnarchyContext } = $props();
   const { round, scenario, players } = $derived(ctx.data!);
@@ -20,21 +19,34 @@
     multiResourceChoice(
       ["soldiers", "knights"],
       (values: Values) => {
-        const total =
-          (values.get("soldiers") || 0) + (values.get("knights") || 0) * 2;
-        return total >= scenario.castleAttackStrCost;
+        const total = (values.get("soldiers") || 0) + (values.get("knights") || 0) * 2;
+        return total >= scenario.castleAttackStrCost + 4;
       },
-      (values: Values) =>
+      (values: Values, addlChoice?: string) =>
         checkBox(
           "CASTLE ATTACK",
           round,
-          JSON.stringify(Object.fromEntries(values)),
+          JSON.stringify({ ...Object.fromEntries(values), overwhelmReward: addlChoice }),
         ),
       {
         descriptionmyturn: _(
-          "${you} must choose attackers with a total strength of ${expectedStr}",
+          "${you} must choose attackers with a total strength of ${expectedStr}, plus more if you wish to overwhelm",
         ),
         args: { expectedStr: scenario.castleAttackStrCost },
+      },
+      (values: Values, confirm: (values: Values, addlChoice?: string) => Promise<void>) => {
+        return createRawSnippet(() => {
+          return {
+            render: () => `<div style="display: contents"></div>`,
+            setup: (target: Element) => {
+              const instance = mount(OverwhelmReward, {
+                target,
+                props: { values, expectedStr: scenario.castleAttackStrCost, confirm },
+              });
+              return () => unmount(instance);
+            },
+          };
+        });
       },
     );
   }
@@ -63,11 +75,9 @@
           onclick={clickable ? attack : undefined}
           disabled={!clickable}
         >
-          <ScenarioCard
-            face={round <= idx + 1 ? "front" : "back"}
-            mode={scenario.mode}
-            num={scenarioId}
-          />
+          <ScenarioCard face={round <= idx + 1 ? "front" : "back"} mode={scenario.mode} num={scenarioId}>
+            <FlyingTokenAnchor id="{meId}-CASTLE ATTACK-{idx}" />
+          </ScenarioCard>
         </button>
       {/each}
     </div>

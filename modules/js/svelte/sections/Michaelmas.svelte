@@ -10,7 +10,7 @@
     setCheckBoxesClientState,
     type SectionProps,
   } from "./utils.svelte";
-  const { isMe, checkedBoxes, availableBoxes }: SectionProps = $props();
+  const { isMe, player, checkedBoxes, availableBoxes }: SectionProps = $props();
   const choiceCounts: number[] = [1, 1, 3, 3, 2, 1, 1, 2, 3];
 
   const advanceToResourceChoice = $derived(async (boxId: number, num: string, doCheck: ChoiceFunc) => {
@@ -79,6 +79,7 @@
 {#snippet box(id: number, includeClick: boolean = true, width?: string)}
   <div class="box-wrapper box-wrapper-{id}">
     <Checkbox
+      playerId={player.id}
       section="MICHAELMAS"
       boxId={id}
       state={getState(id, isMe, checkedBoxes, availableBoxes)}

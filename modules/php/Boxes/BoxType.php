@@ -159,6 +159,11 @@ class Reward {
         return new Reward($fromSection, $fromId, [], [], $cost, $undoable);
     }
 
+    // Increases this reward's resources by the value.
+    public function addResource(Resource $resource, int $value = 1) {
+        $this->resources[$resource->value] = ($this->resources[$resource->value] ?? 0) + $value;
+    }
+
     /**
      * Gives the player the reward (if there is one), and notifies the frontend.
      * Must be called AFTER boxes are written to checked_box, or the reward won't be
@@ -396,12 +401,28 @@ class Reward {
         $hasGains = \count($this->resources) > 0 || \count($this->boxes) > 0;
         if ($hasGains) {
             $resourceRewards = [];
-            foreach ($this->resources as $resource => $count) {
-                for ($i = 0; $i < $count; $i++) {
-                    $resourceRewards[] = $resource;
+            if (\count($this->resources) > 0) {
+                foreach ($this->resources as $resource => $count) {
+                    for ($i = 0; $i < $count; $i++) {
+                        $resourceRewards[] = $resource;
+                    }
                 }
             }
-            $args["rewards"] = implode(" ", [...$resourceRewards, ...array_keys($this->boxes)]);
+
+            $boxes = [];
+            if (\count($this->boxes) > 0) {
+                foreach ($this->boxes as $box => $ids) {
+                    if (\is_array($ids)) {
+                        foreach ($ids as $_) {
+                            $boxes[] = $box;
+                        }
+                    } else {
+                        $boxes[] = $box;
+                    }
+                }
+            }
+
+            $args["rewards"] = implode(" ", [...$resourceRewards, ...$boxes]);
         }
 
         $hasCosts = \count($this->cost) > 0;

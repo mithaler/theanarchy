@@ -11,7 +11,7 @@
     length: number;
     type: BasicRowType;
   }
-  const { section, length, isMe, type, checkedBoxes, availableBoxes }: Props = $props();
+  const { player, section, length, isMe, type, checkedBoxes, availableBoxes }: Props = $props();
 
   function getWidth(id: number) {
     if (type === "resource") {
@@ -49,6 +49,7 @@
   {#each ids(length) as id (id)}
     <div class="box-wrapper box-wrapper-{id}">
       <Checkbox
+        playerId={player.id}
         {type}
         {section}
         boxId={id}

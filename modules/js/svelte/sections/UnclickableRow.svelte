@@ -21,6 +21,8 @@
 </script>
 
 <script lang="ts">
+  import type { AnarchyPlayer } from "../../context.svelte";
+
   import Checkbox from "../Checkbox.svelte";
   import { ids } from "./utils.svelte";
 
@@ -28,14 +30,21 @@
     type: "production" | "points";
     section: UnclickableType;
     checkedBoxes: number[];
+    player: AnarchyPlayer;
   }
-  const { section, type, checkedBoxes }: Props = $props();
+  const { section, type, checkedBoxes, player }: Props = $props();
 </script>
 
 <div class={["unclickable-row", type]}>
   {#each ids(UNCLICKABLE_ROWS[section]) as id (id)}
     <div class="box-wrapper">
-      <Checkbox {type} {section} boxId={id} state={checkedBoxes.includes(id) ? "checked" : "unclickable"} />
+      <Checkbox
+        playerId={player.id}
+        {type}
+        {section}
+        boxId={id}
+        state={checkedBoxes.includes(id) ? "checked" : "unclickable"}
+      />
     </div>
   {/each}
 </div>

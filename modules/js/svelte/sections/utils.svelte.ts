@@ -1,4 +1,4 @@
-import { mount, unmount } from "svelte";
+import { mount, unmount, type Snippet } from "svelte";
 import {
   ctx,
   getAvailableBoxes,
@@ -13,6 +13,7 @@ import SingleResourceChooser from "../SingleResourceChooser.svelte";
 
 export interface SectionProps {
   isMe: boolean;
+  player: AnarchyPlayer;
   checkedBoxes: number[];
   availableBoxes: number[] | null;
 }
@@ -20,6 +21,7 @@ export interface SectionProps {
 export function sectionProps(isMe: boolean, player: AnarchyPlayer, section: string): SectionProps {
   return {
     isMe,
+    player,
     checkedBoxes: getCheckedBoxes(player, section),
     availableBoxes: isMe ? getAvailableBoxes(section) : null,
   };
@@ -99,12 +101,12 @@ export function basicChoice(question: string, resourceTypes: string[], finish: (
   addCancelButton(bga, restoreState);
 }
 
-// TODO: Refactor this as a component on the page
 export async function multiResourceChoice(
   resourceTypes: Resource[],
   isMaxed: (values: Values) => boolean,
-  finish: (values: Values) => Promise<void>,
+  finish: (values: Values, addlChoice?: string) => Promise<void>,
   stateDesc: object,
+  confirmComponent?: (values: Values, confirm: (values: Values) => Promise<void>) => Snippet,
 ) {
   const bga = getBga();
   setCheckBoxesClientState("multiResourceChoice", stateDesc);
@@ -118,13 +120,19 @@ export async function multiResourceChoice(
   }
 
   // wrap with state restoration
-  const confirm = async (values: Values) => {
+  const confirm = async (values: Values, addlChoice?: string) => {
     await restoreState();
-    await finish(values);
+    await finish(values, addlChoice);
   };
   chooser = mount(ResourceChooser, {
     target: addition,
-    props: { resourceTypes, isMaxed, confirm },
+    props: {
+      resourceTypes,
+      isMaxed,
+      confirm,
+      player: bga.players.getCurrentPlayer() as AnarchyPlayer,
+      confirmComponent,
+    },
   });
   addCancelButton(bga, restoreState);
 }

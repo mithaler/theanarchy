@@ -9,7 +9,7 @@
   interface Props extends SectionProps {
     section: SiegecraftSection;
   }
-  const { section, isMe, checkedBoxes, availableBoxes }: Props = $props();
+  const { section, isMe, player, checkedBoxes, availableBoxes }: Props = $props();
   const length = $derived(section === "SIEGECRAFT" ? 10 : 8);
   const className = $derived(section.toLowerCase().replace("_", "-"));
 
@@ -25,6 +25,7 @@
   {#each ids(length) as id (id)}
     <div class={`${className}-${id}`}>
       <Checkbox
+        playerId={player.id}
         {section}
         boxId={id}
         state={getState(id, isMe, checkedBoxes, availableBoxes)}

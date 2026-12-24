@@ -9,7 +9,7 @@
   interface Props extends SectionProps {
     section: WealthWheelSideSection;
   }
-  const { section, isMe, checkedBoxes, availableBoxes }: Props = $props();
+  const { section, isMe, player, checkedBoxes, availableBoxes }: Props = $props();
   const sectionLower = $derived(section.toLowerCase());
 </script>
 
@@ -17,6 +17,7 @@
   {#each ids(11) as id (id)}
     <div class="{sectionLower}-box {sectionLower}-{id}">
       <Checkbox
+        playerId={player.id}
         type={sectionLower}
         {section}
         boxId={id}
@@ -64,6 +65,7 @@
     &.guildsmen-6 {
       top: 128.4px;
       left: 46px;
+      z-index: 2; // this one overlaps with siegecraft a bit
     }
 
     &.guildsmen-7 {

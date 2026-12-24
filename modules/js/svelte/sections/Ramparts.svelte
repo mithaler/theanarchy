@@ -2,13 +2,14 @@
   import Checkbox, { getState } from "../Checkbox.svelte";
   import { ids, type SectionProps } from "./utils.svelte";
 
-  const { isMe, availableBoxes, checkedBoxes }: SectionProps = $props();
+  const { isMe, player, availableBoxes, checkedBoxes }: SectionProps = $props();
 </script>
 
 <div class="ramparts">
   {#each ids(6) as id (id)}
     <div class="box-wrapper box-wrapper-{id}">
       <Checkbox
+        playerId={player.id}
         section="RAMPARTS"
         boxId={id}
         state={getState(id, isMe, checkedBoxes, availableBoxes)}

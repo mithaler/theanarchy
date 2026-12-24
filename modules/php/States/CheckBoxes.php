@@ -85,7 +85,11 @@ class CheckBoxes extends GameState {
         // notify rewards
         $reward = SECTIONS[$section]->check($this->game, $currentPlayerId, $boxId, true, $choice);
         $reward->grant($this->game, $currentPlayerId);
-        $this->notifNewAvailable($currentPlayerId);
+
+        // do not do this if the player's state changed, private states do this themselves
+        if ($this->game->gamestate->getCurrentState($currentPlayerId)->name === "CheckBoxes") {
+            $this->notifNewAvailable($currentPlayerId);
+        }
     }
 
     #[PossibleAction]

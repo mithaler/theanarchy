@@ -14,8 +14,12 @@ use BGA\Games\theanarchy\PlunderTile;
 use BGA\Games\theanarchy\ScenarioCard;
 use BGA\Games\theanarchy\SiegeRequirement;
 
-class WorkerChoice {
-    public function __construct(public int $soldiers = 0, public int $knights = 0) {}
+class CastleAttackChoice {
+    public function __construct(
+        public int $soldiers = 0,
+        public int $knights = 0,
+        public ?string $overwhelmReward = null,
+    ) {}
 
     function totalStr(): int {
         return $this->soldiers + $this->knights * 2;
@@ -78,7 +82,7 @@ class CastleAttack extends BoxType {
      * @param int $playerId
      */
     private function hasStrength(array $scenario, int $playerPos, Game $game, int $round, int $playerId) {
-        $workers = new WorkerChoice(
+        $workers = new CastleAttackChoice(
             $game->resources(Resource::SOLDIERS)->get($playerId),
             $game->resources(Resource::KNIGHTS)->get($playerId),
         );
@@ -166,22 +170,29 @@ class CastleAttack extends BoxType {
         return [];
     }
 
-    private function reward(Game $game, int $round, int $boxId, array $cost): Reward {
+    private function reward(
+        Game $game,
+        int $round,
+        int $boxId,
+        array $resourceCost,
+        int $strCost,
+        CastleAttackChoice $choice,
+    ): Reward {
         // base reward by ID
         $reward = match ($round) {
-            1 => Reward::boxes($this->name, $boxId, ["BRAVERY" => [null, null]], $cost),
-            2 => Reward::boxes($this->name, $boxId, ["BRAVERY" => [null, null, null]], $cost),
+            1 => Reward::boxes($this->name, $boxId, ["BRAVERY" => [null, null]], $resourceCost),
+            2 => Reward::boxes($this->name, $boxId, ["BRAVERY" => [null, null, null]], $resourceCost),
             3 => Reward::boxes(
                 $this->name,
                 $boxId,
                 ["BRAVERY" => [null, null, null], "MIGHT" => [null]],
-                $cost,
+                $resourceCost,
             ),
             4 => Reward::boxes(
                 $this->name,
                 $boxId,
                 ["BRAVERY" => [null, null, null, null], "MIGHT" => [null]],
-                $cost,
+                $resourceCost,
             ),
             5 => Reward::boxes(
                 $this->name,
@@ -190,7 +201,7 @@ class CastleAttack extends BoxType {
                     "BRAVERY" => [null, null, null, null],
                     "MIGHT" => [null, null],
                 ],
-                $cost,
+                $resourceCost,
             ),
         };
 
@@ -198,6 +209,30 @@ class CastleAttack extends BoxType {
         $plunderId = $game->globals->get("plunder_$round");
         $plunder = PlunderTile::byRoundId($round, $plunderId);
         $reward->resources = [...$reward->resources, ...$plunder->resources];
+
+        // add overwhelm reward
+        $overwhelmStr = $choice->totalStr() - $strCost;
+        $overwhelmReward = $choice->overwhelmReward;
+        if ($overwhelmStr === 2) {
+            $reward->addResource(Resource::FOOD);
+        } elseif ($overwhelmStr === 3) {
+            if (!$overwhelmReward || ($overwhelmReward !== "materials" && $overwhelmReward !== "silver")) {
+                throw new UserException("Invalid overwhelm reward");
+            }
+            $reward->addResource(Resource::from($overwhelmReward));
+        } elseif ($overwhelmStr === 4) {
+            if ($overwhelmReward === "patrons" || $overwhelmReward === "craftsmen") {
+                $reward->addResource(Resource::from($overwhelmReward));
+            } elseif ($overwhelmReward === "BRAVERY") {
+                $reward->boxes["BRAVERY"][] = null;
+            } else {
+                throw new UserException("Invalid overwhelm reward");
+            }
+        } elseif ($overwhelmStr > 4) {
+            // you can do less than 2, but you can't do more than 4
+            throw new UserException("Invalid overwhelm cost");
+        }
+
         return $reward;
     }
 
@@ -208,9 +243,9 @@ class CastleAttack extends BoxType {
         bool $pay = true,
         ?string $choice = null,
     ): ?Reward {
-        // in the form of: "{soldiers: 2, knights: 1}"
-        $workers = new WorkerChoice(...json_decode($choice, true, flags: JSON_THROW_ON_ERROR));
-        $totalStr = $workers->totalStr();
+        // in the form of: '{soldiers: 2, knights: 1, overwhelmCost: {soldiers: 1, knights: 1}, overwhelmReward: "materials"}'
+        $caChoice = new CastleAttackChoice(...json_decode($choice, true, flags: JSON_THROW_ON_ERROR));
+        $totalStr = $caChoice->totalStr();
 
         $round = $game->round->get();
         $playerPos = $this->highestCheckedBox($playerId, $game->allCheckedBoxes($playerId, $this->name));
@@ -222,18 +257,18 @@ class CastleAttack extends BoxType {
         $strCost = $this->strCost($scenario, $playerPos, $round);
         if ($totalStr < $strCost) {
             throw new UserException(
-                sprintf("Not enough strength (you need %s, provided %s)", $strCost, $totalStr),
+                \sprintf("Not enough strength (you need %s, provided %s)", $strCost, $totalStr),
             );
         }
 
-        $cost = $workers->toCost();
+        $cost = $caChoice->toCost();
         if (\in_array(SiegeRequirement::FOOD, $card->siegeRequirements)) {
             $cost[] = Resource::FOOD;
         } elseif (\in_array(SiegeRequirement::TWO_FOOD, $card->siegeRequirements)) {
             $cost[] = Resource::FOOD;
             $cost[] = Resource::FOOD;
         }
-        $reward = $this->reward($game, $round, $boxId, $cost);
+        $reward = $this->reward($game, $round, $boxId, $cost, $strCost, $caChoice);
 
         return $this->checkAndPay($game, $playerId, $boxId, true, $cost, $reward);
     }
