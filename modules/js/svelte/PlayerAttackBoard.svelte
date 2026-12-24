@@ -41,14 +41,21 @@
 </div>
 
 <style lang="scss">
+  .player-attack-board {
+    width: 100%;
+    max-width: 1000px;
+    container-type: inline-size;
+  }
+
   .attack-cards {
     display: flex;
     flex-direction: row;
-    margin-bottom: 0.5ch;
-    margin-left: 25px;
+    margin-bottom: 0.5cqw;
+    margin-left: 3.18cqw;
 
     .card-wrapper {
-      margin-right: 18.7px;
+      zoom: calc(100cqw / 786px);
+      margin-right: 2.38cqw;
       width: unset;
     }
   }
@@ -57,8 +64,8 @@
     position: relative;
     background-image: url("img/player_attack_board.webp");
     background-size: cover;
-    width: 786px;
-    height: 171px;
+    width: 100%;
+    aspect-ratio: 786 / 171;
     align-self: center;
     z-index: 2;
   }
@@ -67,13 +74,14 @@
     display: flex;
     flex-direction: row;
     position: relative;
-    bottom: 146px;
-    margin-bottom: -146px;
-    margin-left: 18px;
+    bottom: 18.58cqw;
+    margin-bottom: -18.58cqw;
+    margin-left: 2.29cqw;
   }
 
   .path-card-wrapper {
-    margin-right: 20px;
+    zoom: calc(100cqw / 786px);
+    margin-right: 2.54cqw;
   }
 
   .clickable {
