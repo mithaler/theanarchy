@@ -183,7 +183,7 @@ class Entertainment extends LeadershipTrack {
             5 => Reward::resources($this->name, $boxId, [Resource::SILVER], $this->cost),
             6 => Reward::boxes($this->name, $boxId, ["BREWHOUSE"], $this->cost),
             7 => Reward::resources($this->name, $boxId, [Resource::CRAFTSMEN], $this->cost),
-            8 => Reward::boxes($this->name, $boxId, ["BREWHOUSE" => [null, null], "LOYALTY"], $this->cost),
+            8 => Reward::boxes($this->name, $boxId, ["BREWHOUSE", "LOYALTY"], $this->cost),
             9 => new Reward($this->name, $boxId, [Resource::SERFS], ["BREWHOUSE", "SERFS"], $this->cost),
             default => Reward::none($this->name, $boxId, $this->cost),
         };
