@@ -33,7 +33,7 @@
   </div>
   <div class="column rewards">
     {#each ids(6) as key (key)}
-      {@const id = key + 6}
+      {const id = $derived(key + 6)}
       <div class="box-wrapper box-wrapper-{id}">
         <Checkbox
           playerId={player.id}

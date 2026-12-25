@@ -8,7 +8,7 @@
   {#each ids(3) as cpl (cpl)}
     <div class="chapel">
       {#each ids(5) as key (key)}
-        {@const id = (cpl - 1) * 5 + key}
+        {const id = $derived((cpl - 1) * 5 + key)}
         <div class="chapel-box chapel-box-{key}">
           <Checkbox
             playerId={player.id}
