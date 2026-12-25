@@ -61,7 +61,9 @@ class Tournaments extends BoxType {
                 // I win on a default
                 $game->notify->all(
                     "tourneyThirdDraw",
-                    \clienttranslate('${player_name} wins the tournament by default after a third draw'),
+                    \clienttranslate(
+                        '${player_name} wins the tournament by default after a third draw',
+                    ),
                     [
                         "player_id" => $playerId,
                         "player_name" => $game->getPlayerNameById($playerId),
@@ -82,17 +84,25 @@ class Tournaments extends BoxType {
             return self::doTourney($game, $playerId, $remainingTries - 1);
         } elseif ($opponentHit && !$selfHit) {
             // I lose!
-            $game->notify->all("tourneyLoss", \clienttranslate('${player_name} LOSES the tournament!'), [
-                "player_id" => $playerId,
-                "player_name" => $game->getPlayerNameById($playerId),
-            ]);
+            $game->notify->all(
+                "tourneyLoss",
+                \clienttranslate('${player_name} LOSES the tournament!'),
+                [
+                    "player_id" => $playerId,
+                    "player_name" => $game->getPlayerNameById($playerId),
+                ],
+            );
             return false;
         } elseif (!$opponentHit && $selfHit) {
             // I win!
-            $game->notify->all("tourneyWin", \clienttranslate('${player_name} WINS the tournament!'), [
-                "player_id" => $playerId,
-                "player_name" => $game->getPlayerNameById($playerId),
-            ]);
+            $game->notify->all(
+                "tourneyWin",
+                \clienttranslate('${player_name} WINS the tournament!'),
+                [
+                    "player_id" => $playerId,
+                    "player_name" => $game->getPlayerNameById($playerId),
+                ],
+            );
             return true;
         } else {
             // this should not happen because the branches above cover every possible case?
@@ -110,8 +120,19 @@ class Tournaments extends BoxType {
         if ($boxId <= 6) {
             // you get this reward either way
             $reward = match ($boxId) {
-                1, 2 => Reward::resources($this->name, $boxId, [Resource::KNIGHTS], undoable: false),
-                3, 4 => new Reward($this->name, $boxId, [Resource::KNIGHTS], ["BRAVERY"], undoable: false),
+                1, 2 => Reward::resources(
+                    $this->name,
+                    $boxId,
+                    [Resource::KNIGHTS],
+                    undoable: false,
+                ),
+                3, 4 => new Reward(
+                    $this->name,
+                    $boxId,
+                    [Resource::KNIGHTS],
+                    ["BRAVERY"],
+                    undoable: false,
+                ),
                 5, 6 => new Reward(
                     $this->name,
                     $boxId,

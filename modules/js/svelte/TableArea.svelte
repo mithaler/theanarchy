@@ -17,11 +17,7 @@
 <style lang="scss">
   .table-area {
     margin: 1em 0;
-    background-color: color-mix(
-      in srgb,
-      var(--area-color, white) 40%,
-      transparent
-    );
+    background-color: color-mix(in srgb, var(--area-color, white) 40%, transparent);
     border-radius: 10px;
     padding-bottom: 10px;
   }

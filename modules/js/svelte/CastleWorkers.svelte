@@ -52,14 +52,18 @@
   const myDefenders = $derived(selectedDefenders[position]);
   const selectedStrength = $derived(totalSelectedStr(myDefenders));
 
-  const neededValue = $derived(attackChoice.needsChoice ? attackChoice.needsChoice[position] : undefined);
+  const neededValue = $derived(
+    attackChoice.needsChoice ? attackChoice.needsChoice[position] : undefined,
+  );
 
   function vertical(): boolean {
     return position === "left" || position === "right";
   }
 
   const defenders = $derived(
-    player.defenders.filter((d) => d.side === position).sort((a, b) => weights[a.type] - weights[b.type]),
+    player.defenders
+      .filter((d) => d.side === position)
+      .sort((a, b) => weights[a.type] - weights[b.type]),
   );
 
   const bga = getBga();

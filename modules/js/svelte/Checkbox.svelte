@@ -61,10 +61,22 @@
   const style = $derived(width ? `width: ${width}` : undefined);
 </script>
 
-<button type="button" {style} class={["checkbox", state, type]} title={`${section} ${boxId}`} {onclick}>
+<button
+  type="button"
+  {style}
+  class={["checkbox", state, type]}
+  title={`${section} ${boxId}`}
+  {onclick}
+>
   <FlyingTokenAnchor id="{playerId}-{section}-{boxId}" />
   {#if state === "checked"}
-    <svg viewBox="0 0 18 18" width="100%" height="100%" preserveAspectRatio="none" aria-hidden="true">
+    <svg
+      viewBox="0 0 18 18"
+      width="100%"
+      height="100%"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+    >
       <path
         d="M2.1 2.2 C4.7 0.9 5.4 4.9 8.2 2.8 S12.4 1.3 15.7 2.5
        C17.5 3.6 15.4 5.5 12.5 4.8 S7.2 3.2 4 5.4

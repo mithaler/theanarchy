@@ -238,7 +238,8 @@ class Reward {
                 $values[] = "($rewardId, '$resource', $count)";
             }
             $game->DbQuery(
-                "INSERT INTO reward_resource (reward_id, resource, count) VALUES " . implode(",", $values),
+                "INSERT INTO reward_resource (reward_id, resource, count) VALUES " .
+                    implode(",", $values),
             );
         }
         // ...and the costs
@@ -248,7 +249,8 @@ class Reward {
                 $values[] = "($rewardId, '$resource', -$count)";
             }
             $game->DbQuery(
-                "INSERT INTO reward_resource (reward_id, resource, count) VALUES " . implode(",", $values),
+                "INSERT INTO reward_resource (reward_id, resource, count) VALUES " .
+                    implode(",", $values),
             );
         }
 
@@ -304,7 +306,11 @@ class Reward {
         return $out;
     }
 
-    private static function insertIntoTree(Reward &$top, Reward $toInsert, int $parentRewardId): bool {
+    private static function insertIntoTree(
+        Reward &$top,
+        Reward $toInsert,
+        int $parentRewardId,
+    ): bool {
         if ($top->id === $parentRewardId) {
             $top->boxes[$toInsert->fromSection][] = $toInsert;
             return true;
@@ -572,7 +578,11 @@ abstract class BoxType {
                 if ($ignoreAbove != null && $box->boxId > $ignoreAbove) {
                     return $max;
                 }
-                if ($box->playerId == $playerId && $box->section == $section && $box->boxId > $max) {
+                if (
+                    $box->playerId == $playerId &&
+                    $box->section == $section &&
+                    $box->boxId > $max
+                ) {
                     return $box->boxId;
                 }
                 return $max;
@@ -589,10 +599,17 @@ abstract class BoxType {
      * @param Box[] $currBoxes The player's checked boxes (or all players', doesn't matter).
      * @return bool True if the specified box is filled, false if not.
      */
-    public static function idFilled(int $playerId, string $section, int $boxId, array &$currBoxes): bool {
+    public static function idFilled(
+        int $playerId,
+        string $section,
+        int $boxId,
+        array &$currBoxes,
+    ): bool {
         return array_find(
             $currBoxes,
-            fn(Box $box) => $box->playerId == $playerId && $box->section == $section && $box->boxId == $boxId,
+            fn(Box $box) => $box->playerId == $playerId &&
+                $box->section == $section &&
+                $box->boxId == $boxId,
         ) != null;
     }
 

@@ -80,7 +80,12 @@ class Keep extends SimpleBuilding {
             2, 6, 10 => Reward::resources($this->name, $boxId, [Resource::KNIGHTS], $cost),
             3, 7, 11 => $this->materialReward($boxId, $choice, $cost),
             4 => $this->fourReward($choice, $cost),
-            8 => Reward::boxes($this->name, $boxId, ["WORSHIP", "ENTERTAINMENT", "INFLUENCE"], $cost),
+            8 => Reward::boxes(
+                $this->name,
+                $boxId,
+                ["WORSHIP", "ENTERTAINMENT", "INFLUENCE"],
+                $cost,
+            ),
             12 => Reward::boxes(
                 $this->name,
                 $boxId,
@@ -132,11 +137,19 @@ class Mint extends SimpleBuilding {
         bool $pay = true,
         ?string $choice = null,
     ): Reward {
-        $cost = \in_array($boxId, [1, 4, 7]) ? [Resource::CRAFTSMEN, Resource::MATERIALS] : [Resource::SERFS];
+        $cost = \in_array($boxId, [1, 4, 7])
+            ? [Resource::CRAFTSMEN, Resource::MATERIALS]
+            : [Resource::SERFS];
 
         $reward = match ($boxId) {
             1, 2, 4, 5, 7, 8 => Reward::none($this->name, $boxId, $cost),
-            3, 6, 9 => new Reward($this->name, $boxId, [Resource::SILVER], ["SILVER", "INFLUENCE"], $cost),
+            3, 6, 9 => new Reward(
+                $this->name,
+                $boxId,
+                [Resource::SILVER],
+                ["SILVER", "INFLUENCE"],
+                $cost,
+            ),
         };
         return $this->checkAndPay($game, $playerId, $boxId, $pay, $cost, $reward);
     }
@@ -179,8 +192,14 @@ class Stables extends SimpleBuilding {
         ?string $choice = null,
     ): Reward {
         $building = \in_array($boxId, [1, 5]);
-        if (!$building && $choice != Resource::SERFS->value && $choice != Resource::SOLDIERS->value) {
-            throw new UserException("Cost choice for Stables must be either serfs or soldiers, got $choice");
+        if (
+            !$building &&
+            $choice != Resource::SERFS->value &&
+            $choice != Resource::SOLDIERS->value
+        ) {
+            throw new UserException(
+                "Cost choice for Stables must be either serfs or soldiers, got $choice",
+            );
         }
 
         $cost = $building ? [Resource::CRAFTSMEN, Resource::MATERIALS] : [Resource::from($choice)];

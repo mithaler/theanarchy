@@ -38,8 +38,10 @@
   const click = $derived(
     section === "MOAT"
       ? (doCheck: ChoiceFunc) =>
-          basicChoice(_("${you} must choose what to pay"), ["serfs", "soldiers"], (choice: string) =>
-            doCheck(choice),
+          basicChoice(
+            _("${you} must choose what to pay"),
+            ["serfs", "soldiers"],
+            (choice: string) => doCheck(choice),
           )
       : undefined,
   );

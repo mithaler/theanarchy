@@ -129,10 +129,7 @@ declare class GameNotifQueue {
    * @param predicate - the function that if returned true will make framework not dispatch notification.
    * NOTE: this cannot be used for syncronious unbound notifications
    */
-  setIgnoreNotificationCheck(
-    notif_type: string,
-    predicate: (notif: object) => boolean,
-  ): void;
+  setIgnoreNotificationCheck(notif_type: string, predicate: (notif: object) => boolean): void;
 }
 
 declare class StatusBar {
@@ -526,10 +523,7 @@ declare class Dialogs {
    * @param {Object} choices associative array "value => text to display"
    * @return {Promise<string | null>} the key of the selected choice, or null if closed
    */
-  multipleChoice(
-    text: string,
-    choices: { [value: number]: string },
-  ): Promise<string | null>;
+  multipleChoice(text: string, choices: { [value: number]: string }): Promise<string | null>;
 }
 
 declare class States {
@@ -613,10 +607,7 @@ declare class States {
   isOnClientState(): boolean;
 }
 
-interface Bga<
-  P extends Player = Player,
-  G extends Gamedatas<P> = Gamedatas<P>,
-> {
+interface Bga<P extends Player = Player, G extends Gamedatas<P> = Gamedatas<P>> {
   gameui: GameGui<P, G>;
   statusBar: StatusBar;
   images: Images;
@@ -631,10 +622,7 @@ interface Bga<
   states: States;
 }
 
-declare class GameGui<
-  P extends Player = Player,
-  G extends Gamedatas<P> = Gamedatas<P>,
-> {
+declare class GameGui<P extends Player = Player, G extends Gamedatas<P> = Gamedatas<P>> {
   /**
    * Return true if the game is in realtime. Note that having a distinct behavior in realtime and turn-based should be exceptional.
    */
@@ -694,10 +682,7 @@ declare class GameGui<
    * @param {string} stateName the name of the state
    * @param {Object} args an object containing the state args
    */
-  onEnteringState(
-    stateName: string,
-    args: { args: { [key: string]: any } | null },
-  ): void;
+  onEnteringState(stateName: string, args: { args: { [key: string]: any } | null }): void;
 
   /**
    * This method is called each time we leave a game state. You can use this method to perform some user interface changes at this point (i.e. cleanup).
@@ -718,10 +703,7 @@ declare class GameGui<
    * @param {string} stateName the name of the state
    * @param {Object} args the state args
    */
-  onUpdateActionButtons(
-    stateName: string,
-    args: { [key: string]: any } | null,
-  ): void;
+  onUpdateActionButtons(stateName: string, args: { [key: string]: any } | null): void;
 
   /**
    * @deprecated use this.bga.states.setClientState
@@ -1051,10 +1033,7 @@ declare class GameGui<
    * Attach mobile_obj to a new parent, keeping its absolute position in the screen constant.
    * !! mobile_obj is no longer valid after that (a new corresponding mobile_obj is returned)
    */
-  attachToNewParent(
-    mobile_obj: ElementOrId,
-    new_parent: ElementOrId,
-  ): HTMLElement;
+  attachToNewParent(mobile_obj: ElementOrId, new_parent: ElementOrId): HTMLElement;
 
   /**
    * Return an animation that is moving (slide) a DOM object over another one
@@ -1103,11 +1082,7 @@ declare class GameGui<
   /**
    * Destroy an existing node with a smooth fadeout.
    */
-  fadeOutAndDestroy(
-    node: ElementOrId,
-    duration?: number,
-    delay?: number,
-  ): DojoAnimation;
+  fadeOutAndDestroy(node: ElementOrId, duration?: number, delay?: number): DojoAnimation;
 
   /**
    * It starts the animation, and stored the rotation degree in the class, so next time you rotate object - it is additive.
@@ -1178,11 +1153,7 @@ declare class GameGui<
    *
    * @deprecated use this.bga.dialogs.confirmation. Note that signature changed and it now uses Promise.
    */
-  confirmationDialog(
-    text: string,
-    callback: Function,
-    callback_cancel?: Function,
-  ): void;
+  confirmationDialog(text: string, callback: Function, callback_cancel?: Function): void;
 
   /**
    * You can use this dialog to give user a choice with small amount of options .
@@ -1444,12 +1415,7 @@ declare class Stock {
   centerItems: boolean;
   image_items_per_row: number;
 
-  create(
-    game: GameGui,
-    container_div: HTMLDivElement,
-    cardwidth: number,
-    cardheight: number,
-  ): void;
+  create(game: GameGui, container_div: HTMLDivElement, cardwidth: number, cardheight: number): void;
   setSelectionMode(selectionMode: number): void;
   updateDisplay(from?: string): void;
   setSelectionAppearance(appearance: string): void;
@@ -1485,11 +1451,7 @@ interface Dojo {
   hasClass: (nodeId: string, className: string) => boolean;
   addClass: (nodeId: string, className: string) => void;
   removeClass: (nodeId: string, className?: string) => void;
-  toggleClass: (
-    nodeId: string,
-    className: string,
-    forceValue?: boolean,
-  ) => void;
+  toggleClass: (nodeId: string, className: string, forceValue?: boolean) => void;
   connect: (node: HTMLElement, eventType: string, callback: Function) => any;
   disconnect: Function;
   query: Function;

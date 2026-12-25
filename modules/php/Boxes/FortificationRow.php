@@ -7,7 +7,12 @@ use BGA\Games\theanarchy\Resource;
 use BGA\Games\theanarchy\Boxes\BasicRow;
 use BGA\Games\theanarchy\Boxes\Reward;
 
-const WALLS = [Resource::WALL_LEFT, Resource::WALL_TOP, Resource::WALL_RIGHT, Resource::WALL_BOTTOM];
+const WALLS = [
+    Resource::WALL_LEFT,
+    Resource::WALL_TOP,
+    Resource::WALL_RIGHT,
+    Resource::WALL_BOTTOM,
+];
 
 /**
  * Returns which walls are available to the player (taking into account the
@@ -69,7 +74,12 @@ class Gate extends FortificationRow {
     protected int $largeCraneThreshold = 5;
     protected function reward(int $boxId): Reward {
         return match ($boxId) {
-            1, 3, 5 => Reward::resources("GATE", $boxId, [Resource::PATRONS, Resource::GATE], $this->cost),
+            1, 3, 5 => Reward::resources(
+                "GATE",
+                $boxId,
+                [Resource::PATRONS, Resource::GATE],
+                $this->cost,
+            ),
             2, 4, 6 => new Reward("GATE", $boxId, [Resource::GATE], ["MIGHT"], $this->cost),
         };
     }
@@ -100,7 +110,14 @@ class Tower extends FortificationRow {
         bool $pay = true,
         ?string $choice = null,
     ): Reward {
-        if (!\in_array($choice, ["towerLeftBottom", "towerLeftTop", "towerRightBottom", "towerRightTop"])) {
+        if (
+            !\in_array($choice, [
+                "towerLeftBottom",
+                "towerLeftTop",
+                "towerRightBottom",
+                "towerRightTop",
+            ])
+        ) {
             throw new UserException("Tower choice must be set");
         }
 
@@ -127,7 +144,12 @@ class Wall extends FortificationRow {
     // excludes the wall part! must be added by the caller.
     protected function reward(int $boxId): Reward {
         return match ($boxId) {
-            1, 4, 7, 10, 12, 15 => Reward::resources("WALL", $boxId, [Resource::PATRONS], $this->cost),
+            1, 4, 7, 10, 12, 15 => Reward::resources(
+                "WALL",
+                $boxId,
+                [Resource::PATRONS],
+                $this->cost,
+            ),
             3, 6, 8, 11, 13, 16 => Reward::boxes("WALL", $boxId, ["MIGHT"], $this->cost),
             default => Reward::none("WALL", $boxId, $this->cost),
         };
@@ -198,10 +220,19 @@ class Moat extends FortificationRow {
         ?string $choice = null,
     ): Reward {
         if ($choice != Resource::SERFS->value && $choice != Resource::SOLDIERS->value) {
-            throw new UserException("Cost choice for Moat must be either serfs or soldiers, got $choice");
+            throw new UserException(
+                "Cost choice for Moat must be either serfs or soldiers, got $choice",
+            );
         }
         $reward = $this->reward($boxId);
         $reward->cost = [Resource::from($choice)->value => 1];
-        return $this->checkAndPay($game, $playerId, $boxId, $pay, [Resource::from($choice)], $reward);
+        return $this->checkAndPay(
+            $game,
+            $playerId,
+            $boxId,
+            $pay,
+            [Resource::from($choice)],
+            $reward,
+        );
     }
 }

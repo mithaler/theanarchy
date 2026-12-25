@@ -68,7 +68,11 @@ class Michaelmas extends BoxType {
      * @param Box[] $currBoxes
      * @return Array<number, number[]>
      */
-    public function validBoxesByNum(array $availableNumbers, int $playerId, array $currBoxes): array {
+    public function validBoxesByNum(
+        array $availableNumbers,
+        int $playerId,
+        array $currBoxes,
+    ): array {
         // boxId -> writtenValue
         $checked = [];
         foreach ($currBoxes as $box) {
@@ -94,7 +98,9 @@ class Michaelmas extends BoxType {
                 $target = self::SET_TARGETS[$this->setIndex($boxId)];
                 // get the other box ID and value (if checked) in this set
                 $otherBoxId = $boxId % 2 == 1 ? $boxId + 1 : $boxId - 1;
-                $otherValue = array_key_exists($otherBoxId, $checked) ? $checked[$otherBoxId] : null;
+                $otherValue = array_key_exists($otherBoxId, $checked)
+                    ? $checked[$otherBoxId]
+                    : null;
 
                 if ($otherValue !== null && $num + $otherValue == $target) {
                     // only allow putting the number in a box if it would complete the set
@@ -142,7 +148,10 @@ class Michaelmas extends BoxType {
                 $game->gamestate->nextPrivateState($playerId, "michaelmas");
             } else {
                 // no valid placements, just discard the cards and don't switch states
-                $game->domainCards->moveAllCardsInLocation("{$playerId}_hand", "{$playerId}_discard");
+                $game->domainCards->moveAllCardsInLocation(
+                    "{$playerId}_hand",
+                    "{$playerId}_discard",
+                );
             }
 
             $reward = Reward::none("MICHAELMAS", $boxId, undoable: false);
@@ -191,7 +200,8 @@ class Michaelmas extends BoxType {
                 $expectedResourceChoices = \count($rewardSet) - \count($nonChoiceRewards);
                 if (\count($resourceChoices) != $expectedResourceChoices) {
                     throw new UserException(
-                        "Expected $expectedResourceChoices choices, got " . \count($resourceChoices),
+                        "Expected $expectedResourceChoices choices, got " .
+                            \count($resourceChoices),
                     );
                 }
 
@@ -218,7 +228,10 @@ class Michaelmas extends BoxType {
 
                 // notify new available, only if we haven't switched states
                 if ($game->gamestate->getCurrentStateId($playerId) == StateConstants::MICHAELMAS) {
-                    $newAllBoxes = [...$currBoxes, new Box($this->name, $boxId, $playerId, $writtenValue)];
+                    $newAllBoxes = [
+                        ...$currBoxes,
+                        new Box($this->name, $boxId, $playerId, $writtenValue),
+                    ];
                     $game->notify->player($playerId, "michaelmasUpdate", "", [
                         "availableBoxesByNum" => $this->validBoxesByNum(
                             \array_map(fn($card) => $card->card->michaelmas, $cards),

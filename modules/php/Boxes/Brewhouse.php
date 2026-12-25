@@ -62,7 +62,12 @@ class Brewhouse extends BoxType {
             // we now know the new box is in the set; do 3 of the set appear in $currBoxes?
             $setCount = array_reduce(
                 $set,
-                fn($count, $setItem) => $this->idFilled($playerId, "BREWHOUSE", $setItem, $currBoxes)
+                fn($count, $setItem) => $this->idFilled(
+                    $playerId,
+                    "BREWHOUSE",
+                    $setItem,
+                    $currBoxes,
+                )
                     ? $count + 1
                     : $count,
                 0,
@@ -192,7 +197,10 @@ class Brewhouse extends BoxType {
 
             // there might still be cards in hand, just no available boxes; in that case discard them
             if (\count($cards) > 0) {
-                $game->domainCards->moveAllCardsInLocation("{$playerId}_hand", "{$playerId}_discard");
+                $game->domainCards->moveAllCardsInLocation(
+                    "{$playerId}_hand",
+                    "{$playerId}_discard",
+                );
             }
         } else {
             // if we're still in this state, update newAvailable

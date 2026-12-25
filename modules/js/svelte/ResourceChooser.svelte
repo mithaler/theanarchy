@@ -31,7 +31,11 @@
     {#each resourceTypes as resource (resource)}
       {const value = $derived(values.get(resource) || 0)}
       <div class="flex-row {resource}">
-        <BgaButton color="blue" disabled={value < 1} onclick={() => values.set(resource, value - 1)}>
+        <BgaButton
+          color="blue"
+          disabled={value < 1}
+          onclick={() => values.set(resource, value - 1)}
+        >
           <svg
             width="1em"
             height="1em"

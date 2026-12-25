@@ -25,7 +25,10 @@ abstract class WealthWheel extends BoxType {
     protected function sectionBoxIds(int $playerId, array &$currBoxes): array {
         return array_map(
             fn($box) => $box->boxId,
-            array_filter($currBoxes, fn($box) => $box->playerId == $playerId && $box->section == $this->name),
+            array_filter(
+                $currBoxes,
+                fn($box) => $box->playerId == $playerId && $box->section == $this->name,
+            ),
         );
     }
 }
@@ -71,7 +74,13 @@ class Guildsmen extends WealthWheelSide {
     }
     protected function reward($boxId): Reward {
         return match ($boxId) {
-            7, 10, 11 => new Reward($this->name, $boxId, [Resource::CRAFTSMEN], ["CRAFTSMEN"], COST),
+            7, 10, 11 => new Reward(
+                $this->name,
+                $boxId,
+                [Resource::CRAFTSMEN],
+                ["CRAFTSMEN"],
+                COST,
+            ),
             default => Reward::resources($this->name, $boxId, [Resource::CRAFTSMEN], COST),
         };
     }
@@ -181,8 +190,19 @@ class SiegecraftConstruction extends BoxType {
     private function reward(int $id): Reward {
         return match ($id) {
             1, 2, 4, 5 => Reward::boxes($this->name, $id, ["MIGHT"], self::COSTS[$id]),
-            3, 6 => Reward::resources($this->name, $id, [Resource::SERFS->value => 1], self::COSTS[$id]),
-            7, 8 => new Reward($this->name, $id, [Resource::SOLDIERS], ["MIGHT"], self::COSTS[$id]),
+            3, 6 => Reward::resources(
+                $this->name,
+                $id,
+                [Resource::SERFS->value => 1],
+                self::COSTS[$id],
+            ),
+            7, 8 => new Reward(
+                $this->name,
+                $id,
+                [Resource::SOLDIERS],
+                ["MIGHT"],
+                self::COSTS[$id],
+            ),
         };
     }
 
@@ -200,7 +220,10 @@ class SiegecraftConstruction extends BoxType {
             }
 
             // 4/5/6 require small crane, 7/8 require large crane
-            if (\in_array($id, [4, 5, 6]) && !self::idFilled($playerId, $this->name, 3, $currBoxes)) {
+            if (
+                \in_array($id, [4, 5, 6]) &&
+                !self::idFilled($playerId, $this->name, 3, $currBoxes)
+            ) {
                 continue;
             }
             if (\in_array($id, [7, 8]) && !self::idFilled($playerId, $this->name, 6, $currBoxes)) {

@@ -389,12 +389,50 @@ const ATTACK_CARDS = [
     4 => new AttackCard(Tactic::HOT_OIL, ["D" => [AttackSide::BOTTOM]], Defense::GATE, 1),
     5 => new AttackCard(Tactic::HOT_OIL, ["E" => [AttackSide::BOTTOM]], Defense::GATE, 1, true),
     6 => new AttackCard(Tactic::HOT_OIL, ["E" => [AttackSide::BOTTOM]], Defense::GATE, 1, true),
-    7 => new AttackCard(Tactic::COVERS, ["C" => [AttackSide::NONE]], null, 7, defenderWorkers: false),
-    8 => new AttackCard(Tactic::COVERS, ["C" => [AttackSide::NONE]], null, 7, defenderWorkers: false),
-    9 => new AttackCard(Tactic::COVERS, ["C" => [AttackSide::NONE]], null, 7, defenderWorkers: false),
-    10 => new AttackCard(Tactic::COVERS, ["C" => [AttackSide::NONE]], null, 7, defenderWorkers: false),
-    11 => new AttackCard(Tactic::COVERS, ["A" => [AttackSide::NONE]], null, 7, true, defenderWorkers: false),
-    12 => new AttackCard(Tactic::COVERS, ["A" => [AttackSide::NONE]], null, 7, true, defenderWorkers: false),
+    7 => new AttackCard(
+        Tactic::COVERS,
+        ["C" => [AttackSide::NONE]],
+        null,
+        7,
+        defenderWorkers: false,
+    ),
+    8 => new AttackCard(
+        Tactic::COVERS,
+        ["C" => [AttackSide::NONE]],
+        null,
+        7,
+        defenderWorkers: false,
+    ),
+    9 => new AttackCard(
+        Tactic::COVERS,
+        ["C" => [AttackSide::NONE]],
+        null,
+        7,
+        defenderWorkers: false,
+    ),
+    10 => new AttackCard(
+        Tactic::COVERS,
+        ["C" => [AttackSide::NONE]],
+        null,
+        7,
+        defenderWorkers: false,
+    ),
+    11 => new AttackCard(
+        Tactic::COVERS,
+        ["A" => [AttackSide::NONE]],
+        null,
+        7,
+        true,
+        defenderWorkers: false,
+    ),
+    12 => new AttackCard(
+        Tactic::COVERS,
+        ["A" => [AttackSide::NONE]],
+        null,
+        7,
+        true,
+        defenderWorkers: false,
+    ),
     13 => new AttackCard(Tactic::LOGS, ["A" => [AttackSide::BOTTOM]], Defense::MOAT, 13),
     14 => new AttackCard(Tactic::LOGS, ["A" => [AttackSide::LEFT]], Defense::MOAT, 13),
     15 => new AttackCard(Tactic::LOGS, ["A" => [AttackSide::RIGHT]], Defense::MOAT, 13),
@@ -683,7 +721,11 @@ class ScenarioCard implements JsonSerializable {
      * @param boolean $byCardId if true, keyed by card ID (instead of round number)
      * @return ScenarioCard[]
      */
-    public static function setForGame(string $mode, string $difficulty, bool $byCardId = false): array {
+    public static function setForGame(
+        string $mode,
+        string $difficulty,
+        bool $byCardId = false,
+    ): array {
         $start = 0;
         if ($mode === "siege") {
             $start += 15;
@@ -722,7 +764,16 @@ enum SiegeRequirement {
 const SCENARIO_CARDS = [
     // classic easy
     1 => new ScenarioCard(4, 1, [SiegeRequirement::FOOD, SiegeRequirement::LADDER], 2, 1, 1, 2, 2),
-    2 => new ScenarioCard(4, 1, [SiegeRequirement::FOOD, SiegeRequirement::BALLISTA], 2, 2, 1, 3, 3),
+    2 => new ScenarioCard(
+        4,
+        1,
+        [SiegeRequirement::FOOD, SiegeRequirement::BALLISTA],
+        2,
+        2,
+        1,
+        3,
+        3,
+    ),
     3 => new ScenarioCard(
         5,
         1,
@@ -736,7 +787,11 @@ const SCENARIO_CARDS = [
     4 => new ScenarioCard(
         5,
         1,
-        [SiegeRequirement::TWO_FOOD, SiegeRequirement::BLACK_HORSE, SiegeRequirement::BATTERING_RAM],
+        [
+            SiegeRequirement::TWO_FOOD,
+            SiegeRequirement::BLACK_HORSE,
+            SiegeRequirement::BATTERING_RAM,
+        ],
         3,
         3,
         2,
@@ -756,7 +811,16 @@ const SCENARIO_CARDS = [
 
     // classic medium
     6 => new ScenarioCard(4, 1, [SiegeRequirement::FOOD, SiegeRequirement::LADDER], 2, 1, 1, 2, 3),
-    7 => new ScenarioCard(4, 1, [SiegeRequirement::FOOD, SiegeRequirement::BALLISTA], 3, 2, 2, 3, 3),
+    7 => new ScenarioCard(
+        4,
+        1,
+        [SiegeRequirement::FOOD, SiegeRequirement::BALLISTA],
+        3,
+        2,
+        2,
+        3,
+        3,
+    ),
     8 => new ScenarioCard(
         5,
         1,
@@ -770,7 +834,11 @@ const SCENARIO_CARDS = [
     9 => new ScenarioCard(
         5,
         1,
-        [SiegeRequirement::TWO_FOOD, SiegeRequirement::BLACK_HORSE, SiegeRequirement::BATTERING_RAM],
+        [
+            SiegeRequirement::TWO_FOOD,
+            SiegeRequirement::BLACK_HORSE,
+            SiegeRequirement::BATTERING_RAM,
+        ],
         4,
         3,
         3,
@@ -790,7 +858,16 @@ const SCENARIO_CARDS = [
 
     // classic hard
     11 => new ScenarioCard(4, 1, [SiegeRequirement::FOOD, SiegeRequirement::LADDER], 2, 2, 1, 3, 3),
-    12 => new ScenarioCard(4, 1, [SiegeRequirement::FOOD, SiegeRequirement::BALLISTA], 3, 2, 2, 3, 4),
+    12 => new ScenarioCard(
+        4,
+        1,
+        [SiegeRequirement::FOOD, SiegeRequirement::BALLISTA],
+        3,
+        2,
+        2,
+        3,
+        4,
+    ),
     13 => new ScenarioCard(
         5,
         1,
@@ -804,7 +881,11 @@ const SCENARIO_CARDS = [
     14 => new ScenarioCard(
         5,
         1,
-        [SiegeRequirement::TWO_FOOD, SiegeRequirement::BLACK_HORSE, SiegeRequirement::BATTERING_RAM],
+        [
+            SiegeRequirement::TWO_FOOD,
+            SiegeRequirement::BLACK_HORSE,
+            SiegeRequirement::BATTERING_RAM,
+        ],
         4,
         4,
         3,

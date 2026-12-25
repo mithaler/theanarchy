@@ -45,7 +45,10 @@ class Spies extends BoxType {
             // already checked knowledge IDs
             $checkedAboveSix = array_map(
                 fn($box) => $box->boxId,
-                array_filter($currBoxes, fn($box) => $box->section === $this->name && $box->boxId > 6),
+                array_filter(
+                    $currBoxes,
+                    fn($box) => $box->section === $this->name && $box->boxId > 6,
+                ),
             );
             if (\count($checkedAboveSix) < 5) {
                 // does anyone have face-down attack cards?
@@ -117,13 +120,19 @@ class Spies extends BoxType {
             "spyAttackCard",
             $myCard
                 ? clienttranslate('${player_name} reveals one of his own attack cards')
-                : clienttranslate('${player_name} reveals one of ${targetPlayerName}\'s attack cards'),
+                : clienttranslate(
+                    '${player_name} reveals one of ${targetPlayerName}\'s attack cards',
+                ),
             [
                 ...$game->playerNotifArgs($meId),
                 "targetPlayerName" => $game->getPlayerNameById($targetPlayerId),
                 "targetPlayerId" => $targetPlayerId,
                 "position" => $pos,
-                "attack" => $game->attackRepr(PlayerAttackCard::fromCardArray($card), $targetPlayerId, true),
+                "attack" => $game->attackRepr(
+                    PlayerAttackCard::fromCardArray($card),
+                    $targetPlayerId,
+                    true,
+                ),
             ],
         );
 

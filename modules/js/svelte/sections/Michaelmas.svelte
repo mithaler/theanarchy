@@ -13,37 +13,39 @@
   const { isMe, player, checkedBoxes, availableBoxes }: SectionProps = $props();
   const choiceCounts: number[] = [1, 1, 3, 3, 2, 1, 1, 2, 3];
 
-  const advanceToResourceChoice = $derived(async (boxId: number, num: string, doCheck: ChoiceFunc) => {
-    // did we just complete a set?
-    const setIdx = Math.floor((boxId - 7) / 2);
-    const otherId = boxId % 2 == 1 ? boxId + 1 : boxId - 1;
+  const advanceToResourceChoice = $derived(
+    async (boxId: number, num: string, doCheck: ChoiceFunc) => {
+      // did we just complete a set?
+      const setIdx = Math.floor((boxId - 7) / 2);
+      const otherId = boxId % 2 == 1 ? boxId + 1 : boxId - 1;
 
-    if (checkedBoxes.includes(otherId)) {
-      const count = choiceCounts[setIdx];
-      // we just completed a set, so we need resource choices from the player
-      multiResourceChoice(
-        ["materials", "food", "silver"],
-        (values: Values) => Object.values(values).reduce((sum, curr) => sum + curr, 0) >= count,
-        (values: Values) => {
-          const choices: string[] = [];
-          Object.entries(values).forEach(([resource, nbr]) => {
-            for (let i = 0; i < nbr; i++) {
-              choices.push(resource);
-            }
-          });
-          return doCheck(`${num},${choices.join(",")}`);
-        },
-        {
-          descriptionmyturn: _("${you} must choose ${count} resources"),
-          args: { count },
-        },
-      );
-    } else {
-      // we didn't just complete a set; just write the number
-      await doCheck(num);
-      restoreCheckBoxesPrivateState(getBga());
-    }
-  });
+      if (checkedBoxes.includes(otherId)) {
+        const count = choiceCounts[setIdx];
+        // we just completed a set, so we need resource choices from the player
+        multiResourceChoice(
+          ["materials", "food", "silver"],
+          (values: Values) => Object.values(values).reduce((sum, curr) => sum + curr, 0) >= count,
+          (values: Values) => {
+            const choices: string[] = [];
+            Object.entries(values).forEach(([resource, nbr]) => {
+              for (let i = 0; i < nbr; i++) {
+                choices.push(resource);
+              }
+            });
+            return doCheck(`${num},${choices.join(",")}`);
+          },
+          {
+            descriptionmyturn: _("${you} must choose ${count} resources"),
+            args: { count },
+          },
+        );
+      } else {
+        // we didn't just complete a set; just write the number
+        await doCheck(num);
+        restoreCheckBoxesPrivateState(getBga());
+      }
+    },
+  );
 
   const clickFunc = $derived((boxId: number) => {
     return (doCheck: ChoiceFunc) => {

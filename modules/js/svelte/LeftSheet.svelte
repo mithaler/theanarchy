@@ -55,7 +55,10 @@
     {/each}
   </div>
 
-  <Discontent discontent={getCheckedBoxes(player, "DISCONTENT")} joy={getCheckedBoxes(player, "JOY")} />
+  <Discontent
+    discontent={getCheckedBoxes(player, "DISCONTENT")}
+    joy={getCheckedBoxes(player, "JOY")}
+  />
 
   <div class="point-rows">
     {#each ["BRAVERY", "LOYALTY", "INFLUENCE", "MIGHT"] as pointRow (pointRow)}
@@ -65,7 +68,10 @@
 
   <Mercenaries {...sectionProps(isMe, player, "MERCENARIES")} />
   {#each ["GUILDSMEN", "ALLIES"] as side (side)}
-    <WealthWheelSide section={side as WealthWheelSideSection} {...sectionProps(isMe, player, side)} />
+    <WealthWheelSide
+      section={side as WealthWheelSideSection}
+      {...sectionProps(isMe, player, side)}
+    />
   {/each}
   {#each ["SIEGECRAFT", "SIEGECRAFT_construction"] as sec (sec)}
     <Siegecraft section={sec as SiegecraftSection} {...sectionProps(isMe, player, sec)} />

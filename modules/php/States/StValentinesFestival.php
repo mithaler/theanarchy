@@ -24,8 +24,12 @@ class StValentinesFestival extends GameState {
             $game,
             id: StateConstants::ST_VALENTINES_FESTIVAL,
             type: StateType::PRIVATE,
-            description: clienttranslate('${actplayer} must select St. Valentine\'s Festival boxes'),
-            descriptionMyTurn: clienttranslate('${you} must select St. Valentine\'s Festival boxes'),
+            description: clienttranslate(
+                '${actplayer} must select St. Valentine\'s Festival boxes',
+            ),
+            descriptionMyTurn: clienttranslate(
+                '${you} must select St. Valentine\'s Festival boxes',
+            ),
             transitions: [
                 "checkboxes" => StateConstants::CHECK_BOXES,
             ],
@@ -35,7 +39,9 @@ class StValentinesFestival extends GameState {
     private function getAvailableBoxesByGender(int $playerId): array {
         // what cards are in the player's hand?
         $checkedBoxIds = $this->game->getObjectListFromDb(
-            "SELECT box_id FROM checked_box WHERE player_id = $playerId AND section = '" . NAME . "'",
+            "SELECT box_id FROM checked_box WHERE player_id = $playerId AND section = '" .
+                NAME .
+                "'",
             true,
         );
         $cards = $this->game->domainCards->getCardsInLocation("{$playerId}_hand");

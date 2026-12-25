@@ -18,7 +18,12 @@
   const { player, isMe, mode }: Props = $props();
 
   const WALLS: PlayerKey[] = ["wallTop", "wallRight", "wallBottom", "wallLeft"];
-  const TOWERS: PlayerKey[] = ["towerLeftBottom", "towerLeftTop", "towerRightBottom", "towerRightTop"];
+  const TOWERS: PlayerKey[] = [
+    "towerLeftBottom",
+    "towerLeftTop",
+    "towerRightBottom",
+    "towerRightTop",
+  ];
 
   function available(choice: PlayerKey): boolean {
     return (

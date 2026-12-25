@@ -51,7 +51,11 @@ class Tactics extends BoxType {
             throw new UserException("You can't afford that");
         }
         if (
-            $this->highestCheckedBox($playerId, $game->allCheckedBoxes($playerId), section: $choices[1]) != 0
+            $this->highestCheckedBox(
+                $playerId,
+                $game->allCheckedBoxes($playerId),
+                section: $choices[1],
+            ) != 0
         ) {
             throw new UserException("You already have that tactic");
         }
@@ -68,7 +72,11 @@ class Tactics extends BoxType {
 abstract class AvailableTactic extends BoxType {
     public function validBoxes(Game $game, int $playerId, array $currBoxes): array {
         $highest = $this->highestCheckedBox($playerId, $currBoxes);
-        if ($highest >= 1 && $highest < 16 && $this->canPay($game, $playerId, [Resource::MATERIALS])) {
+        if (
+            $highest >= 1 &&
+            $highest < 16 &&
+            $this->canPay($game, $playerId, [Resource::MATERIALS])
+        ) {
             return [$highest + 1];
         }
         return [];
@@ -146,7 +154,10 @@ abstract class SpentTactic extends BoxType {
     ): Reward {
         $currBoxes = $game->allCheckedBoxes($playerId);
         $boxId = $this->highestCheckedBox($playerId, $currBoxes) + 1;
-        if ($this->highestCheckedBox($playerId, $currBoxes, section: $this->availableTacticName) < $boxId) {
+        if (
+            $this->highestCheckedBox($playerId, $currBoxes, section: $this->availableTacticName) <
+            $boxId
+        ) {
             throw new UserException("Tactic not available");
         }
         $reward = Reward::none($this->name, $boxId, undoable: false);

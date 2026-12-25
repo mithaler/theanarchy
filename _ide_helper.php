@@ -19,7 +19,11 @@ namespace Bga\GameFramework\Actions {
 namespace Bga\GameFramework\Actions\Types {
     #[\Attribute]
     class IntParam {
-        public function __construct(?string $name = null, public ?int $min = null, public ?int $max = null) {}
+        public function __construct(
+            ?string $name = null,
+            public ?int $min = null,
+            public ?int $max = null,
+        ) {}
 
         public function getValue(string $paramName): int {
             return 0;
@@ -50,7 +54,11 @@ namespace Bga\GameFramework\Actions\Types {
 
     #[\Attribute]
     class IntArrayParam {
-        public function __construct(?string $name = null, public ?int $min = null, public ?int $max = null) {}
+        public function __construct(
+            ?string $name = null,
+            public ?int $min = null,
+            public ?int $max = null,
+        ) {}
 
         public function getValue(string $paramName): array {
             return [];
@@ -863,7 +871,10 @@ namespace Bga\GameFramework {
          * @param array<int> $playerIds the player ids to transition
          * @param string|int|class-string<Bga\GameFramework\States\GameState> $transition the transition name, or state id, or class name if using Class states
          */
-        final public function nextPrivateStateForPlayers(array $playerIds, int|string $transition): void {
+        final public function nextPrivateStateForPlayers(
+            array $playerIds,
+            int|string $transition,
+        ): void {
             //
         }
 
@@ -1288,7 +1299,10 @@ namespace Bga\GameFramework {
          * @see Table::getCollectionFromDB
          * @see https://en.doc.boardgamearena.com/Main_game_logic:_yourgamename.game.php#Accessing_the_database
          */
-        final public static function getObjectListFromDB(string $sql, bool $bUniqueValue = false): array {
+        final public static function getObjectListFromDB(
+            string $sql,
+            bool $bUniqueValue = false,
+        ): array {
             return [];
         }
 
@@ -1395,7 +1409,10 @@ namespace Bga\GameFramework {
          *
          * @see https://en.doc.boardgamearena.com/Main_game_logic:_yourgamename.game.php#Accessing_the_database
          */
-        final public static function getCollectionFromDB(string $sql, bool $bSingleValue = false): array {
+        final public static function getCollectionFromDB(
+            string $sql,
+            bool $bSingleValue = false,
+        ): array {
             return [];
         }
 
@@ -1834,7 +1851,10 @@ namespace Bga\GameFramework {
          * @param array<string> $colors
          * @return void
          */
-        final public function reattributeColorsBasedOnPreferences(array $players, array $colors): void {
+        final public function reattributeColorsBasedOnPreferences(
+            array $players,
+            array $colors,
+        ): void {
             //
         }
 
@@ -1957,7 +1977,12 @@ namespace Bga\GameFramework {
          *
          * @deprecated use $this->legacy->set(string $key, int $playerId, mixed $value, int $ttl = 365). ⚠️ parameter order has changed.
          */
-        final public function storeLegacyData(int $playerId, string $key, array $data, int $ttl = 365): void {
+        final public function storeLegacyData(
+            int $playerId,
+            string $key,
+            array $data,
+            int $ttl = 365,
+        ): void {
             //
         }
 
@@ -2224,7 +2249,11 @@ namespace Bga\GameFramework\Db {
          * @param class-string<T>|string $class the class of the expected object, to returned a typed object. For example `Undo::class`.
          * @return ($class is class-string<T> ? T : mixed)
          */
-        public function get(string $name, mixed $defaultValue = null, ?string $class = null): mixed {
+        public function get(
+            string $name,
+            mixed $defaultValue = null,
+            ?string $class = null,
+        ): mixed {
             return null;
         }
 
@@ -2390,7 +2419,10 @@ namespace Bga\GameFramework\Components {
          * Move all cards from a location to another.
          * location arg stays with the same value
          */
-        function moveAllCardsInLocationKeepOrder(string $from_location, string $to_location): void {}
+        function moveAllCardsInLocationKeepOrder(
+            string $from_location,
+            string $to_location,
+        ): void {}
 
         /**
          * Return all cards in specific location.
@@ -2540,7 +2572,11 @@ namespace Bga\GameFramework\Components\Counters {
          * @param ?int $max the maximum value of the counter (null = no maximum)
          * @return TableCounter a new TableCounter object
          */
-        public function createTableCounter(string $name, ?int $min = 0, ?int $max = null): TableCounter {
+        public function createTableCounter(
+            string $name,
+            ?int $min = 0,
+            ?int $max = null,
+        ): TableCounter {
             return new class extends TableCounter {}();
         }
     }
@@ -2685,7 +2721,11 @@ namespace Bga\GameFramework\Components\Counters {
          * @param ?string $fieldName the field name to set in $result["players"], if different than the counter name.
          * @param ?int $currentPlayerId the current player id, needed if the counter has self visibility
          */
-        public function fillResult(array &$result, ?string $fieldName = null, ?int $currentPlayerId = null) {}
+        public function fillResult(
+            array &$result,
+            ?string $fieldName = null,
+            ?int $currentPlayerId = null,
+        ) {}
     }
 
     /**

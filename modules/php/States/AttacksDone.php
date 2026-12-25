@@ -37,13 +37,17 @@ class AttacksDone extends GameState {
 
             // transform remaining defenders into serfs at 3:1 strength:serfs
             $defenders = $this->game->getCastleDefenders($playerId);
-            $totalStrength = $this->game->totalStrength(array_merge([], ...array_values($defenders)));
+            $totalStrength = $this->game->totalStrength(
+                array_merge([], ...array_values($defenders)),
+            );
             $serfs = floor($totalStrength / 3);
             if ($serfs > 0) {
                 $this->game->resources(Resource::SERFS)->inc($playerId, $serfs);
                 $this->game->notify->all(
                     "defendersToSerfs",
-                    clienttranslate('${player_name} gets ${serfs} serf(s) from remaining defenders'),
+                    clienttranslate(
+                        '${player_name} gets ${serfs} serf(s) from remaining defenders',
+                    ),
                     [...$playerNotifArgs, "serfs" => $serfs],
                 );
             }
@@ -55,7 +59,9 @@ class AttacksDone extends GameState {
             // loyalty = determination - failed attack count
             // discontent = determination - loyalty
             $attacks = $this->game->playerAttacks($playerId);
-            $loyalty = $determination - count(array_filter($attacks, fn($atk) => $atk->state === "failed"));
+            $loyalty =
+                $determination -
+                count(array_filter($attacks, fn($atk) => $atk->state === "failed"));
             $discontent = $determination - $loyalty;
             for ($i = 0; $i < $loyalty; $i++) {
                 $reward = SECTIONS["LOYALTY"]->check($this->game, $playerId, null, false);

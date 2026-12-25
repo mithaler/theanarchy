@@ -25,7 +25,8 @@ class Discontent extends BoxType {
         bool $pay = true,
         string|null $choice = null,
     ): Reward|null {
-        $boxId = $this->highestCheckedBox($playerId, $game->allCheckedBoxes($playerId, $this->name)) + 1;
+        $boxId =
+            $this->highestCheckedBox($playerId, $game->allCheckedBoxes($playerId, $this->name)) + 1;
         Game::checkBox($playerId, $this->name, $boxId);
         return Reward::none($this->name, $boxId);
     }

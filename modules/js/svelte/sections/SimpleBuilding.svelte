@@ -16,8 +16,10 @@
       (choice: string) => doCheck(choice),
     );
   const resourceChoice = (doCheck: ChoiceFunc) =>
-    basicChoice(_("${you} must choose a reward"), ["silver", "food", "materials"], (choice: string) =>
-      doCheck(choice),
+    basicChoice(
+      _("${you} must choose a reward"),
+      ["silver", "food", "materials"],
+      (choice: string) => doCheck(choice),
     );
   const keepChoiceFunc = (id: number) => {
     if (id === 4) return leadershipChoice;

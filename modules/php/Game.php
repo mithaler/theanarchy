@@ -71,9 +71,9 @@ class Game extends \Bga\GameFramework\Table {
 
         $this->playerResources = [];
         foreach (Resource::cases() as $resource) {
-            $this->playerResources[$resource->name] = $this->bga->counterFactory->createPlayerCounter(
-                $resource->value,
-            );
+            $this->playerResources[
+                $resource->name
+            ] = $this->bga->counterFactory->createPlayerCounter($resource->value);
         }
         $this->pathCards = $this->deckFactory->createDeck("path_card");
         $this->domainCards = $this->deckFactory->createDeck("domain_card");
@@ -136,7 +136,13 @@ class Game extends \Bga\GameFramework\Table {
 
         $this->round->fillResult($result);
 
-        $plunder = $this->globals->getall("plunder_1", "plunder_2", "plunder_3", "plunder_4", "plunder_5");
+        $plunder = $this->globals->getall(
+            "plunder_1",
+            "plunder_2",
+            "plunder_3",
+            "plunder_4",
+            "plunder_5",
+        );
         foreach ($plunder as $key => $value) {
             $result["plunder"][(int) substr($key, 8)] = $value;
         }
@@ -163,12 +169,17 @@ class Game extends \Bga\GameFramework\Table {
                 array_filter($attackCards, fn($c) => $c->playerId === $playerId),
                 $playerId,
             );
-            $playerPathCards = array_filter($pathCards, fn($c) => (int) $c["location_arg"] === $playerId);
+            $playerPathCards = array_filter(
+                $pathCards,
+                fn($c) => (int) $c["location_arg"] === $playerId,
+            );
             $player["pathCards"] = array_values(array_map(fn($c) => $c["type"], $playerPathCards));
             $player["defenders"] = [];
         }
 
-        $defenders = self::getObjectListFromDB("SELECT * FROM castle_defender ORDER BY player_id, type");
+        $defenders = self::getObjectListFromDB(
+            "SELECT * FROM castle_defender ORDER BY player_id, type",
+        );
         foreach ($defenders as $defender) {
             $playerId = (int) $defender["player_id"];
             unset($defender["player_id"]);
@@ -287,7 +298,9 @@ class Game extends \Bga\GameFramework\Table {
 
         $plunder[3] = array_rand(SMALL_PLUNDER_TILES);
         $plunder[4] = array_rand(array_diff_key(SMALL_PLUNDER_TILES, array_flip([$plunder[3]])));
-        $plunder[5] = array_rand(array_diff_key(SMALL_PLUNDER_TILES, array_flip([$plunder[3], $plunder[4]])));
+        $plunder[5] = array_rand(
+            array_diff_key(SMALL_PLUNDER_TILES, array_flip([$plunder[3], $plunder[4]])),
+        );
 
         foreach ($plunder as $key => $id) {
             $this->globals->set("plunder_$key", $id);
@@ -574,11 +587,15 @@ class Game extends \Bga\GameFramework\Table {
             );
         }
 
-        $this->notify->all("domainDraw", \clienttranslate('${player_name} draws ${cardCount} domain cards'), [
-            ...$this->playerNotifArgs($playerId),
-            "cardCount" => \count($cards),
-            "cardIds" => array_map(fn($card) => (int) $card["type"], $cards),
-        ]);
+        $this->notify->all(
+            "domainDraw",
+            \clienttranslate('${player_name} draws ${cardCount} domain cards'),
+            [
+                ...$this->playerNotifArgs($playerId),
+                "cardCount" => \count($cards),
+                "cardIds" => array_map(fn($card) => (int) $card["type"], $cards),
+            ],
+        );
 
         // convert to rich domain card objects with all the data
         $richCards = array_map(

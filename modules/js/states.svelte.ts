@@ -9,7 +9,12 @@ import {
   type Side,
 } from "./context.svelte";
 import type { Game } from "./Game.svelte";
-import { attackChoice, Hit, selectedDefenders, totalSelectedStr } from "./svelte/CastleWorkers.svelte";
+import {
+  attackChoice,
+  Hit,
+  selectedDefenders,
+  totalSelectedStr,
+} from "./svelte/CastleWorkers.svelte";
 import { state as pathCardState } from "./svelte/PathCardSelector.svelte";
 
 export abstract class State<ArgType> {
@@ -74,7 +79,9 @@ export class CheckBoxes extends State<CheckBoxesArgs> {
 
     this.undoUpdater = $effect.root(() => {
       $effect(() => {
-        const btn: HTMLButtonElement = document.getElementById("action-bar-undo-button") as HTMLButtonElement;
+        const btn: HTMLButtonElement = document.getElementById(
+          "action-bar-undo-button",
+        ) as HTMLButtonElement;
 
         if (btn) {
           if (!ctx.state.canUndo) {

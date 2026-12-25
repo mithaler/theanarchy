@@ -31,7 +31,11 @@ export function sectionProps(isMe: boolean, player: AnarchyPlayer, section: stri
  * The BGA's basic setClientState does not correctly leave private states.
  * Whenever I do it, it's always out of CheckBoxes, so do it correctly.
  */
-export function setCheckBoxesClientState(name: string, args: object, lockOtherChoices: boolean = true) {
+export function setCheckBoxesClientState(
+  name: string,
+  args: object,
+  lockOtherChoices: boolean = true,
+) {
   const bga = getBga();
   const state = bga.states.getCurrentPlayerStateClass();
   if (state instanceof CheckBoxes) {
@@ -77,7 +81,11 @@ function statusBarAddition(): HTMLElement {
   return document.getElementById("status-bar-addition")!;
 }
 
-export function basicChoice(question: string, resourceTypes: string[], finish: (choice: string) => void) {
+export function basicChoice(
+  question: string,
+  resourceTypes: string[],
+  finish: (choice: string) => void,
+) {
   const bga = getBga();
   setCheckBoxesClientState("basicChoice", { descriptionmyturn: question });
   const addition = statusBarAddition();

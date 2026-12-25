@@ -8,7 +8,10 @@
 </script>
 
 <div
-  class={["player-card", face === "front" ? `player-card-front-${id}` : `player-card-back-${player}`]}
+  class={[
+    "player-card",
+    face === "front" ? `player-card-front-${id}` : `player-card-back-${player}`,
+  ]}
 ></div>
 
 <style lang="scss">

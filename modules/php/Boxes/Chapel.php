@@ -64,11 +64,19 @@ class Chapel extends BoxType {
             $highest < 14 => [12, 13, 14],
         };
         return array_values(
-            array_filter($choices, fn($boxId) => $this->available($game, $playerId, $boxId, $currBoxes)),
+            array_filter(
+                $choices,
+                fn($boxId) => $this->available($game, $playerId, $boxId, $currBoxes),
+            ),
         );
     }
 
-    private function checkChapelComplete(int $playerId, int $boxId, array $currBoxes, array $cost): Reward {
+    private function checkChapelComplete(
+        int $playerId,
+        int $boxId,
+        array $currBoxes,
+        array $cost,
+    ): Reward {
         $chapelSet = match ($boxId) {
             2, 3, 4 => [2, 3, 4],
             7, 8, 9 => [7, 8, 9],
@@ -134,7 +142,10 @@ class KnightsTraining extends BoxType {
 
     public function validBoxes(Game $game, int $playerId, array $currBoxes): array {
         $highest = $this->highestCheckedBox($playerId, $currBoxes);
-        if ($highest == 6 || ($highest == 0 && !$this->idFilled($playerId, "CHAPEL", 1, $currBoxes))) {
+        if (
+            $highest == 6 ||
+            ($highest == 0 && !$this->idFilled($playerId, "CHAPEL", 1, $currBoxes))
+        ) {
             return [];
         }
 
@@ -167,13 +178,17 @@ class KnightsTraining extends BoxType {
         );
 
         // TODO: make this notification way better
-        $game->notify->all("knightstraining", \clienttranslate('${player_name} sees symbols: ${symbols}'), [
-            "player_id" => $playerId,
-            "player_name" => $game->getPlayerNameById($playerId),
-            "symbols" => implode(", ", array_keys($uniqSymbols)),
-            "boxSection" => $this->name,
-            "boxId" => $boxId,
-        ]);
+        $game->notify->all(
+            "knightstraining",
+            \clienttranslate('${player_name} sees symbols: ${symbols}'),
+            [
+                "player_id" => $playerId,
+                "player_name" => $game->getPlayerNameById($playerId),
+                "symbols" => implode(", ", array_keys($uniqSymbols)),
+                "boxSection" => $this->name,
+                "boxId" => $boxId,
+            ],
+        );
 
         $symbolCount = count($uniqSymbols);
         if ($symbolCount < 2) {

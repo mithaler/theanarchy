@@ -57,7 +57,10 @@ class NewRound extends GameState {
                 clienttranslate('${player_name} draws attack cards for the round'),
                 [
                     ...$this->game->playerNotifArgs($playerId),
-                    "cards" => $this->game->attackSetRepr($this->game->playerAttacks($playerId), $playerId),
+                    "cards" => $this->game->attackSetRepr(
+                        $this->game->playerAttacks($playerId),
+                        $playerId,
+                    ),
                 ],
             );
         }
@@ -87,11 +90,19 @@ class NewRound extends GameState {
         }
 
         // draw path cards to the table
-        $pathCards = $this->game->pathCards->pickCardsForLocation(\count($players), "deck", "table");
-        $this->game->notify->all("newPathCards", clienttranslate('${count} new Path cards are available'), [
-            "cards" => array_values(array_map(fn($card) => $card["type"], $pathCards)),
-            "count" => \count($pathCards),
-        ]);
+        $pathCards = $this->game->pathCards->pickCardsForLocation(
+            \count($players),
+            "deck",
+            "table",
+        );
+        $this->game->notify->all(
+            "newPathCards",
+            clienttranslate('${count} new Path cards are available'),
+            [
+                "cards" => array_values(array_map(fn($card) => $card["type"], $pathCards)),
+                "count" => \count($pathCards),
+            ],
+        );
 
         $this->gamestate->nextState("choosePathCards");
         // the previous state should have changed to the correct active player!

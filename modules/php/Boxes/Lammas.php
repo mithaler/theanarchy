@@ -64,12 +64,18 @@ class Lammas extends BoxType {
      * @param PlayerDomainCard[] $cards
      * @return void
      */
-    private function validFlagPlacements(Game $game, int $playerId, array $currBoxes, array $cards): array {
+    private function validFlagPlacements(
+        Game $game,
+        int $playerId,
+        array $currBoxes,
+        array $cards,
+    ): array {
         $availColors = array_map(fn($card) => $card->card->lammas, $cards);
         return array_values(
             array_filter(
                 range(7, 27),
-                fn($id) => array_key_exists($id, self::COLORS) && in_array(self::COLORS[$id], $availColors),
+                fn($id) => array_key_exists($id, self::COLORS) &&
+                    in_array(self::COLORS[$id], $availColors),
             ),
         );
     }
@@ -121,7 +127,8 @@ class Lammas extends BoxType {
                 $checkedColorCount = count(
                     array_filter(
                         $checkedBoxes,
-                        fn($box) => $box->boxId >= 7 && self::COLORS[$box->boxId] == $card->card->lammas,
+                        fn($box) => $box->boxId >= 7 &&
+                            self::COLORS[$box->boxId] == $card->card->lammas,
                     ),
                 );
                 if ($checkedColorCount >= 4) {
@@ -146,7 +153,10 @@ class Lammas extends BoxType {
 
             // find and discard a hand card matching the color we're trying to check
             $handCards = $game->playerHandCards($playerId);
-            $toPlay = array_find($handCards, fn($card) => $card->card->lammas === self::COLORS[$boxId]);
+            $toPlay = array_find(
+                $handCards,
+                fn($card) => $card->card->lammas === self::COLORS[$boxId],
+            );
             if ($toPlay === null) {
                 throw new UserException("Invalid color choice");
             }
@@ -177,7 +187,12 @@ class Lammas extends BoxType {
             $game->dump("rb", $rewardBoxIds);
             $reward =
                 count($rewardBoxIds) > 0
-                    ? Reward::boxes(LAMMAS_NAME, $boxId, [LAMMAS_NAME => $rewardBoxIds], undoable: false)
+                    ? Reward::boxes(
+                        LAMMAS_NAME,
+                        $boxId,
+                        [LAMMAS_NAME => $rewardBoxIds],
+                        undoable: false,
+                    )
                     : Reward::none(LAMMAS_NAME, $boxId, undoable: false);
             $out = $this->checkAndPay($game, $playerId, $boxId, false, [], $reward);
 

@@ -51,7 +51,8 @@
   const { id }: { id: string } = $props();
   const activeTokens = $derived(
     tokens.list.filter(
-      (t) => (t.srcId === id && t.phase === "appearing") || (t.destId === id && t.phase === "flying"),
+      (t) =>
+        (t.srcId === id && t.phase === "appearing") || (t.destId === id && t.phase === "flying"),
     ),
   );
 

@@ -19,8 +19,12 @@ class AllocateDefenders extends GameState {
             $game,
             id: StateConstants::ALLOCATE_DEFENDERS,
             type: StateType::PRIVATE,
-            description: clienttranslate('${actplayer} must choose which defenders will take damage'),
-            descriptionMyTurn: clienttranslate('${you} must choose which defenders will take damage'),
+            description: clienttranslate(
+                '${actplayer} must choose which defenders will take damage',
+            ),
+            descriptionMyTurn: clienttranslate(
+                '${you} must choose which defenders will take damage',
+            ),
             transitions: [
                 "attacksDone" => StateConstants::ATTACKS_DONE,
                 "muster" => StateConstants::MUSTER,
@@ -88,10 +92,16 @@ class AllocateDefenders extends GameState {
             if ($gotThrough > 0) {
                 $succeeded = false;
                 // all of the defenders die
-                $deadDefenders = [...$deadDefenders, ...array_map(fn($def) => $def->id, $sideDefenders)];
+                $deadDefenders = [
+                    ...$deadDefenders,
+                    ...array_map(fn($def) => $def->id, $sideDefenders),
+                ];
             } elseif ($gotThrough === 0) {
                 // attack exactly matched defender strength, defenders die but defense was successful
-                $deadDefenders = [...$deadDefenders, ...array_map(fn($def) => $def->id, $sideDefenders)];
+                $deadDefenders = [
+                    ...$deadDefenders,
+                    ...array_map(fn($def) => $def->id, $sideDefenders),
+                ];
             } else {
                 // the player must have selected which ones get hit
                 $hitChoices = $choices[$side];
@@ -146,7 +156,10 @@ class AllocateDefenders extends GameState {
         }
         if (count($deadDefenders) > 0) {
             Game::DbQuery(
-                sprintf("DELETE FROM castle_defender WHERE id IN (%s)", implode(",", $deadDefenders)),
+                sprintf(
+                    "DELETE FROM castle_defender WHERE id IN (%s)",
+                    implode(",", $deadDefenders),
+                ),
             );
         }
 
@@ -191,7 +204,10 @@ class AllocateDefenders extends GameState {
     }
 
     #[PossibleAction]
-    public function actChooseDefenders(int $currentPlayerId, #[JsonParam(name: "choices")] array $choices) {
+    public function actChooseDefenders(
+        int $currentPlayerId,
+        #[JsonParam(name: "choices")] array $choices,
+    ) {
         // got to be really careful about validation here
         foreach ($choices as $side => $ids) {
             // keys are sides

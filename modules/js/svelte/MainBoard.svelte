@@ -75,7 +75,11 @@
           onclick={clickable ? attack : undefined}
           disabled={!clickable}
         >
-          <ScenarioCard face={round <= idx + 1 ? "front" : "back"} mode={scenario.mode} num={scenarioId}>
+          <ScenarioCard
+            face={round <= idx + 1 ? "front" : "back"}
+            mode={scenario.mode}
+            num={scenarioId}
+          >
             <FlyingTokenAnchor id="{meId}-CASTLE ATTACK-{idx}" />
           </ScenarioCard>
         </button>

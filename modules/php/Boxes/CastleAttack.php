@@ -81,7 +81,13 @@ class CastleAttack extends BoxType {
      * @param int $round
      * @param int $playerId
      */
-    private function hasStrength(array $scenario, int $playerPos, Game $game, int $round, int $playerId) {
+    private function hasStrength(
+        array $scenario,
+        int $playerPos,
+        Game $game,
+        int $round,
+        int $playerId,
+    ) {
         $workers = new CastleAttackChoice(
             $game->resources(Resource::SOLDIERS)->get($playerId),
             $game->resources(Resource::KNIGHTS)->get($playerId),
@@ -96,7 +102,12 @@ class CastleAttack extends BoxType {
      * @param Box[] $currBoxes
      * @param int $playerId
      */
-    private function meetsReqs(Game $game, ScenarioCard $card, array $currBoxes, int $playerId): bool {
+    private function meetsReqs(
+        Game $game,
+        ScenarioCard $card,
+        array $currBoxes,
+        int $playerId,
+    ): bool {
         $food = $game->resources(Resource::FOOD)->get($playerId);
         return array_all(
             $card->siegeRequirements,
@@ -139,8 +150,18 @@ class CastleAttack extends BoxType {
                     8,
                     $currBoxes,
                 ),
-                SiegeRequirement::BLACK_HORSE => self::idFilled($playerId, "STABLES", 4, $currBoxes),
-                SiegeRequirement::WHITE_HORSE => self::idFilled($playerId, "STABLES", 8, $currBoxes),
+                SiegeRequirement::BLACK_HORSE => self::idFilled(
+                    $playerId,
+                    "STABLES",
+                    4,
+                    $currBoxes,
+                ),
+                SiegeRequirement::WHITE_HORSE => self::idFilled(
+                    $playerId,
+                    "STABLES",
+                    8,
+                    $currBoxes,
+                ),
             },
         );
     }
@@ -181,7 +202,12 @@ class CastleAttack extends BoxType {
         // base reward by ID
         $reward = match ($round) {
             1 => Reward::boxes($this->name, $boxId, ["BRAVERY" => [null, null]], $resourceCost),
-            2 => Reward::boxes($this->name, $boxId, ["BRAVERY" => [null, null, null]], $resourceCost),
+            2 => Reward::boxes(
+                $this->name,
+                $boxId,
+                ["BRAVERY" => [null, null, null]],
+                $resourceCost,
+            ),
             3 => Reward::boxes(
                 $this->name,
                 $boxId,
@@ -216,7 +242,10 @@ class CastleAttack extends BoxType {
         if ($overwhelmStr === 2) {
             $reward->addResource(Resource::FOOD);
         } elseif ($overwhelmStr === 3) {
-            if (!$overwhelmReward || ($overwhelmReward !== "materials" && $overwhelmReward !== "silver")) {
+            if (
+                !$overwhelmReward ||
+                ($overwhelmReward !== "materials" && $overwhelmReward !== "silver")
+            ) {
                 throw new UserException("Invalid overwhelm reward");
             }
             $reward->addResource(Resource::from($overwhelmReward));
@@ -244,11 +273,16 @@ class CastleAttack extends BoxType {
         ?string $choice = null,
     ): ?Reward {
         // in the form of: '{soldiers: 2, knights: 1, overwhelmCost: {soldiers: 1, knights: 1}, overwhelmReward: "materials"}'
-        $caChoice = new CastleAttackChoice(...json_decode($choice, true, flags: JSON_THROW_ON_ERROR));
+        $caChoice = new CastleAttackChoice(
+            ...json_decode($choice, true, flags: JSON_THROW_ON_ERROR),
+        );
         $totalStr = $caChoice->totalStr();
 
         $round = $game->round->get();
-        $playerPos = $this->highestCheckedBox($playerId, $game->allCheckedBoxes($playerId, $this->name));
+        $playerPos = $this->highestCheckedBox(
+            $playerId,
+            $game->allCheckedBoxes($playerId, $this->name),
+        );
         $scenario = ScenarioCard::setForGame($game->mode(), $game->difficulty());
         $card = $scenario[$round];
 
