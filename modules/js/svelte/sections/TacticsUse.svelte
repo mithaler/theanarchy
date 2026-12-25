@@ -21,7 +21,7 @@
 
   // does not use the doCheck passed to it by CheckBox!
   // uses the one from state instead, passed in by Tactics
-  const startOnClick = $derived(async () => {
+  const startOnClick = async () => {
     if (!tacticChoice.payment || !tacticChoice.func) {
       console.error("Bad state with tactic choice func!");
       return;
@@ -30,7 +30,7 @@
     tacticChoice.payment = undefined;
     tacticChoice.func = undefined;
     restoreCheckBoxesPrivateState(getBga());
-  });
+  };
 </script>
 
 <div class="tactic">

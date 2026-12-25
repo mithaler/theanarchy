@@ -12,7 +12,7 @@
 
   const { availableBoxes, checkedBoxes, isMe, player }: SectionProps = $props();
 
-  const click = $derived((doCheck: ChoiceFunc) => {
+  function click(doCheck: ChoiceFunc) {
     const bga = getBga();
     const player = ctx.data!.players[bga.players.getCurrentPlayerId()]!;
 
@@ -47,7 +47,7 @@
     basicChoice("${you} must choose what to pay", ["patrons", "knights"], (payment: string) =>
       getTacticsChoice(payment),
     );
-  });
+  }
 </script>
 
 <div class="tactics">

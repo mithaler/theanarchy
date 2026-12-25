@@ -34,9 +34,7 @@
         ),
         args: { expectedStr: scenario.castleAttackStrCost },
       },
-      (values: Values, confirm: (values: Values, addlChoice?: string) => Promise<void>) => {
-        return createRawSnippet(() => {
-          return {
+      (values: Values, confirm: (values: Values, addlChoice?: string) => Promise<void>) => createRawSnippet(() => ({
             render: () => `<div style="display: contents"></div>`,
             setup: (target: Element) => {
               const instance = mount(OverwhelmReward, {
@@ -45,9 +43,7 @@
               });
               return () => unmount(instance);
             },
-          };
-        });
-      },
+          })),
     );
   }
 </script>
