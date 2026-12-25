@@ -4,7 +4,7 @@ import esbuild from "esbuild";
 import sveltePlugin from "esbuild-svelte";
 import { sveltePreprocess } from "svelte-preprocess";
 
-await esbuild.build({
+export const buildOpts = {
   entryPoints: ["modules/js/Game.svelte.ts"],
   mainFields: ["svelte", "browser", "module", "main"],
   conditions: ["svelte", "browser"],
@@ -17,13 +17,20 @@ await esbuild.build({
       preprocess: sveltePreprocess(),
       compilerOptions: {
         customElement: ({ filename }) => filename.endsWith(".wc.svelte"),
-        // Styles are injected automatically for custom elements and extracted for standard components.
         css: "external",
         dev: true,
       },
     }),
+    {
+      name: "move-css",
+      setup(build) {
+        build.onEnd(() => {
+          fs.renameSync("modules/js/Game.css", "theanarchy.css");
+        });
+      },
+    },
   ],
   logLevel: "info",
-});
+};
 
-fs.renameSync("modules/js/Game.css", "theanarchy.css");
+await esbuild.build(buildOpts);
