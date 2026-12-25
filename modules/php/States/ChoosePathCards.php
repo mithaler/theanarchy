@@ -38,6 +38,21 @@ class ChoosePathCards extends GameState {
         ];
     }
 
+    private function playerOrder(): array {
+        // order is highest on Castle Attack boxes, then natural order
+        $players = $this->game->getCollectionFromDb(
+            'SELECT
+                player_id, player_no,
+                (
+                    SELECT MAX(box_id) FROM checked_box cb
+                    WHERE cb.section = "CASTLE ATTACK" AND cb.player_id = p.player_id
+                ) AS max_castle_attack
+            FROM `player` p
+            ORDER BY max_castle_attack DESC, player_no ASC;',
+        );
+        return $this->game->createNextPlayerTable(array_keys($players));
+    }
+
     #[PossibleAction]
     public function actChoosePathCard(
         int $currentPlayerId,
@@ -82,7 +97,7 @@ class ChoosePathCards extends GameState {
         if (\count($newArgs["choices"]) === 0) {
             $this->game->gamestate->nextState("checkboxes");
         } else {
-            $this->game->activeNextPlayer();
+            $this->game->gamestate->changeActivePlayer($this->playerOrder()[$currentPlayerId]);
             $this->game->gamestate->nextState("next");
         }
     }
