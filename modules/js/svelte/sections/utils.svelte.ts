@@ -141,7 +141,7 @@ export async function multiResourceChoice(
       resourceTypes,
       isMaxed,
       confirm,
-      player: bga.players.getCurrentPlayer() as AnarchyPlayer,
+      player: ctx.data!.players[bga.players.getCurrentPlayerId()] as AnarchyPlayer,
       confirmComponent,
     },
   });
