@@ -123,6 +123,27 @@ class CheckBoxes extends GameState {
         $this->game->createDefender($currentPlayerId, $type, $side);
     }
 
+    #[PossibleAction]
+    function actConvertResources(
+        int $currentPlayerId,
+        #[StringParam(name: "pay1", enum: ["food", "materials", "silver"])] string $pay1,
+        #[StringParam(name: "pay2", enum: ["food", "materials", "silver"])] string $pay2,
+        #[StringParam(name: "receive", enum: ["food", "materials", "silver"])] string $receive,
+    ) {
+        $this->game->resources($pay1)->inc($currentPlayerId, -1);
+        $this->game->resources($pay2)->inc($currentPlayerId, -1);
+        $this->game->resources($receive)->inc($currentPlayerId, 1);
+        $this->notify->all(
+            "convertResources",
+            clienttranslate('${player_name} converts ${costs} into ${rewards}'),
+            [
+                ...$this->game->playerNotifArgs($currentPlayerId),
+                "costs" => implode(" ", [$pay1, $pay2]),
+                "rewards" => $receive,
+            ],
+        );
+    }
+
     function zombie() {
         $this->actPass($this->game->getCurrentPlayerId());
     }
