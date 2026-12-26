@@ -67,11 +67,14 @@ class NewRound extends GameState {
 
         $incomes = $this->game->getObjectListFromDB(
             <<<SQL
-            SELECT player_id, LCASE(section) AS section, MAX(box_id) AS gain
+            SELECT
+                player_id,
+                LCASE(section) AS section,
+                COALESCE(MAX(box_id), 0) AS gain
             FROM checked_box
             WHERE section IN (
                 'SERFS', 'CRAFTSMEN', 'MATERIALS', 'PATRONS', 'SILVER',
-                'FOOD', 'SOLDIERS', 'KNIGHTS', 'MUSTER', 'RAMPARTS'
+                'FOOD', 'SOLDIERS', 'KNIGHTS', 'RAMPARTS'
             )
             GROUP BY player_id, section;
             SQL
@@ -82,7 +85,7 @@ class NewRound extends GameState {
                 $this->game
                     ->resources(Resource::MUSTER_TOKENS)
                     ->inc((int) $income["player_id"], (int) floor($income["gain"] / 2));
-            } else {
+            } else if ($income["section"] !== "ramparts") {
                 $this->game
                     ->resources(Resource::from($income["section"]))
                     ->inc((int) $income["player_id"], (int) $income["gain"]);
