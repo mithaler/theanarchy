@@ -194,12 +194,12 @@
   .description {
     text-align: center;
     position: absolute;
-    bottom: 56px;
+    bottom: 58px;
     margin: 0px 17px;
     font-size: 2.2em;
     height: 65px;
     width: 350px;
-    line-height: 24px;
+    line-height: 20px;
     align-content: center;
   }
 
@@ -216,6 +216,7 @@
 
   .clickable {
     cursor: pointer;
+    box-shadow: 0px 0px 6px 5px rgba(255, 46, 46, 0.9);
   }
 
   .goal-abbot {

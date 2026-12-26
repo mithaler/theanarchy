@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
+  import { slide } from "svelte/transition";
 
   interface Props {
     header: string;
@@ -9,7 +10,7 @@
   const { header, color, children }: Props = $props();
 </script>
 
-<div class="table-area" style:--area-color={color}>
+<div class="table-area" style:--area-color={color} transition:slide>
   <h2 class="table-area-header">{header}</h2>
   <div class="content">{@render children()}</div>
 </div>

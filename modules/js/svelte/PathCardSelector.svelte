@@ -1,7 +1,9 @@
 <script module lang="ts">
-  import { slide } from "svelte/transition";
   import PathCard from "./cards/PathCard.svelte";
   import { ctx } from "../context.svelte";
+  import TableArea from "./TableArea.svelte";
+  import { flip } from "svelte/animate";
+  import { fade } from "svelte/transition";
 
   export const state: { cards?: string[] } = $state({});
   const onclick = $derived(
@@ -14,16 +16,21 @@
 </script>
 
 {#if state.cards}
-  <div class="path-card-selector" transition:slide>
-    {#each state.cards as card (card)}
-      <PathCard id={card} {onclick} />
-    {/each}
-  </div>
+  <TableArea header={_("Path Cards")}>
+    <div class="path-card-selector">
+      {#each state.cards as card (card)}
+        <div animate:flip={{ duration: 300 }} out:fade={{ duration: 200 }}>
+          <PathCard id={card} {onclick} />
+        </div>
+      {/each}
+    </div>
+  </TableArea>
 {/if}
 
 <style lang="scss">
   .path-card-selector {
-    width: 800px;
+    max-width: 1200px;
+    width: 100%;
     display: flex;
     flex-direction: row;
     justify-content: space-evenly;
