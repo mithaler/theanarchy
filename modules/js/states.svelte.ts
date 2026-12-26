@@ -1,3 +1,4 @@
+import { createRawSnippet, mount, unmount } from "svelte";
 import {
   ctx,
   performAction,
@@ -16,6 +17,9 @@ import {
   totalSelectedStr,
 } from "./svelte/CastleWorkers.svelte";
 import { state as pathCardState } from "./svelte/PathCardSelector.svelte";
+import type { Values } from "./svelte/ResourceChooser.svelte";
+import { multiResourceChoice } from "./svelte/sections/utils.svelte";
+import SingleResourceChooser from "./svelte/SingleResourceChooser.svelte";
 
 export abstract class State<ArgType> {
   game: Game;
@@ -59,8 +63,61 @@ export interface CheckBoxesArgs {
   canUndo: boolean;
 }
 
+function setDisabledState(btn: HTMLButtonElement | null, disabled: boolean) {
+  if (btn) {
+    if (disabled) {
+      btn.classList.add("disabled");
+      btn.disabled = true;
+    } else {
+      btn.classList.remove("disabled");
+      btn.disabled = false;
+    }
+  }
+}
+
 export class CheckBoxes extends State<CheckBoxesArgs> {
-  undoUpdater?: () => void;
+  btnUpdater?: () => void;
+
+  convertResources() {
+    multiResourceChoice(
+      ["food", "materials", "silver"],
+      (values: Values) => values.values().reduce((prev, curr) => prev + curr, 0) === 2,
+      async (values: Values, receive?: string) => {
+        let pay1: string | null = null;
+        let pay2: string | null = null;
+        values.entries().forEach(([key, count]) => {
+          if (count === 2) {
+            pay1 = key;
+            pay2 = key;
+          } else if (count === 1) {
+            if (pay1 === null) {
+              pay1 = key;
+            } else {
+              pay2 = key;
+            }
+          }
+        });
+        return performAction("actConvertResources", { pay1, pay2, receive });
+      },
+      { descriptionmyturn: _("You may convert two resources into any other resource") },
+      (values: Values, confirm: (values: Values, addlChoice?: string) => Promise<void>) =>
+        createRawSnippet(() => ({
+          render: () => `<div style="display: contents"></div>`,
+          setup: (target: Element) => {
+            const instance = mount(SingleResourceChooser, {
+              target,
+              props: {
+                resourceTypes: ["food", "materials", "silver"],
+                confirm: (choice: string) => confirm(values, choice),
+                withArrow: true,
+                disabled: () => values.values().reduce((prev, curr) => prev + curr, 0) !== 2,
+              },
+            });
+            return () => unmount(instance);
+          },
+        })),
+    );
+  }
 
   onEnteringState(args: CheckBoxesArgs, isCurrentPlayerActive: boolean) {
     const playerId = this.bga.players?.getCurrentPlayerId();
@@ -71,27 +128,28 @@ export class CheckBoxes extends State<CheckBoxesArgs> {
       ctx.state.availableWalls = args.availableWalls[playerId];
     }
     ctx.state.canUndo = args.canUndo;
+    this.bga.statusBar.addActionButton(_("Convert Resources"), this.convertResources, {
+      color: "secondary",
+      id: "action-bar-convert-resources-button",
+    });
     this.bga.statusBar.addActionButton(_("Undo"), () => performAction("actUndo"), {
       color: "secondary",
       id: "action-bar-undo-button",
       disabled: !ctx.state.canUndo,
     });
 
-    this.undoUpdater = $effect.root(() => {
+    // the buttons are not Svelte components, so we need an effect to make them reactive
+    this.btnUpdater = $effect.root(() => {
       $effect(() => {
-        const btn: HTMLButtonElement = document.getElementById(
-          "action-bar-undo-button",
-        ) as HTMLButtonElement;
-
-        if (btn) {
-          if (!ctx.state.canUndo) {
-            btn.classList.add("disabled");
-            btn.disabled = true;
-          } else {
-            btn.classList.remove("disabled");
-            btn.disabled = false;
-          }
-        }
+        setDisabledState(
+          document.getElementById("action-bar-undo-button") as HTMLButtonElement,
+          !ctx.state.canUndo,
+        );
+        const me = ctx.data!.players[playerId];
+        setDisabledState(
+          document.getElementById("action-bar-convert-resources-button") as HTMLButtonElement,
+          me.food + me.materials + me.silver < 2,
+        );
       });
     });
     this.addDoneButton(isCurrentPlayerActive);
@@ -105,8 +163,8 @@ export class CheckBoxes extends State<CheckBoxesArgs> {
   }
 
   onLeavingState(): void {
-    if (this.undoUpdater) {
-      this.undoUpdater();
+    if (this.btnUpdater) {
+      this.btnUpdater();
     }
   }
 }
@@ -269,14 +327,7 @@ export class AllocateDefenders extends State<AllocateDefendersState> {
               const notDone = Object.entries(attackChoice.needsChoice!).some(
                 ([side, needed]) => totalSelectedStr(selectedDefenders[side as Side]) < needed,
               );
-
-              if (notDone) {
-                btn.classList.add("disabled");
-                btn.disabled = true;
-              } else {
-                btn.classList.remove("disabled");
-                btn.disabled = false;
-              }
+              setDisabledState(btn, notDone);
             }
           });
         });

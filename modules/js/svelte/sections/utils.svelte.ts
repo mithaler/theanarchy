@@ -114,7 +114,10 @@ export async function multiResourceChoice(
   isMaxed: (values: Values) => boolean,
   finish: (values: Values, addlChoice?: string) => Promise<void>,
   stateDesc: object,
-  confirmComponent?: (values: Values, confirm: (values: Values) => Promise<void>) => Snippet,
+  confirmComponent?: (
+    values: Values,
+    confirm: (values: Values, addlChoice?: string) => Promise<void>,
+  ) => Snippet,
 ) {
   const bga = getBga();
   setCheckBoxesClientState("multiResourceChoice", stateDesc);

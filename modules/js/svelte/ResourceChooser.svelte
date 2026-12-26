@@ -19,7 +19,10 @@
     isMaxed: (values: Values) => boolean;
     confirm: (values: Values, addlChoice?: string) => Promise<void>;
     player: AnarchyPlayer;
-    confirmComponent?: (values: Values, confirm: (values: Values) => Promise<void>) => Snippet;
+    confirmComponent?: (
+      values: Values,
+      confirm: (values: Values, addlChoice?: string) => Promise<void>,
+    ) => Snippet;
   }
   const { resourceTypes, isMaxed, confirm, player, confirmComponent }: Props = $props();
   const values: Values = new SvelteMap<Resource, number>();

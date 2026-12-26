@@ -6,13 +6,18 @@
   interface Props {
     resourceTypes: string[];
     confirm: (choice: string) => Promise<void>;
+    withArrow?: boolean;
+    disabled?: () => boolean;
   }
-  const { resourceTypes, confirm }: Props = $props();
+  const { resourceTypes, confirm, withArrow = false, disabled }: Props = $props();
 </script>
 
 <div transition:slide class="chooser">
+  {#if withArrow}
+    <div class="resource-label">→</div>
+  {/if}
   {#each resourceTypes as resource (resource)}
-    <BgaButton onclick={() => confirm(resource)}>
+    <BgaButton disabled={disabled ? disabled() : false} onclick={() => confirm(resource)}>
       <Icon name={resource} />
     </BgaButton>
   {/each}
@@ -25,5 +30,9 @@
     justify-content: center;
     align-items: center;
     margin: 10px 0;
+  }
+
+  .resource-label {
+    font-size: 200%;
   }
 </style>

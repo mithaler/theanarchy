@@ -34,16 +34,17 @@
         ),
         args: { expectedStr: scenario.castleAttackStrCost },
       },
-      (values: Values, confirm: (values: Values, addlChoice?: string) => Promise<void>) => createRawSnippet(() => ({
-            render: () => `<div style="display: contents"></div>`,
-            setup: (target: Element) => {
-              const instance = mount(OverwhelmReward, {
-                target,
-                props: { values, expectedStr: scenario.castleAttackStrCost, confirm },
-              });
-              return () => unmount(instance);
-            },
-          })),
+      (values: Values, confirm: (values: Values, addlChoice?: string) => Promise<void>) =>
+        createRawSnippet(() => ({
+          render: () => `<div style="display: contents"></div>`,
+          setup: (target: Element) => {
+            const instance = mount(OverwhelmReward, {
+              target,
+              props: { values, expectedStr: scenario.castleAttackStrCost, confirm },
+            });
+            return () => unmount(instance);
+          },
+        })),
     );
   }
 </script>
