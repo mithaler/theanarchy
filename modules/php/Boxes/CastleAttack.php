@@ -47,13 +47,10 @@ class CastleAttack extends BoxType {
 
     public static function playerStrCost(array $scenario, int $playerId, int $round): int {
         $position = Game::getUniqueValueFromDB(
-            "SELECT MAX(box_id)
+            "SELECT COALESCE(MAX(box_id), 0)
             FROM checked_box
             WHERE player_id = $playerId AND section = 'CASTLE ATTACK'",
         );
-        if ($position === null) {
-            $position = 0;
-        }
         return self::strCost($scenario, (int) $position, $round);
     }
 

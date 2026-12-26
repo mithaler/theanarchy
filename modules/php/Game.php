@@ -195,7 +195,7 @@ class Game extends \Bga\GameFramework\Table {
         $result["scenario"]["difficulty"] = $difficulty;
         $result["scenario"]["cards"] = $scenario;
         $result["scenario"]["castleAttackStrCost"] = CastleAttack::playerStrCost(
-            array_values($scenario),
+            ScenarioCard::setForGame($mode, $difficulty), // indexed by round, not scenario ID
             $currentPlayerId,
             $this->round->get(),
         );
