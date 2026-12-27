@@ -443,17 +443,9 @@ class Reward {
             $args["costs"] = implode(" ", $costs);
         }
 
-        if (!$hasGains && !$hasCosts) {
-            $message = \clienttranslate('${player_name} checks ${boxName}');
-        } elseif ($hasGains && !$hasCosts) {
-            $message = \clienttranslate('${player_name} checks ${boxName} and gains ${rewards}');
-        } elseif (!$hasGains && $hasCosts) {
-            $message = \clienttranslate('${player_name} checks ${boxName} and pays ${costs}');
-        } elseif ($hasGains && $hasCosts) {
-            $message = \clienttranslate(
-                '${player_name} checks ${boxName}, pays ${costs}, and gains ${rewards}',
-            );
-        }
+        $message = $section
+            ? $section->grantMessage($args, $hasGains, $hasCosts)
+            : BoxType::genericGrantMessage($args, $hasGains, $hasCosts);
 
         $game->notify->all("boxReward", $message, $args);
     }
@@ -543,6 +535,32 @@ abstract class BoxType {
      *
      *   [RESOURCE::Something, RESOURCE::Another->value => 2]
      */
+
+    public static function genericGrantMessage(array $args, bool $hasGains, bool $hasCosts) {
+        if (!$hasGains && !$hasCosts) {
+            return clienttranslate('${player_name} checks ${boxName}');
+        } elseif ($hasGains && !$hasCosts) {
+            return clienttranslate('${player_name} checks ${boxName} and gains ${rewards}');
+        } elseif (!$hasGains && $hasCosts) {
+            return clienttranslate('${player_name} checks ${boxName} and pays ${costs}');
+        } elseif ($hasGains && $hasCosts) {
+            return clienttranslate(
+                '${player_name} checks ${boxName}, pays ${costs}, and gains ${rewards}',
+            );
+        }
+    }
+
+    /**
+     * Returns a translated message for this section's reward grant notifications.
+     * @param array $args Contains player_name, boxName, rewards and costs.
+     * @param bool $hasGains True if there are gains.
+     * @param bool $hasCosts True if there are costs.
+     * @return string The translated message.
+     */
+    public function grantMessage(array $args, bool $hasGains, bool $hasCosts) {
+        return self::genericGrantMessage($args, $hasGains, $hasCosts);
+    }
+
     protected function canPay(Game &$game, int $playerId, array $resources): bool {
         if (\array_is_list($resources)) {
             foreach ($resources as $res) {
