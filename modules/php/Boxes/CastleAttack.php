@@ -303,4 +303,10 @@ class CastleAttack extends BoxType {
 
         return $this->checkAndPay($game, $playerId, $boxId, true, $cost, $reward);
     }
+
+    public function grantMessage(array $args, bool $hasGains, bool $hasCosts) {
+        return clienttranslate(
+            '${player_name} storms a castle, pays ${costs}, and gains ${rewards}',
+        );
+    }
 }
