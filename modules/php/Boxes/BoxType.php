@@ -396,10 +396,13 @@ class Reward {
     }
 
     private function notify(Game $game, int $playerId, bool $topLevel = false) {
+        $section = SECTIONS[$this->fromSection] ?? null;
+        $translatedName = $section ? $section->translatedName() : $this->fromSection;
+
         $args = [
             ...$game->playerNotifArgs($playerId),
             "boxSection" => $this->fromSection,
-            "boxName" => SECTIONS[$this->fromSection]->translatedName(),
+            "boxName" => $translatedName,
             "boxId" => $this->fromId,
             "canUndo" => $topLevel ? $this->undoable : null,
         ];
