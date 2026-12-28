@@ -11,6 +11,7 @@
   import AttackCard from "./cards/AttackCard.svelte";
   import PathCard from "./cards/PathCard.svelte";
   import type { PlayerBoardProps } from "./PlayerArea.svelte";
+  import PlayerCardDisplay from "./PlayerCardDisplay.svelte";
 
   const { player }: PlayerBoardProps = $props();
   const attackCards = $derived(player.attackCards);
@@ -32,7 +33,9 @@
       </button>
     {/each}
   </div>
-  <div class="board"></div>
+  <div class="board">
+    <PlayerCardDisplay {player} />
+  </div>
   <div class="path-cards">
     {#each player.pathCards as pathCard (pathCard)}
       <div class="path-card-wrapper">

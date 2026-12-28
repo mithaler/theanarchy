@@ -43,6 +43,7 @@ import {
 // Must be imported first to be defined as a custom element
 import "./svelte/Icon.wc.svelte";
 import { flyToken } from "./svelte/FlyingTokenAnchor.svelte";
+import { showCard } from "./svelte/PlayerCardDisplay.svelte";
 
 interface CreateDefenderArgs extends CastleDefender {
   player_id: number;
@@ -284,5 +285,11 @@ export class Game {
 
   async notif_spyAttackCard({ targetPlayerId, position, attack }: SpyAttackCardArgs) {
     ctx.data!.players[targetPlayerId].attackCards[position] = attack;
+  }
+
+  async notif_domainDraw(args: { player_id: string; cardIds: number[]; hold: boolean }) {
+    args.cardIds.forEach((c) => {
+      showCard(args.player_id.toString(), c, args.hold);
+    });
   }
 }

@@ -1,41 +1,54 @@
 <script lang="ts">
+  import { fade } from "svelte/transition";
+
   interface Props {
     id: number;
-    player: 1 | 2 | 3 | 4;
+    playerColor: "red" | "blue" | "yellow" | "green";
     face: "front" | "back";
   }
-  const { id, player, face }: Props = $props();
+  const { id, playerColor, face }: Props = $props();
+  const scale = 0.43;
 </script>
 
-<div
-  class={[
-    "player-card",
-    face === "front" ? `player-card-front-${id}` : `player-card-back-${player}`,
-  ]}
-></div>
+<div class="card-frame" style:--card-scale={scale}>
+  <div
+    class={[
+      "player-card",
+      face === "front" ? `player-card-front-${id}` : `player-card-back-${playerColor}`,
+    ]}
+    transition:fade
+  ></div>
+</div>
 
 <style lang="scss">
+  .card-frame {
+    width: calc(305px * var(--card-scale));
+    height: calc(475px * var(--card-scale));
+  }
+
   .player-card {
     background-image: url("img/player_cards.webp");
     background-repeat: no-repeat;
     display: inline-block;
     width: 305px;
     height: 475px;
+    transform-origin: top left;
+    transform: scale(var(--card-scale));
   }
 
-  .player-card-back-1 {
+  .player-card-back-red {
     background-position: -306px -0px;
   }
 
-  .player-card-back-2 {
+  .player-card-back-blue {
     background-position: -612px -0px;
   }
 
-  .player-card-back-3 {
+  .player-card-back-yellow {
     background-position: -918px -0px;
   }
 
-  .player-card-back-4 {
+  .player-card-back-green {
     background-position: -0px -0px;
   }
 

@@ -594,6 +594,7 @@ class Game extends \Bga\GameFramework\Table {
                 ...$this->playerNotifArgs($playerId),
                 "cardCount" => \count($cards),
                 "cardIds" => array_map(fn($card) => (int) $card["type"], $cards),
+                "hold" => $hold,
             ],
         );
 
