@@ -1,17 +1,15 @@
 <script module lang="ts">
-  interface DisplayedCard {
-    playerId: string;
+  export interface DisplayedCard {
     cardId: number;
     face: "front" | "back";
   }
-  let cards: DisplayedCard[] = $state([]);
 
-  export async function showCard(playerId: string, cardId: number, hold: boolean) {
-    const card: DisplayedCard = { playerId, cardId, face: "back" };
-    cards.push(card);
+  export async function showCard(playerId: number, cardId: number, hold: boolean) {
+    const card: DisplayedCard = { cardId, face: "back" };
+    ctx.data!.players[playerId].domainCards.push(card);
 
     await new Promise((r) => setTimeout(r, 500));
-    const item = cards.find((c) => c.cardId === cardId);
+    const item = ctx.data!.players[playerId].domainCards.find((c) => c.cardId === cardId);
     if (item) item.face = "front";
 
     if (!hold) {
@@ -20,8 +18,10 @@
     }
   }
 
-  export function removeCard(playerId: string, cardId: number) {
-    cards = cards.filter((c) => c.playerId === playerId && c.cardId === cardId);
+  export function removeCard(playerId: number, cardId: number) {
+    ctx.data!.players[playerId].domainCards = ctx.data!.players[playerId].domainCards.filter(
+      (c) => c.cardId === cardId,
+    );
   }
 
   function playerColor(htmlColor: string): "red" | "green" | "blue" | "yellow" {
@@ -39,15 +39,15 @@
 </script>
 
 <script lang="ts">
-  import type { AnarchyPlayer } from "../context.svelte";
+  import { ctx, type AnarchyPlayer } from "../context.svelte";
   import PlayerCard from "./cards/PlayerCard.svelte";
   const { player }: { player: AnarchyPlayer } = $props();
 
-  const myCards = $derived(cards.filter((c) => c.playerId === player.id));
+  const myCards = $derived(player.domainCards);
 </script>
 
 <div class="player-cards">
-  {#each myCards as card (card.cardId)}
+  {#each myCards as card, idx (idx)}
     <PlayerCard playerColor={playerColor(player.color)} face={card.face} id={card.cardId} />
   {/each}
 </div>

@@ -29,8 +29,6 @@ use Bga\GameFramework\UserException;
 
 use const Bga\Games\theanarchy\Boxes\SECTIONS;
 use const Bga\Games\theanarchy\PATH_CARDS;
-use const Bga\Games\theanarchy\DOMAIN_CARDS;
-use const Bga\Games\theanarchy\ATTACK_CARDS;
 use Bga\Games\theanarchy\States\InitialSetup;
 use Bga\Games\theanarchy\Resource;
 use Bga\Games\theanarchy\PlayerDomainCard;
@@ -175,6 +173,7 @@ class Game extends \Bga\GameFramework\Table {
             );
             $player["pathCards"] = array_values(array_map(fn($c) => $c["type"], $playerPathCards));
             $player["defenders"] = [];
+            $player["domainCards"] = array_values($this->playerHandCards($playerId));
         }
 
         $defenders = self::getObjectListFromDB(
@@ -599,10 +598,7 @@ class Game extends \Bga\GameFramework\Table {
         );
 
         // convert to rich domain card objects with all the data
-        $richCards = array_map(
-            fn($card) => new PlayerDomainCard($card["id"], DOMAIN_CARDS[(int) $card["type"]]),
-            $cards,
-        );
+        $richCards = array_map(fn($card) => PlayerDomainCard::fromCardArray($card), $cards);
         return $richCards;
     }
 

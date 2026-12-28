@@ -328,13 +328,23 @@ const DOMAIN_CARDS = [
 ];
 
 /** A domain card held by a player, containing its ID (so it can be moved easily). */
-class PlayerDomainCard {
-    public function __construct(public string $id, public DomainCard $card) {}
+class PlayerDomainCard implements JSONSerializable {
+    public DomainCard $card;
+
+    public function __construct(public string $id, public int $cardId) {
+        $this->card = DOMAIN_CARDS[$cardId];
+    }
 
     public static function fromCardArray(array $from): PlayerDomainCard {
         $id = $from["id"];
-        $card = DOMAIN_CARDS[$from["type"]];
-        return new PlayerDomainCard($id, $card);
+        return new PlayerDomainCard($id, (int) $from["type"]);
+    }
+
+    public function jsonSerialize(): mixed {
+        // to the frontend, "id" is the back display, not the individual card from among all 4 decks
+        // all the frontend needs here is a number!
+        // always show the front because the back is only for the frontend to be dramatic
+        return ["cardId" => $this->cardId, "face" => "front"];
     }
 }
 

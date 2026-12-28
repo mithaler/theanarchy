@@ -1,4 +1,5 @@
 import type { Fighter } from "./svelte/CastleWorkers.svelte";
+import type { DisplayedCard } from "./svelte/PlayerCardDisplay.svelte";
 
 export type AnarchyBga = Bga<AnarchyPlayer, AnarchyData>;
 
@@ -54,6 +55,7 @@ export interface AnarchyPlayer extends Player {
   musterTokens: number;
 
   attackCards: Record<number, Attack>;
+  domainCards: DisplayedCard[];
   defenders: CastleDefender[];
   pathCards: string[];
   checkedBoxes: BoxSet;
