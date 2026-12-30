@@ -81,7 +81,7 @@ export class CheckBoxes extends State<CheckBoxesArgs> {
   convertResources() {
     multiResourceChoice(
       ["food", "materials", "silver"],
-      (values: Values) => values.values().reduce((prev, curr) => prev + curr, 0) === 2,
+      (values: Values) => values.countSum() === 2,
       async (values: Values, receive?: string) => {
         let pay1: string | null = null;
         let pay2: string | null = null;
@@ -109,10 +109,7 @@ export class CheckBoxes extends State<CheckBoxesArgs> {
               resourceTypes: ["food", "materials", "silver"],
               confirm: (choice: string) => confirm()(getValues(), choice),
               withArrow: true,
-              disabled: () =>
-                getValues()
-                  .values()
-                  .reduce((prev, curr) => prev + curr, 0) !== 2,
+              disabled: () => getValues().countSum() !== 2,
             },
           });
           return () => unmount(instance);

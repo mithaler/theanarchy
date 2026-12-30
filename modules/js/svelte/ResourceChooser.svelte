@@ -5,7 +5,11 @@
   // this technically allows some dumb and wrong things
   // like attackCards that I'm too lazy to fix
   export type Resource = keyof AnarchyPlayer;
-  export type Values = Map<Resource, number>;
+  export class Values extends SvelteMap<Resource, number> {
+    countSum() {
+      return this.values().reduce((prev, curr) => prev + curr, 0);
+    }
+  }
   export type ConfirmFunc = (values: Values, addlChoice?: string) => Promise<void>;
 </script>
 
@@ -23,7 +27,7 @@
     confirmComponent?: Snippet<[Values, ConfirmFunc]>;
   }
   const { resourceTypes, isMaxed, confirm, player, confirmComponent }: Props = $props();
-  const values: Values = new SvelteMap<Resource, number>();
+  const values: Values = new Values();
   const maxed = $derived(isMaxed(values));
 </script>
 
