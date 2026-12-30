@@ -239,21 +239,21 @@ class Michaelmas extends BoxType {
             } else {
                 // we didn't complete a set
                 $reward = Reward::none($this->name, $boxId, undoable: false);
+            }
 
-                // notify new available, only if we haven't switched states
-                if ($game->gamestate->getCurrentStateId($playerId) == StateConstants::MICHAELMAS) {
-                    $newAllBoxes = [
-                        ...$currBoxes,
-                        new Box($this->name, $boxId, $playerId, $writtenValue),
-                    ];
-                    $game->notify->player($playerId, "michaelmasUpdate", "", [
-                        "availableBoxesByNum" => $this->validBoxesByNum(
-                            \array_map(fn($card) => $card->card->michaelmas, $cards),
-                            $playerId,
-                            $newAllBoxes,
-                        ),
-                    ]);
-                }
+            // notify new available, only if we haven't switched states
+            if ($game->gamestate->getCurrentStateId($playerId) == StateConstants::MICHAELMAS) {
+                $newAllBoxes = [
+                    ...$currBoxes,
+                    new Box($this->name, $boxId, $playerId, $writtenValue),
+                ];
+                $game->notify->player($playerId, "michaelmasUpdate", "", [
+                    "availableBoxesByNum" => $this->validBoxesByNum(
+                        \array_map(fn($card) => $card->card->michaelmas, $cards),
+                        $playerId,
+                        $newAllBoxes,
+                    ),
+                ]);
             }
 
             return $this->checkAndPay($game, $playerId, $boxId, false, [], $reward, $writtenValue);

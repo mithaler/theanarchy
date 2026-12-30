@@ -12,7 +12,7 @@ import ResourceChooser, {
   type Resource,
   type Values,
 } from "../ResourceChooser.svelte";
-import { CheckBoxes } from "../../states.svelte";
+import { CheckBoxes, Michaelmas } from "../../states.svelte";
 import SingleResourceChooser from "../SingleResourceChooser.svelte";
 
 export interface SectionProps {
@@ -62,6 +62,10 @@ export function restoreCheckBoxesPrivateState(bga: AnarchyBga) {
   const state = bga.states.getCurrentPlayerStateClass();
   if (state instanceof CheckBoxes) {
     state.onEnteringState(state.args, true);
+  } else if (state instanceof Michaelmas) {
+    // We have to hack the state back here.
+    // I hate this.
+    bga.statusBar.setTitle(_("${you} must fill in Michaelmas numbers"));
   }
   ctx.locked = false;
 }
