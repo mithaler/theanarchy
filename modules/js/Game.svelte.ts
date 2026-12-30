@@ -43,7 +43,7 @@ import {
 // Must be imported first to be defined as a custom element
 import "./svelte/Icon.wc.svelte";
 import { flyToken } from "./svelte/FlyingTokenAnchor.svelte";
-import { removeCard, showCard } from "./svelte/PlayerCardDisplay.svelte";
+import { removeCard, showCard } from "./svelte/DomainCardDisplay.svelte";
 
 interface CreateDefenderArgs extends CastleDefender {
   player_id: number;

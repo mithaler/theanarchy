@@ -42,7 +42,7 @@
   import { flip } from "svelte/animate";
 
   import { ctx, type AnarchyPlayer } from "../context.svelte";
-  import PlayerCard from "./cards/PlayerCard.svelte";
+  import DomainCard from "./cards/DomainCard.svelte";
   const { player }: { player: AnarchyPlayer } = $props();
 
   const myCards = $derived(player.domainCards);
@@ -51,7 +51,7 @@
 <div class="player-cards">
   {#each myCards as card (card.cardId)}
     <div animate:flip={{ duration: 300 }}>
-      <PlayerCard playerColor={playerColor(player.color)} face={card.face} id={card.cardId} />
+      <DomainCard playerColor={playerColor(player.color)} face={card.face} id={card.cardId} />
     </div>
   {/each}
 </div>
