@@ -108,6 +108,29 @@ class Lammas extends BoxType {
         );
     }
 
+    private function discardUnplayableCards(
+        Game $game,
+        int $playerId,
+        array $checkedBoxes,
+        array &$cards,
+    ) {
+        foreach ($cards as $idx => $card) {
+            // are there 3 checked boxes matching its color?
+            $checkedColorCount = count(
+                array_filter(
+                    $checkedBoxes,
+                    fn($box) => $box->section === LAMMAS_NAME &&
+                        $box->boxId >= 7 &&
+                        self::COLORS[$box->boxId] == $card->card->lammas,
+                ),
+            );
+            if ($checkedColorCount >= 3) {
+                $game->discardCard($playerId, $card->id);
+                unset($cards[$idx]);
+            }
+        }
+    }
+
     public function check(
         Game $game,
         int $playerId,
@@ -121,21 +144,7 @@ class Lammas extends BoxType {
         if ($boxId <= 6) {
             $cards = $game->drawDomainCards($playerId, 2, true);
 
-            // discard any unplayable cards
-            foreach ($cards as $idx => $card) {
-                // are there 4 checked boxes matching its color?
-                $checkedColorCount = count(
-                    array_filter(
-                        $checkedBoxes,
-                        fn($box) => $box->boxId >= 7 &&
-                            self::COLORS[$box->boxId] == $card->card->lammas,
-                    ),
-                );
-                if ($checkedColorCount >= 4) {
-                    $game->discardCard($playerId, $card->id);
-                    unset($cards[$idx]);
-                }
-            }
+            $this->discardUnplayableCards($game, $playerId, $checkedBoxes, $cards);
 
             // if available flags, switch to Lammas state
             if (count($cards) > 0) {
@@ -160,8 +169,13 @@ class Lammas extends BoxType {
             if ($toPlay === null) {
                 throw new UserException("Invalid color choice");
             }
+
             $game->discardCard($playerId, $toPlay->id);
-            if (count($handCards) === 1) {
+
+            // we may have just made remaining cards unplayable, if so discard it
+            $this->discardUnplayableCards($game, $playerId, $checkedBoxes, $handCards);
+
+            if (count($game->playerHandCards($playerId)) === 0) {
                 // if that was the last card, go back to regular checkbox state
                 $game->gamestate->nextPrivateState($playerId, "checkboxes");
             }
@@ -184,7 +198,6 @@ class Lammas extends BoxType {
                 }
             }
 
-            $game->dump("rb", $rewardBoxIds);
             $reward =
                 count($rewardBoxIds) > 0
                     ? Reward::boxes(

@@ -2,5 +2,4 @@
 * Resource conversion isn't undoable
 * Displayed domain cards don't disappear on use
 * Lammas:
-  * Detect no-available-choices and discard all remaining cards
   * Doesn't show checked rewards on page load
