@@ -225,8 +225,8 @@ class Lammas extends BoxType {
 
             // reward for filling in a box between flags
         } elseif (array_key_exists($boxId, self::REWARDS) && !$pay) {
-            return Reward::boxes(LAMMAS_NAME, $boxId, [self::REWARDS[$boxId]]);
-            //return $this->checkAndPay($game, $playerId, $boxId, false, [], $reward);
+            $reward = Reward::boxes(LAMMAS_NAME, $boxId, [self::REWARDS[$boxId]]);
+            return $this->checkAndPay($game, $playerId, $boxId, false, [], $reward);
         }
     }
 }
