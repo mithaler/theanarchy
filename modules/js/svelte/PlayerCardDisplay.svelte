@@ -20,7 +20,7 @@
 
   export function removeCard(playerId: number, cardId: number) {
     ctx.data!.players[playerId].domainCards = ctx.data!.players[playerId].domainCards.filter(
-      (c) => c.cardId === cardId,
+      (c) => c.cardId !== cardId,
     );
   }
 
@@ -39,6 +39,8 @@
 </script>
 
 <script lang="ts">
+  import { flip } from "svelte/animate";
+
   import { ctx, type AnarchyPlayer } from "../context.svelte";
   import PlayerCard from "./cards/PlayerCard.svelte";
   const { player }: { player: AnarchyPlayer } = $props();
@@ -47,8 +49,10 @@
 </script>
 
 <div class="player-cards">
-  {#each myCards as card, idx (idx)}
-    <PlayerCard playerColor={playerColor(player.color)} face={card.face} id={card.cardId} />
+  {#each myCards as card (card.cardId)}
+    <div animate:flip={{ duration: 300 }}>
+      <PlayerCard playerColor={playerColor(player.color)} face={card.face} id={card.cardId} />
+    </div>
   {/each}
 </div>
 

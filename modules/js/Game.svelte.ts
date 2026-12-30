@@ -43,7 +43,7 @@ import {
 // Must be imported first to be defined as a custom element
 import "./svelte/Icon.wc.svelte";
 import { flyToken } from "./svelte/FlyingTokenAnchor.svelte";
-import { showCard } from "./svelte/PlayerCardDisplay.svelte";
+import { removeCard, showCard } from "./svelte/PlayerCardDisplay.svelte";
 
 interface CreateDefenderArgs extends CastleDefender {
   player_id: number;
@@ -289,7 +289,11 @@ export class Game {
 
   async notif_domainDraw(args: { player_id: string; cardIds: number[]; hold: boolean }) {
     args.cardIds.forEach((c) => {
-      showCard(args.player_id.toString(), c, args.hold);
+      showCard(parseInt(args.player_id, 10), c, args.hold);
     });
+  }
+
+  async notif_domainDiscard(args: { player_id: number; cardId: number }) {
+    removeCard(args.player_id, args.cardId);
   }
 }
