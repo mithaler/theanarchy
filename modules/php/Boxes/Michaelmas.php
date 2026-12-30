@@ -212,6 +212,7 @@ class Michaelmas extends BoxType {
                 $resourceChoices = \array_slice($choices, 1);
                 $nonChoiceRewards = \array_filter($rewardSet, fn($r) => $r !== null);
                 $expectedResourceChoices = \count($rewardSet) - \count($nonChoiceRewards);
+                $setBoxId = $setIdx + 25;
                 if (\count($resourceChoices) != $expectedResourceChoices) {
                     throw new UserException(
                         "Expected $expectedResourceChoices choices, got " .
@@ -233,7 +234,7 @@ class Michaelmas extends BoxType {
                     $this->name,
                     $boxId,
                     $resourceRewards,
-                    $nonChoiceRewards,
+                    ["MICHAELMAS" => [$setBoxId]],
                     undoable: false,
                 );
             } else {
@@ -257,6 +258,10 @@ class Michaelmas extends BoxType {
             }
 
             return $this->checkAndPay($game, $playerId, $boxId, false, [], $reward, $writtenValue);
+        } elseif ($boxId >= 25 && $boxId <= 33) {
+            // set completion box
+            $reward = Reward::none("MICHAELMAS", $boxId, null, undoable: false);
+            return $this->checkAndPay($game, $playerId, $boxId, false, [], $reward);
         }
         throw new UserException("Cannot check Michaelmas");
     }
