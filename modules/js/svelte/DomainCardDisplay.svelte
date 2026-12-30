@@ -13,7 +13,7 @@
     if (item) item.face = "front";
 
     if (!hold) {
-      await new Promise((r) => setTimeout(r, 1000));
+      await new Promise((r) => setTimeout(r, 5000));
       removeCard(playerId, cardId);
     }
   }

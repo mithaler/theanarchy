@@ -3,3 +3,4 @@
 * Lammas:
   * Detect no-available-choices and discard all remaining cards
   * Doesn't show checked rewards on page load
+* St. Valentine's Festival cards disappear immediately (because it does $game->discardCard on backend)
