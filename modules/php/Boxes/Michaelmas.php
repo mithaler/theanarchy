@@ -179,7 +179,7 @@ class Michaelmas extends BoxType {
                 // sanity check -- if this happened our validation is bugged!?
                 throw new UserException("Can't discard!?");
             }
-            $game->discardCard($toDiscard->id, $playerId);
+            $game->discardCard($playerId, $toDiscard->id);
 
             // TODO: handle case where discarding that card made the _other_ card unplayable
             // isn't this box great :'(
