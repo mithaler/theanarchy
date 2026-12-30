@@ -1,39 +1,34 @@
 <script lang="ts">
-  import { fade } from "svelte/transition";
+  import type { CardFace } from "./FlippingCard.svelte";
+  import FlippingCard from "./FlippingCard.svelte";
 
   interface Props {
     id: number;
     playerColor: "red" | "blue" | "yellow" | "green";
-    face: "front" | "back";
+    face: CardFace;
   }
   const { id, playerColor, face }: Props = $props();
   const scale = 0.43;
 </script>
 
-<div class="card-frame" style:--card-scale={scale}>
-  <div
-    class={[
-      "player-card",
-      face === "front" ? `player-card-front-${id}` : `player-card-back-${playerColor}`,
-    ]}
-    transition:fade
-  ></div>
+<div>
+  <FlippingCard displayed={face} {scale}>
+    {#snippet front()}
+      <div class={["player-card", `player-card-front-${id}`]}></div>
+    {/snippet}
+    {#snippet back()}
+      <div class={["player-card", `player-card-back-${playerColor}`]}></div>
+    {/snippet}
+  </FlippingCard>
 </div>
 
 <style lang="scss">
-  .card-frame {
-    width: calc(305px * var(--card-scale));
-    height: calc(475px * var(--card-scale));
-  }
-
   .player-card {
     background-image: url("img/player_cards.webp");
     background-repeat: no-repeat;
     display: inline-block;
     width: 305px;
     height: 475px;
-    transform-origin: top left;
-    transform: scale(var(--card-scale));
   }
 
   .player-card-back-red {

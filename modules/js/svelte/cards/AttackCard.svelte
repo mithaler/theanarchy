@@ -1,9 +1,9 @@
 <script lang="ts">
-  import FlippingCard from "./FlippingCard.svelte";
+  import FlippingCard, { type CardFace } from "./FlippingCard.svelte";
 
   interface Props {
     id: number;
-    face: "front" | "back";
+    face: CardFace;
     scale?: number;
   }
   const { id, face, scale }: Props = $props();
