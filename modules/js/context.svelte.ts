@@ -59,6 +59,7 @@ export interface AnarchyPlayer extends Player {
   defenders: CastleDefender[];
   pathCards: string[];
   checkedBoxes: BoxSet;
+  michaelmasNumbers: Record<number, string>;
 }
 
 export type PlayerKey = keyof AnarchyPlayer;

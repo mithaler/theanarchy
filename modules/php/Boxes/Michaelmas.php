@@ -198,6 +198,13 @@ class Michaelmas extends BoxType {
                 $cards,
             );
 
+            // write number
+            $game->notify->all("addMichaelmasNumber", "", [
+                ...$game->playerNotifArgs($playerId),
+                "boxId" => $boxId,
+                "number" => $choices[0],
+            ]);
+
             // any cards left? if not, return to normal checkboxing
             if (\count($cards) === 0) {
                 $game->gamestate->nextPrivateState($playerId, "checkboxes");

@@ -174,6 +174,15 @@ class Game extends \Bga\GameFramework\Table {
             $player["pathCards"] = array_values(array_map(fn($c) => $c["type"], $playerPathCards));
             $player["defenders"] = [];
             $player["domainCards"] = array_values($this->playerHandCards($playerId));
+            $player["michaelmasNumbers"] = [];
+        }
+
+        // go through checkedBoxes and add Michaelmas written values
+        foreach ($checkedBoxes as $box) {
+            if ($box->section === "MICHAELMAS" && $box->writtenValue) {
+                $result["players"][$box->playerId]["michaelmasNumbers"][$box->boxId] =
+                    $box->writtenValue;
+            }
         }
 
         $defenders = self::getObjectListFromDB(

@@ -87,6 +87,7 @@
       state={getState(id, isMe, checkedBoxes, availableBoxes)}
       {width}
       click={includeClick ? clickFunc(id) : undefined}
+      writtenValue={player.michaelmasNumbers[id]}
     />
   </div>
 {/snippet}

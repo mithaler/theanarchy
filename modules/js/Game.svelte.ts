@@ -296,4 +296,8 @@ export class Game {
   async notif_domainDiscard(args: { player_id: number; cardId: number }) {
     removeCard(args.player_id, args.cardId);
   }
+
+  async notif_addMichaelmasNumber(args: { player_id: number; boxId: number; number: string }) {
+    ctx.data!.players[args.player_id].michaelmasNumbers[args.boxId] = args.number;
+  }
 }
