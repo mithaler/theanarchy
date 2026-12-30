@@ -17,7 +17,7 @@ import {
   totalSelectedStr,
 } from "./svelte/CastleWorkers.svelte";
 import { state as pathCardState } from "./svelte/PathCardSelector.svelte";
-import type { Values } from "./svelte/ResourceChooser.svelte";
+import type { ConfirmFunc, Values } from "./svelte/ResourceChooser.svelte";
 import { multiResourceChoice } from "./svelte/sections/utils.svelte";
 import SingleResourceChooser from "./svelte/SingleResourceChooser.svelte";
 
@@ -100,22 +100,24 @@ export class CheckBoxes extends State<CheckBoxesArgs> {
         return performAction("actConvertResources", { pay1, pay2, receive });
       },
       { descriptionmyturn: _("You may convert two resources into any other resource") },
-      (values: Values, confirm: (values: Values, addlChoice?: string) => Promise<void>) =>
-        createRawSnippet(() => ({
-          render: () => `<div style="display: contents"></div>`,
-          setup: (target: Element) => {
-            const instance = mount(SingleResourceChooser, {
-              target,
-              props: {
-                resourceTypes: ["food", "materials", "silver"],
-                confirm: (choice: string) => confirm(values, choice),
-                withArrow: true,
-                disabled: () => values.values().reduce((prev, curr) => prev + curr, 0) !== 2,
-              },
-            });
-            return () => unmount(instance);
-          },
-        })),
+      createRawSnippet((getValues: () => Values, confirm: () => ConfirmFunc) => ({
+        render: () => `<div style="display: contents"></div>`,
+        setup: (target: Element) => {
+          const instance = mount(SingleResourceChooser, {
+            target,
+            props: {
+              resourceTypes: ["food", "materials", "silver"],
+              confirm: (choice: string) => confirm()(getValues(), choice),
+              withArrow: true,
+              disabled: () =>
+                getValues()
+                  .values()
+                  .reduce((prev, curr) => prev + curr, 0) !== 2,
+            },
+          });
+          return () => unmount(instance);
+        },
+      })),
     );
   }
 

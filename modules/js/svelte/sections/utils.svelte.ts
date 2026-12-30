@@ -7,7 +7,11 @@ import {
   type AnarchyBga,
   type AnarchyPlayer,
 } from "../../context.svelte";
-import ResourceChooser, { type Resource, type Values } from "../ResourceChooser.svelte";
+import ResourceChooser, {
+  type ConfirmFunc,
+  type Resource,
+  type Values,
+} from "../ResourceChooser.svelte";
 import { CheckBoxes } from "../../states.svelte";
 import SingleResourceChooser from "../SingleResourceChooser.svelte";
 
@@ -112,12 +116,9 @@ export function basicChoice(
 export async function multiResourceChoice(
   resourceTypes: Resource[],
   isMaxed: (values: Values) => boolean,
-  finish: (values: Values, addlChoice?: string) => Promise<void>,
+  finish: ConfirmFunc,
   stateDesc: object,
-  confirmComponent?: (
-    values: Values,
-    confirm: (values: Values, addlChoice?: string) => Promise<void>,
-  ) => Snippet,
+  confirmComponent?: Snippet<[Values, ConfirmFunc]>,
 ) {
   const bga = getBga();
   setCheckBoxesClientState("multiResourceChoice", stateDesc);

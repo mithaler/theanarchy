@@ -6,6 +6,7 @@
   // like attackCards that I'm too lazy to fix
   export type Resource = keyof AnarchyPlayer;
   export type Values = Map<Resource, number>;
+  export type ConfirmFunc = (values: Values, addlChoice?: string) => Promise<void>;
 </script>
 
 <script lang="ts">
@@ -17,12 +18,9 @@
   interface Props {
     resourceTypes: Resource[];
     isMaxed: (values: Values) => boolean;
-    confirm: (values: Values, addlChoice?: string) => Promise<void>;
+    confirm: ConfirmFunc;
     player: AnarchyPlayer;
-    confirmComponent?: (
-      values: Values,
-      confirm: (values: Values, addlChoice?: string) => Promise<void>,
-    ) => Snippet;
+    confirmComponent?: Snippet<[Values, ConfirmFunc]>;
   }
   const { resourceTypes, isMaxed, confirm, player, confirmComponent }: Props = $props();
   const values: Values = new SvelteMap<Resource, number>();
@@ -76,7 +74,7 @@
     {/each}
   </div>
   {#if confirmComponent}
-    {@render confirmComponent(values, confirm)()}
+    {@render confirmComponent(values, confirm)}
   {:else}
     <div class="confirm">
       <BgaButton color="blue" disabled={!maxed} onclick={() => confirm(values)}>

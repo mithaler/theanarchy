@@ -4,7 +4,7 @@
   import OverwhelmReward from "./OverwhelmReward.svelte";
   import PlunderTile from "./cards/PlunderTile.svelte";
   import ScenarioCard from "./cards/ScenarioCard.svelte";
-  import type { Values } from "./ResourceChooser.svelte";
+  import type { ConfirmFunc, Values } from "./ResourceChooser.svelte";
   import { multiResourceChoice } from "./sections/utils.svelte";
   import TableArea from "./TableArea.svelte";
   import Tent from "./Tent.svelte";
@@ -34,17 +34,20 @@
         ),
         args: { expectedStr: scenario.castleAttackStrCost },
       },
-      (values: Values, confirm: (values: Values, addlChoice?: string) => Promise<void>) =>
-        createRawSnippet(() => ({
-          render: () => `<div style="display: contents"></div>`,
-          setup: (target: Element) => {
-            const instance = mount(OverwhelmReward, {
-              target,
-              props: { values, expectedStr: scenario.castleAttackStrCost, confirm },
-            });
-            return () => unmount(instance);
-          },
-        })),
+      createRawSnippet((getValues: () => Values, getConfirm: () => ConfirmFunc) => ({
+        render: () => `<div style="display: contents"></div>`,
+        setup: (target: Element) => {
+          const instance = mount(OverwhelmReward, {
+            target,
+            props: {
+              values: getValues(),
+              expectedStr: scenario.castleAttackStrCost,
+              confirm: getConfirm(),
+            },
+          });
+          return () => unmount(instance);
+        },
+      })),
     );
   }
 </script>
