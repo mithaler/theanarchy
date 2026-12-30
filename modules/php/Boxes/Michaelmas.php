@@ -114,6 +114,25 @@ class Michaelmas extends BoxType {
         return $out;
     }
 
+    private function discardUnplayableCards(
+        Game $game,
+        int $playerId,
+        array $checkedBoxes,
+        array &$cards,
+    ) {
+        $nums = array_map(fn($card) => $card->card->michaelmas, $cards);
+        $validBoxes = $this->validBoxesByNum($nums, $playerId, $checkedBoxes);
+
+        // discard any cards that are unplayable!
+        foreach ($cards as $idx => $card) {
+            if (!\array_key_exists($card->card->michaelmas, $validBoxes)) {
+                // card can't be played! discard it
+                $game->discardCard($playerId, $card->id);
+                unset($cards[$idx]);
+            }
+        }
+    }
+
     public function check(
         Game $game,
         int $playerId,
@@ -131,17 +150,7 @@ class Michaelmas extends BoxType {
 
             // check if there are any valid number placements; if so, switch states
             $cards = $game->drawDomainCards($playerId, 2, true);
-            $nums = array_map(fn($card) => $card->card->michaelmas, $cards);
-            $validBoxes = $this->validBoxesByNum($nums, $playerId, $currBoxes);
-
-            // immediately discard any cards that are unplayable!
-            foreach ($cards as $idx => $card) {
-                if (!\array_key_exists($card->card->michaelmas, $validBoxes)) {
-                    // card can't be played! discard it
-                    $game->discardCard($playerId, $card->id);
-                    unset($cards[$idx]);
-                }
-            }
+            $this->discardUnplayableCards($game, $playerId, $currBoxes, $cards);
 
             // are any cards left?
             if (\count($cards) > 0) {
@@ -181,10 +190,15 @@ class Michaelmas extends BoxType {
             }
             $game->discardCard($playerId, $toDiscard->id);
 
-            // TODO: handle case where discarding that card made the _other_ card unplayable
-            // isn't this box great :'(
+            // discard any now-unplayable cards
+            $this->discardUnplayableCards(
+                $game,
+                $playerId,
+                $game->allCheckedBoxes($playerId, $this->name),
+                $cards,
+            );
 
-            // was that the last card? if so, return to normal checkboxing
+            // any cards left? if not, return to normal checkboxing
             if (\count($cards) === 0) {
                 $game->gamestate->nextPrivateState($playerId, "checkboxes");
             }
