@@ -23,10 +23,10 @@
       // we just completed a set, so we need resource choices from the player
       multiResourceChoice(
         ["materials", "food", "silver"],
-        (values: Values) => Object.values(values).reduce((sum, curr) => sum + curr, 0) >= count,
+        (values: Values) => values.countSum() >= count,
         (values: Values) => {
           const choices: string[] = [];
-          Object.entries(values).forEach(([resource, nbr]) => {
+          values.entries().forEach(([resource, nbr]) => {
             for (let i = 0; i < nbr; i++) {
               choices.push(resource);
             }
@@ -37,6 +37,8 @@
           descriptionmyturn: _("${you} must choose ${count} resources"),
           args: { count },
         },
+        undefined,
+        false,
       );
     } else {
       // we didn't just complete a set; just write the number
@@ -85,6 +87,7 @@
       state={getState(id, isMe, checkedBoxes, availableBoxes)}
       {width}
       click={includeClick ? clickFunc(id) : undefined}
+      writtenValue={player.michaelmasNumbers[id]}
     />
   </div>
 {/snippet}

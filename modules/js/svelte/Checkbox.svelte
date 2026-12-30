@@ -33,11 +33,13 @@
     state: State;
     type?: string; // TODO remove this and move this class logic out
     click?: (doCheck: ChoiceFunc) => void;
+    writtenValue?: string;
     restoreState?: () => void;
 
     width?: string;
   }
-  const { playerId, section, boxId, state, type, click, width, restoreState }: Props = $props();
+  const { playerId, section, boxId, state, type, click, width, writtenValue, restoreState }: Props =
+    $props();
 
   const onclick = $derived.by(() => {
     if (state === "available") {
@@ -69,7 +71,9 @@
   {onclick}
 >
   <FlyingTokenAnchor id="{playerId}-{section}-{boxId}" />
-  {#if state === "checked"}
+  {#if state === "checked" && writtenValue}
+    <span class="handwritten">{writtenValue}</span>
+  {:else if state === "checked"}
     <svg
       viewBox="0 0 18 18"
       width="100%"

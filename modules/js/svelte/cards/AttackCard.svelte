@@ -1,76 +1,32 @@
 <script lang="ts">
+  import FlippingCard, { type CardFace } from "./FlippingCard.svelte";
+
   interface Props {
     id: number;
-    face: "front" | "back";
+    face: CardFace;
     scale?: number;
   }
   const { id, face, scale }: Props = $props();
-
-  // svelte-ignore state_referenced_locally
-  const startedOnBack = face === "back";
-  const showFront = $derived(face === "front");
 </script>
 
-<div class="card-frame" style:--card-scale={scale ?? 1}>
-  <div class="flipper">
-    {#if startedOnBack}
-      <div class={["card", "two-sided", { "show-front": showFront }]}>
-        <div class={["card-face", "attack", `attack-${id}`]}></div>
-        <div class={["card-face", "back-face", "attack-back", `attack-back-${id}`]}></div>
-      </div>
-    {:else}
-      <div class={["card", "attack", `attack-${id}`]}></div>
-    {/if}
-  </div>
-</div>
+<FlippingCard displayed={face} {scale}>
+  {#snippet front()}
+    <div class={["attack", "attack-front", `attack-${id}`]}></div>
+  {/snippet}
+  {#snippet back()}
+    <div class={["attack", "attack-back", `attack-back-${id}`]}></div>
+  {/snippet}
+</FlippingCard>
 
 <style lang="scss">
-  .card-frame {
-    width: calc(305px * var(--card-scale));
-    height: calc(475px * var(--card-scale));
-  }
-
-  .flipper {
-    display: inline-block;
-    perspective: 1000px;
-    transform: scale(var(--card-scale));
-    transform-origin: top left;
-  }
-
-  .card {
-    background-repeat: no-repeat;
+  .attack {
     display: inline-block;
     width: 305px;
     height: 475px;
-    border-radius: 12px;
-    box-shadow: 3px 3px 3px #000000a0;
-    transition: transform 0.4s;
-    transform-style: preserve-3d;
-  }
-
-  .two-sided {
-    position: relative;
-    background: none;
-    transform: rotateY(180deg);
-  }
-
-  .two-sided.show-front {
-    transform: rotateY(0deg);
-  }
-
-  .card-face {
-    position: absolute;
-    inset: 0;
     background-repeat: no-repeat;
-    border-radius: inherit;
-    backface-visibility: hidden;
   }
 
-  .back-face {
-    transform: rotateY(180deg);
-  }
-
-  .attack {
+  .attack-front {
     background-image: url("img/attack_cards.webp");
   }
 

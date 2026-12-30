@@ -174,6 +174,15 @@ class Game extends \Bga\GameFramework\Table {
             $player["pathCards"] = array_values(array_map(fn($c) => $c["type"], $playerPathCards));
             $player["defenders"] = [];
             $player["domainCards"] = array_values($this->playerHandCards($playerId));
+            $player["michaelmasNumbers"] = [];
+        }
+
+        // go through checkedBoxes and add Michaelmas written values
+        foreach ($checkedBoxes as $box) {
+            if ($box->section === "MICHAELMAS" && $box->writtenValue) {
+                $result["players"][$box->playerId]["michaelmasNumbers"][$box->boxId] =
+                    $box->writtenValue;
+            }
         }
 
         $defenders = self::getObjectListFromDB(
@@ -623,6 +632,15 @@ class Game extends \Bga\GameFramework\Table {
 
     function discardCard(int $playerId, int|string $cardId) {
         $this->domainCards->moveCard((int) $cardId, "{$playerId}_discard");
+
+        // a "card ID" on the frontend is actually the type field on the backend
+        $cardTypeId = (int) $this->getUniqueValueFromDB(
+            "SELECT card_type FROM domain_card WHERE card_id = $cardId",
+        );
+        $this->notify->all("domainDiscard", "", [
+            "player_id" => $playerId,
+            "cardId" => $cardTypeId,
+        ]);
     }
 
     public static function checkBox(

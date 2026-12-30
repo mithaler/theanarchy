@@ -26,7 +26,7 @@
 </div>
 
 <style lang="scss">
-  @import url("https://fonts.googleapis.com/css2?family=Manufacturing+Consent&family=Young+Serif&display=swap");
+  @import url("https://fonts.googleapis.com/css2?family=Manufacturing+Consent&family=Young+Serif&family=Rock+Salt&display=swap");
 
   :global(:root) {
     // 1200 is the max width of a row for now we're going with
@@ -43,5 +43,10 @@
     font-weight: 400;
     font-style: normal;
     font-variant-caps: all-small-caps;
+  }
+  :global(.handwritten) {
+    font-family: "Rock Salt", cursive;
+    font-weight: 600;
+    font-size: small;
   }
 </style>

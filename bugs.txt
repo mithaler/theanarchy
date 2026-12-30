@@ -1,4 +1,0 @@
-* Michaelmas needs fixing (easy to confuse it)
-* Resource conversion isn't undoable
-* Displayed domain cards don't disappear on use
-* St. Valentine's Festival cards disappear immediately (because it does $game->discardCard on backend)

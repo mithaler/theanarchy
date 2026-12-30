@@ -7,8 +7,12 @@ import {
   type AnarchyBga,
   type AnarchyPlayer,
 } from "../../context.svelte";
-import ResourceChooser, { type Resource, type Values } from "../ResourceChooser.svelte";
-import { CheckBoxes } from "../../states.svelte";
+import ResourceChooser, {
+  type ConfirmFunc,
+  type Resource,
+  type Values,
+} from "../ResourceChooser.svelte";
+import { CheckBoxes, Michaelmas } from "../../states.svelte";
 import SingleResourceChooser from "../SingleResourceChooser.svelte";
 
 export interface SectionProps {
@@ -58,6 +62,10 @@ export function restoreCheckBoxesPrivateState(bga: AnarchyBga) {
   const state = bga.states.getCurrentPlayerStateClass();
   if (state instanceof CheckBoxes) {
     state.onEnteringState(state.args, true);
+  } else if (state instanceof Michaelmas) {
+    // We have to hack the state back here.
+    // I hate this.
+    bga.statusBar.setTitle(_("${you} must fill in Michaelmas numbers"));
   }
   ctx.locked = false;
 }
@@ -112,12 +120,10 @@ export function basicChoice(
 export async function multiResourceChoice(
   resourceTypes: Resource[],
   isMaxed: (values: Values) => boolean,
-  finish: (values: Values, addlChoice?: string) => Promise<void>,
+  finish: ConfirmFunc,
   stateDesc: object,
-  confirmComponent?: (
-    values: Values,
-    confirm: (values: Values, addlChoice?: string) => Promise<void>,
-  ) => Snippet,
+  confirmComponent?: Snippet<[Values, ConfirmFunc]>,
+  limitByPlayerInventory?: boolean,
 ) {
   const bga = getBga();
   setCheckBoxesClientState("multiResourceChoice", stateDesc);
@@ -143,6 +149,7 @@ export async function multiResourceChoice(
       confirm,
       player: ctx.data!.players[bga.players.getCurrentPlayerId()] as AnarchyPlayer,
       confirmComponent,
+      limitByPlayerInventory,
     },
   });
   addCancelButton(bga, restoreState);

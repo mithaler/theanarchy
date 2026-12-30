@@ -5,7 +5,12 @@
   // this technically allows some dumb and wrong things
   // like attackCards that I'm too lazy to fix
   export type Resource = keyof AnarchyPlayer;
-  export type Values = Map<Resource, number>;
+  export class Values extends SvelteMap<Resource, number> {
+    countSum() {
+      return this.values().reduce((prev, curr) => prev + curr, 0);
+    }
+  }
+  export type ConfirmFunc = (values: Values, addlChoice?: string) => Promise<void>;
 </script>
 
 <script lang="ts">
@@ -17,16 +22,23 @@
   interface Props {
     resourceTypes: Resource[];
     isMaxed: (values: Values) => boolean;
-    confirm: (values: Values, addlChoice?: string) => Promise<void>;
+    confirm: ConfirmFunc;
     player: AnarchyPlayer;
-    confirmComponent?: (
-      values: Values,
-      confirm: (values: Values, addlChoice?: string) => Promise<void>,
-    ) => Snippet;
+    confirmComponent?: Snippet<[Values, ConfirmFunc]>;
+    limitByPlayerInventory?: boolean;
   }
-  const { resourceTypes, isMaxed, confirm, player, confirmComponent }: Props = $props();
-  const values: Values = new SvelteMap<Resource, number>();
-  const maxed = $derived(isMaxed(values));
+  const {
+    resourceTypes,
+    isMaxed,
+    confirm,
+    player,
+    confirmComponent,
+    limitByPlayerInventory = true,
+  }: Props = $props();
+  const values: Values = new Values();
+  const maxed = (resource: Resource) =>
+    isMaxed(values) ||
+    (limitByPlayerInventory && (values.get(resource) || 0) >= player[resource]);
 </script>
 
 <div transition:slide class="flex-row">
@@ -55,7 +67,7 @@
         <Icon name={resource} />: {value}
         <BgaButton
           color="blue"
-          disabled={maxed || (values.get(resource) || 0) >= player[resource]}
+          disabled={maxed(resource)}
           onclick={() => values.set(resource, value + 1)}
         >
           <svg
@@ -76,7 +88,7 @@
     {/each}
   </div>
   {#if confirmComponent}
-    {@render confirmComponent(values, confirm)()}
+    {@render confirmComponent(values, confirm)}
   {:else}
     <div class="confirm">
       <BgaButton color="blue" disabled={!maxed} onclick={() => confirm(values)}>

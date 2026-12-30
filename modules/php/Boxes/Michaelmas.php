@@ -114,6 +114,25 @@ class Michaelmas extends BoxType {
         return $out;
     }
 
+    private function discardUnplayableCards(
+        Game $game,
+        int $playerId,
+        array $checkedBoxes,
+        array &$cards,
+    ) {
+        $nums = array_map(fn($card) => $card->card->michaelmas, $cards);
+        $validBoxes = $this->validBoxesByNum($nums, $playerId, $checkedBoxes);
+
+        // discard any cards that are unplayable!
+        foreach ($cards as $idx => $card) {
+            if (!\array_key_exists($card->card->michaelmas, $validBoxes)) {
+                // card can't be played! discard it
+                $game->discardCard($playerId, $card->id);
+                unset($cards[$idx]);
+            }
+        }
+    }
+
     public function check(
         Game $game,
         int $playerId,
@@ -131,17 +150,7 @@ class Michaelmas extends BoxType {
 
             // check if there are any valid number placements; if so, switch states
             $cards = $game->drawDomainCards($playerId, 2, true);
-            $nums = array_map(fn($card) => $card->card->michaelmas, $cards);
-            $validBoxes = $this->validBoxesByNum($nums, $playerId, $currBoxes);
-
-            // immediately discard any cards that are unplayable!
-            foreach ($cards as $idx => $card) {
-                if (!\array_key_exists($card->card->michaelmas, $validBoxes)) {
-                    // card can't be played! discard it
-                    $game->discardCard($playerId, $card->id);
-                    unset($cards[$idx]);
-                }
-            }
+            $this->discardUnplayableCards($game, $playerId, $currBoxes, $cards);
 
             // are any cards left?
             if (\count($cards) > 0) {
@@ -179,12 +188,24 @@ class Michaelmas extends BoxType {
                 // sanity check -- if this happened our validation is bugged!?
                 throw new UserException("Can't discard!?");
             }
-            $game->discardCard($toDiscard->id, $playerId);
+            $game->discardCard($playerId, $toDiscard->id);
 
-            // TODO: handle case where discarding that card made the _other_ card unplayable
-            // isn't this box great :'(
+            // discard any now-unplayable cards
+            $this->discardUnplayableCards(
+                $game,
+                $playerId,
+                $game->allCheckedBoxes($playerId, $this->name),
+                $cards,
+            );
 
-            // was that the last card? if so, return to normal checkboxing
+            // write number
+            $game->notify->all("addMichaelmasNumber", "", [
+                ...$game->playerNotifArgs($playerId),
+                "boxId" => $boxId,
+                "number" => $choices[0],
+            ]);
+
+            // any cards left? if not, return to normal checkboxing
             if (\count($cards) === 0) {
                 $game->gamestate->nextPrivateState($playerId, "checkboxes");
             }
@@ -198,6 +219,7 @@ class Michaelmas extends BoxType {
                 $resourceChoices = \array_slice($choices, 1);
                 $nonChoiceRewards = \array_filter($rewardSet, fn($r) => $r !== null);
                 $expectedResourceChoices = \count($rewardSet) - \count($nonChoiceRewards);
+                $setBoxId = $setIdx + 25;
                 if (\count($resourceChoices) != $expectedResourceChoices) {
                     throw new UserException(
                         "Expected $expectedResourceChoices choices, got " .
@@ -219,30 +241,34 @@ class Michaelmas extends BoxType {
                     $this->name,
                     $boxId,
                     $resourceRewards,
-                    $nonChoiceRewards,
+                    ["MICHAELMAS" => [$setBoxId]],
                     undoable: false,
                 );
             } else {
                 // we didn't complete a set
                 $reward = Reward::none($this->name, $boxId, undoable: false);
+            }
 
-                // notify new available, only if we haven't switched states
-                if ($game->gamestate->getCurrentStateId($playerId) == StateConstants::MICHAELMAS) {
-                    $newAllBoxes = [
-                        ...$currBoxes,
-                        new Box($this->name, $boxId, $playerId, $writtenValue),
-                    ];
-                    $game->notify->player($playerId, "michaelmasUpdate", "", [
-                        "availableBoxesByNum" => $this->validBoxesByNum(
-                            \array_map(fn($card) => $card->card->michaelmas, $cards),
-                            $playerId,
-                            $newAllBoxes,
-                        ),
-                    ]);
-                }
+            // notify new available, only if we haven't switched states
+            if ($game->gamestate->getCurrentStateId($playerId) == StateConstants::MICHAELMAS) {
+                $newAllBoxes = [
+                    ...$currBoxes,
+                    new Box($this->name, $boxId, $playerId, $writtenValue),
+                ];
+                $game->notify->player($playerId, "michaelmasUpdate", "", [
+                    "availableBoxesByNum" => $this->validBoxesByNum(
+                        \array_map(fn($card) => $card->card->michaelmas, $cards),
+                        $playerId,
+                        $newAllBoxes,
+                    ),
+                ]);
             }
 
             return $this->checkAndPay($game, $playerId, $boxId, false, [], $reward, $writtenValue);
+        } elseif ($boxId >= 25 && $boxId <= 33) {
+            // set completion box
+            $reward = Reward::none("MICHAELMAS", $boxId, null, undoable: false);
+            return $this->checkAndPay($game, $playerId, $boxId, false, [], $reward);
         }
         throw new UserException("Cannot check Michaelmas");
     }
