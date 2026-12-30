@@ -37,6 +37,8 @@
           descriptionmyturn: _("${you} must choose ${count} resources"),
           args: { count },
         },
+        undefined,
+        false,
       );
     } else {
       // we didn't just complete a set; just write the number

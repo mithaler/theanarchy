@@ -25,10 +25,20 @@
     confirm: ConfirmFunc;
     player: AnarchyPlayer;
     confirmComponent?: Snippet<[Values, ConfirmFunc]>;
+    limitByPlayerInventory?: boolean;
   }
-  const { resourceTypes, isMaxed, confirm, player, confirmComponent }: Props = $props();
+  const {
+    resourceTypes,
+    isMaxed,
+    confirm,
+    player,
+    confirmComponent,
+    limitByPlayerInventory = true,
+  }: Props = $props();
   const values: Values = new Values();
-  const maxed = $derived(isMaxed(values));
+  const maxed = (resource: Resource) =>
+    isMaxed(values) ||
+    (limitByPlayerInventory && (values.get(resource) || 0) >= player[resource]);
 </script>
 
 <div transition:slide class="flex-row">
@@ -57,7 +67,7 @@
         <Icon name={resource} />: {value}
         <BgaButton
           color="blue"
-          disabled={maxed || (values.get(resource) || 0) >= player[resource]}
+          disabled={maxed(resource)}
           onclick={() => values.set(resource, value + 1)}
         >
           <svg

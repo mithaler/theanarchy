@@ -119,6 +119,7 @@ export async function multiResourceChoice(
   finish: ConfirmFunc,
   stateDesc: object,
   confirmComponent?: Snippet<[Values, ConfirmFunc]>,
+  limitByPlayerInventory?: boolean,
 ) {
   const bga = getBga();
   setCheckBoxesClientState("multiResourceChoice", stateDesc);
@@ -144,6 +145,7 @@ export async function multiResourceChoice(
       confirm,
       player: ctx.data!.players[bga.players.getCurrentPlayerId()] as AnarchyPlayer,
       confirmComponent,
+      limitByPlayerInventory,
     },
   });
   addCancelButton(bga, restoreState);
