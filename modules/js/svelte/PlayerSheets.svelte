@@ -17,7 +17,6 @@
 
     :global(.anarchy-sheet) {
       position: relative; // needed to ensure this is a containing block for boxes
-      height: 800px;
     }
 
     :global(.row-label) {

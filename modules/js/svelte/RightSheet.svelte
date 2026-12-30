@@ -54,5 +54,7 @@
     background-size: cover;
     background-position: right;
     width: 789px;
+    container-type: inline-size;
+    aspect-ratio: 789 / 800;
   }
 </style>

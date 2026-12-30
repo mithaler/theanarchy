@@ -2,6 +2,7 @@
   import { ctx, getBga } from "../../context.svelte";
   import { castleState } from "../Castle.svelte";
   import Checkbox, { getState, type ChoiceFunc } from "../Checkbox.svelte";
+  import SectionLabel from "../SectionLabel.svelte";
   import {
     addCancelButton,
     ids,
@@ -42,6 +43,7 @@
   const length = $derived({ WALL: 16, TOWER: 8 }[section]);
 </script>
 
+<SectionLabel id={section} left={-10.5} top={-0.5} />
 <div class={["fort-row", section.toLowerCase()]}>
   {#each ids(length) as id (id)}
     <div class={["box-wrapper", `box-wrapper-${id}`]}>

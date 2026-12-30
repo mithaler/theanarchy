@@ -13,13 +13,13 @@
   const id = $props.id();
   const bga = getBga();
 
-  const tooltip: Attachment = (e) => {
+  const tooltip: Attachment = () => {
     if (html) {
-      bga.gameui.addTooltipHtml(e.id, html);
+      bga.gameui.addTooltipHtml(id, html);
     } else {
-      bga.gameui.addTooltip(e.id, help!, action!);
+      bga.gameui.addTooltip(id, help!, action!);
     }
-    return () => bga.gameui.removeTooltip(e.id);
+    return () => bga.gameui.removeTooltip(id);
   };
 </script>
 

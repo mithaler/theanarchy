@@ -4,6 +4,7 @@
 
 <script lang="ts">
   import Checkbox, { getState, type ChoiceFunc } from "../Checkbox.svelte";
+  import SectionLabel from "../SectionLabel.svelte";
   import { basicChoice, ids, type SectionProps } from "./utils.svelte";
 
   interface Props extends SectionProps {
@@ -47,6 +48,7 @@
   );
 </script>
 
+<SectionLabel id={section} left={-10.5} top={-0.5} />
 <div class={["basic-row", type, sectionClass]}>
   {#each ids(length) as id (id)}
     <div class="box-wrapper box-wrapper-{id}">

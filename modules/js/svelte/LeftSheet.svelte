@@ -83,6 +83,8 @@
     background-image: url("img/anarchy_left_sheet.webp");
     background-size: cover;
     width: 790px;
+    container-type: inline-size;
+    aspect-ratio: 79 / 80;
 
     div {
       position: absolute;
