@@ -23,10 +23,10 @@
       // we just completed a set, so we need resource choices from the player
       multiResourceChoice(
         ["materials", "food", "silver"],
-        (values: Values) => Object.values(values).reduce((sum, curr) => sum + curr, 0) >= count,
+        (values: Values) => values.countSum() >= count,
         (values: Values) => {
           const choices: string[] = [];
-          Object.entries(values).forEach(([resource, nbr]) => {
+          values.entries().forEach(([resource, nbr]) => {
             for (let i = 0; i < nbr; i++) {
               choices.push(resource);
             }
